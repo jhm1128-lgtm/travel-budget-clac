@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#2E6B5E">
 <title>여행 총예산 계산기 (트립닷컴 연동) | 민트노트</title>
-<meta name="description" content="여행지·박수·인원·숙소 등급 4가지만 고르면 항공권·숙박·식비·투어·교통까지 예상 총예산을 10초 만에 계산해 드려요.">
+<meta name="description" content="여행지·박수·인원·숙소 등급 4가지만 고르면 항공권·숙박·식비·투어·교통까지 예상 총예산을 10초 만에 계산해 드려요. 국내부터 아시아·유럽·미주·오세아니아 36개 도시.">
 <style>
   :root{
     --bg:#F3F7F5;
@@ -24,6 +24,7 @@
   }
   *{box-sizing:border-box}
   html,body{margin:0;padding:0}
+  [hidden]{display:none !important}
   body{
     background:var(--bg);
     color:var(--ink);
@@ -77,9 +78,32 @@
   }
   .group-head h2{margin:0;font-size:14px;font-weight:800;letter-spacing:-.02em}
 
+  /* 권역 탭 */
+  .region-tabs{display:flex;gap:6px;margin-bottom:8px}
+  .region-tab{
+    appearance:none;-webkit-appearance:none;
+    flex:1 1 auto;min-width:0;min-height:38px;
+    display:flex;align-items:center;justify-content:center;
+    padding:6px 4px;
+    border:1.5px solid var(--line);
+    border-radius:11px;
+    background:#fff;
+    color:var(--muted);
+    font-size:12.5px;font-weight:800;letter-spacing:-.03em;line-height:1.2;
+    white-space:nowrap;
+    cursor:pointer;
+    transition:background-color .15s,border-color .15s,color .15s,transform .08s;
+  }
+  .region-tab:hover{border-color:#B9D4CB}
+  .region-tab:active{transform:scale(.98)}
+  .region-tab[aria-selected="true"]{
+    background:var(--mint);border-color:var(--mint);color:#fff;
+  }
+  .region-tab:focus-visible{outline:2px solid var(--mint);outline-offset:2px}
+
   .chips{display:grid;gap:6px}
   .dest-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .nights-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .nights-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
   .tier-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
   .chip{
     appearance:none;-webkit-appearance:none;
@@ -107,7 +131,7 @@
   .tier-name{font-size:13px;font-weight:800}
   .tier-sub{font-size:11px;font-weight:600;color:var(--muted)}
   .chip.tier[aria-pressed="true"] .tier-sub{color:var(--mint)}
-  .chip:focus-visible,.step-btn:focus-visible,.cta:focus-visible,.copy-btn:focus-visible,.guide:focus-visible{
+  .chip:focus-visible,.step-btn:focus-visible,.cta:focus-visible,.copy-btn:focus-visible,.guide:focus-visible,.req-btn:focus-visible{
     outline:2px solid var(--mint);outline-offset:2px;
   }
 
@@ -233,6 +257,26 @@
 
   .disclaimer{margin:10px 0 0;font-size:11px;line-height:1.5;color:var(--muted)}
 
+  /* 추가 요청 패널 */
+  .request-panel{margin-top:12px}
+  .request-title{margin:0;font-size:14px;font-weight:800;letter-spacing:-.02em}
+  .request-desc{margin:4px 0 0;font-size:12.5px;color:var(--muted);line-height:1.5}
+  .request-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:10px}
+  .req-btn{
+    display:flex;align-items:center;justify-content:center;gap:5px;
+    min-width:0;min-height:42px;
+    padding:8px 6px;
+    border-radius:12px;
+    border:1.5px solid var(--mint-100);
+    background:var(--mint-50);
+    color:var(--mint-dark);
+    font-size:13px;font-weight:800;letter-spacing:-.02em;line-height:1.2;
+    text-decoration:none;
+    text-align:center;
+  }
+  .req-btn-primary{background:var(--mint);border-color:var(--mint);color:#fff}
+  .req-btn:active{transform:scale(.99)}
+
   /* 하단 고지 */
   .foot{margin-top:12px;padding:0 4px}
   .foot p{margin:0;font-size:11px;line-height:1.5;color:#7A8883;text-align:center}
@@ -255,7 +299,10 @@
   /* 데스크톱 */
   @media (min-width:720px){
     .dest-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+    .nights-grid{grid-template-columns:repeat(6,minmax(0,1fr))}
     .cta-group{grid-template-columns:repeat(3,minmax(0,1fr))}
+    .cta-group.cta-two{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .request-actions{max-width:560px}
   }
   @media (min-width:980px){
     .app{padding:22px 22px 30px}
@@ -265,6 +312,8 @@
     .panel{padding:16px}
     .result{padding:18px}
     .res-total{font-size:34px}
+    .dest-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+    .nights-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
     .controls{position:sticky;top:12px}
   }
 
@@ -278,13 +327,14 @@
   <header class="hero">
     <span class="hero-badge">✈️ 여행 총예산 계산기</span>
     <h1>4가지만 고르면 <span>여행 경비</span>가 바로 나와요</h1>
-    <p class="hero-sub">여행지 · 박수 · 인원 · 숙소 등급만 고르면 10초면 끝나요.</p>
+    <p class="hero-sub">국내부터 유럽·미주까지 5개 권역 36개 도시, 박수·인원·숙소 등급만 고르면 10초면 끝나요.</p>
   </header>
 
   <main class="layout">
     <section class="panel controls" aria-label="여행 조건 선택">
       <div class="group">
         <div class="group-head"><span class="step" aria-hidden="true">1</span><h2 id="destTitle">여행지</h2></div>
+        <div class="region-tabs" id="regionTabs" role="tablist" aria-label="권역 선택"></div>
         <div class="chips dest-grid" id="destGroup" role="group" aria-labelledby="destTitle"></div>
       </div>
 
@@ -352,18 +402,27 @@
         <span class="arrow" aria-hidden="true">→</span>
       </a>
 
-      <div class="cta-group">
+      <div class="cta-group" id="ctaGroup">
         <a class="cta cta-primary" id="linkHotel" href="#" target="_blank" rel="nofollow sponsored noopener">🏨 숙소 최저가 보기</a>
         <a class="cta" id="linkFlight" href="#" target="_blank" rel="nofollow sponsored noopener">✈️ 항공권 보기</a>
         <a class="cta" id="linkActivity" href="#" target="_blank" rel="nofollow sponsored noopener">🎟️ 티켓·액티비티 보기</a>
       </div>
-      <p class="cta-hint">항공권 버튼은 오늘부터 30일 뒤 출발(선택한 박수만큼 일정) 기준으로 검색돼요.</p>
+      <p class="cta-hint" id="ctaHint">항공권 버튼은 오늘부터 30일 뒤 출발(선택한 박수만큼 일정) 기준으로 검색돼요.</p>
 
       <button type="button" class="copy-btn" id="copyBtn">📋 결과 요약 복사</button>
 
       <p class="disclaimer">※ 2026년 하반기 성수기 제외 평균 시세 참고치이며, 실제 요금은 날짜·환율에 따라 달라집니다. 실시간 크롤링 없이 내장된 평균 데이터로 계산합니다.</p>
     </section>
   </main>
+
+  <section class="panel request-panel" id="requestPanel" aria-labelledby="requestTitle">
+    <h2 class="request-title" id="requestTitle">🙋 원하는 나라·박수·기능 추가 요청</h2>
+    <p class="request-desc">찾으시는 나라·도시나 박수(예: 10박 11일)가 없나요? 편하게 남겨주시면 반영해 둘게요!</p>
+    <div class="request-actions">
+      <a class="req-btn req-btn-primary" id="requestGithub" href="https://github.com/jhm1128-lgtm/travel-budget-clac/issues/new?title=%5B%EC%B6%94%EA%B0%80%EC%9A%94%EC%B2%AD%5D%20%EB%82%98%EB%9D%BC%2F%EB%B0%95%EC%88%98%20%EC%9A%94%EC%B2%AD" target="_blank" rel="noopener">💬 추가 요청 남기기</a>
+      <a class="req-btn" id="requestEmail" href="mailto:stockbasic78@gmail.com?subject=%5B%EC%97%AC%ED%96%89%20%EA%B3%84%EC%82%B0%EA%B8%B0%20%EC%B6%94%EA%B0%80%20%EC%9A%94%EC%B2%AD%5D%20%EB%82%98%EB%9D%BC%2F%EB%B0%95%EC%88%98%20%EC%9A%94%EC%B2%AD&amp;body=%EC%9B%90%ED%95%98%EB%8A%94%20%EB%82%98%EB%9D%BC%C2%B7%EB%8F%84%EC%8B%9C%3A%20%0A%EC%9B%90%ED%95%98%EB%8A%94%20%EB%B0%95%EC%88%98%28%EC%98%88%3A%2010%EB%B0%95%2011%EC%9D%BC%29%3A%20%0A%EC%B6%94%EA%B0%80%20%EA%B8%B0%EB%8A%A5%3A%20%0A">✉️ 이메일로 요청</a>
+    </div>
+  </section>
 
   <footer class="foot">
     <p>이 페이지의 일부 링크는 트립닷컴 파트너스 제휴 링크로, 예약 시 소정의 수수료를 받을 수 있습니다.</p>
@@ -378,7 +437,15 @@
 
   var AFF = { alliance: '11138184', sid: '334409013' };
   var CHILD_RATE = 0.7;
-  var NIGHTS_OPTIONS = [2, 3, 4, 5];
+  var NIGHTS_OPTIONS = [1, 2, 3, 4, 5, 7];
+  var RAIL_URL = 'https://www.letskorail.com/';
+  var REGIONS = [
+    { key: 'domestic', label: '국내' },
+    { key: 'asia', label: '아시아' },
+    { key: 'europe', label: '유럽' },
+    { key: 'americas', label: '미주' },
+    { key: 'oceania', label: '오세아니아' }
+  ];
   var TIERS = [
     { value: 3, name: '가성비', sub: '3성' },
     { value: 4, name: '밸런스', sub: '4성' },
@@ -392,64 +459,274 @@
     { key: 'transport', label: '현지 교통', cls: 'c-transport' }
   ];
 
-  /* 여행지 8곳 — 가이드 글 URL·트립닷컴 city ID·제휴 trip_sub3는 민트노트 기발행 글에서 확인된 값 */
+  /* 여행지 36곳 (5개 권역)
+     · 기존 8곳(푸켓·오키나와·세부·싱가포르·홍콩·다낭·나트랑·발리)의 city ID / trip_sub3 / 가이드 URL은 민트노트 기발행 글에서 확인된 값 유지
+     · 신규 도시의 city ID·optionName·항공 코드는 트립닷컴 POI 검색·호텔 목록 페이지에서 확인한 값 (2026-12-29)
+     · 신규 도시는 파트너스 대시보드에서 발급받은 trip_sub3가 없어 trip_sub1=calc_{slug}만 사용
+     · 민트노트 가이드 글·트립닷컴 액티비티 페이지가 확인된 곳만 해당 버튼 표시 (없는 곳은 자동 숨김) */
   var DESTINATIONS = {
-    phuket: {
-      name: '푸켓', flag: '🇹🇭', slug: 'phuket', cityId: 725, tripSub3: 'D22797364', iata: 'HKT',
-      guideId: '37', guideLabel: '푸켓 3박 4일 자유여행 코스',
-      flight: 540000, hotel: { 3: 70000, 4: 130000, 5: 280000 }, food: 45000, tours: 55000, transport: 12000,
-      tip: '피피섬·팡아만 투어는 아침 출발이 한적해요. 올드타운과 카타 해변은 날짜를 나눠 동선을 줄이세요.'
+    /* ── 국내 (4) ── */
+    jeju: {
+      region: 'domestic', name: '제주', flag: '🇰🇷', slug: 'jeju', cityId: 737, optionName: '제주', iata: 'CJU', dcity: 'gmp',
+      activityPath: 'things-to-do/experiences/jeju-activities/',
+      flight: 130000, hotel: { 3: 90000, 4: 160000, 5: 320000 }, food: 50000, tours: 50000, transport: 18000,
+      tip: '렌터카는 공항에서 바로 받고, 동쪽 성산일출봉·우도와 서쪽 한림·애월을 다른 날로 나누면 이동이 편해요.'
+    },
+    busan: {
+      region: 'domestic', name: '부산', flag: '🇰🇷', slug: 'busan', cityId: 253, optionName: '부산', iata: 'PUS', dcity: 'gmp',
+      activityPath: 'things-to-do/experiences/busan-activities/',
+      flight: 110000, hotel: { 3: 80000, 4: 150000, 5: 300000 }, food: 45000, tours: 40000, transport: 12000,
+      tip: '해운대·광안리·남포동을 지하철로 묶고, 해동용궁사는 오전 일찍 가면 한적해요.'
+    },
+    gangneung: {
+      region: 'domestic', name: '강릉', flag: '🇰🇷', slug: 'gangneung', cityId: 61325, optionName: '강릉', rail: true,
+      activityPath: null,
+      flight: 55000, hotel: { 3: 80000, 4: 150000, 5: 300000 }, food: 42000, tours: 35000, transport: 12000,
+      tip: 'KTX 강릉역에서 안목해변·경포·정동진이 한 줄로 이어져요. 주말엔 렌터카보다 시내버스·택시가 편해요.'
+    },
+    gyeongju: {
+      region: 'domestic', name: '경주', flag: '🇰🇷', slug: 'gyeongju', cityId: 3675, optionName: '경주', rail: true,
+      activityPath: 'things-to-do/experiences/gyeongju-activities/',
+      flight: 118000, hotel: { 3: 75000, 4: 140000, 5: 280000 }, food: 40000, tours: 35000, transport: 12000,
+      tip: '대릉원·첨성대·황리단길은 도보로, 불국사·석굴암은 오전 일찍 가면 사람이 적어요.'
+    },
+
+    /* ── 아시아 (16) ── */
+    osaka: {
+      region: 'asia', name: '오사카', flag: '🇯🇵', slug: 'osaka', cityId: 219, optionName: '오사카', iata: 'OSA', dcity: 'sel',
+      guideId: '10', guideLabel: '오사카 3박 4일 자유여행 코스',
+      activityPath: 'things-to-do/experiences/osaka-activities/',
+      flight: 380000, hotel: { 3: 110000, 4: 180000, 5: 340000 }, food: 55000, tours: 50000, transport: 12000,
+      tip: 'USJ는 평일 오전 일찍 입장하고, 교토·나라 당일치기는 하루를 통째로 비워 두세요.'
+    },
+    tokyo: {
+      region: 'asia', name: '도쿄', flag: '🇯🇵', slug: 'tokyo', cityId: 228, optionName: '도쿄', iata: 'TYO', dcity: 'sel',
+      guideId: '12', guideLabel: '도쿄 3박 4일 자유여행 코스',
+      activityPath: 'things-to-do/experiences/tokyo-activities/',
+      flight: 420000, hotel: { 3: 130000, 4: 220000, 5: 450000 }, food: 60000, tours: 55000, transport: 13000,
+      tip: '신주쿠·시부야·아사쿠사는 하루씩 나누고, 디즈니랜드와 가마쿠라 당일치기는 날짜를 분리하세요.'
+    },
+    fukuoka: {
+      region: 'asia', name: '후쿠오카', flag: '🇯🇵', slug: 'fukuoka', cityId: 248, optionName: '후쿠오카', iata: 'FUK', dcity: 'sel',
+      guideId: '4', guideLabel: '후쿠오카 2박 3일 자유여행 코스',
+      activityPath: 'things-to-do/experiences/fukuoka-activities/',
+      flight: 320000, hotel: { 3: 95000, 4: 160000, 5: 300000 }, food: 50000, tours: 40000, transport: 10000,
+      tip: '하카타·텐진은 지하철로 묶고, 다자이후는 니시테쓰 라이너로 오전에 다녀오면 좋아요.'
+    },
+    sapporo: {
+      region: 'asia', name: '삿포로', flag: '🇯🇵', slug: 'sapporo', cityId: 641, optionName: '삿포로', iata: 'SPK', dcity: 'sel',
+      guideId: '19', guideLabel: '삿포로 3박 4일 자유여행 코스',
+      activityPath: 'things-to-do/experiences/sapporo-activities/',
+      flight: 430000, hotel: { 3: 100000, 4: 170000, 5: 330000 }, food: 55000, tours: 50000, transport: 12000,
+      tip: '오타루·비에이 당일치기는 JR 패스와 함께 짜고, 겨울엔 방수·방한 부츠를 꼭 챙기세요.'
     },
     okinawa: {
-      name: '오키나와', flag: '🇯🇵', slug: 'okinawa', cityId: 207, tripSub3: 'D22844152', iata: 'OKA',
-      guideId: '39', guideLabel: '오키나와 3박 4일 자유여행 코스',
+      region: 'asia', name: '오키나와', flag: '🇯🇵', slug: 'okinawa', cityId: 207, optionName: '오키나와', iata: 'OKA', dcity: 'sel',
+      tripSub3: 'D22844152', guideId: '39', guideLabel: '오키나와 3박 4일 자유여행 코스',
+      activityPath: 'things-to-do/experiences/okinawa-activities/',
       flight: 420000, hotel: { 3: 110000, 4: 160000, 5: 300000 }, food: 45000, tours: 45000, transport: 15000,
       tip: '렌터카가 있으면 나하→차탄→온나를 한 줄로 달리고, 추라우미 수족관은 오전 일찍 들어가세요.'
     },
-    cebu: {
-      name: '세부', flag: '🇵🇭', slug: 'cebu', cityId: 1239, tripSub3: 'D22742918', iata: 'CEB',
-      guideId: '35', guideLabel: '세부 3박 4일 자유여행 코스',
-      flight: 480000, hotel: { 3: 80000, 4: 170000, 5: 320000 }, food: 45000, tours: 90000, transport: 13000,
-      tip: '막탄에 숙소를 잡고 오슬롭·고래상어 투어는 새벽 출발, 세부시티는 반나절 코스로 묶으세요.'
+    taipei: {
+      region: 'asia', name: '타이베이', flag: '🇹🇼', slug: 'taipei', cityId: 617, optionName: '타이베이', iata: 'TPE', dcity: 'sel',
+      guideId: '7', guideLabel: '타이베이 3박 4일 자유여행 코스',
+      activityPath: 'things-to-do/experiences/taipei-activities/',
+      flight: 360000, hotel: { 3: 95000, 4: 160000, 5: 330000 }, food: 45000, tours: 40000, transport: 8000,
+      tip: '지우펀·스펀은 같은 날 묶고, 타이베이 101과 시먼딩은 저녁 동선으로 이어 가세요.'
     },
-    singapore: {
-      name: '싱가포르', flag: '🇸🇬', slug: 'singapore', cityId: 73, tripSub3: 'D22524112', iata: 'SIN',
-      guideId: '16', guideLabel: '싱가포르 3박 4일 자유여행 코스',
-      flight: 650000, hotel: { 3: 150000, 4: 230000, 5: 480000 }, food: 60000, tours: 70000, transport: 12000,
-      tip: '가든스 바이 더 베이 야간 조명쇼와 마리나베이 산책을 같은 날 저녁에 묶으세요.'
+    bangkok: {
+      region: 'asia', name: '방콕', flag: '🇹🇭', slug: 'bangkok', cityId: 359, optionName: '방콕', iata: 'BKK', dcity: 'sel',
+      guideId: '14', guideLabel: '방콕 3박 4일 자유여행 코스',
+      activityPath: 'things-to-do/experiences/bangkok-activities/',
+      flight: 520000, hotel: { 3: 70000, 4: 140000, 5: 320000 }, food: 40000, tours: 50000, transport: 9000,
+      tip: '왕궁·왓아룬은 오전에, 짜뚜짝 시장은 주말 오전에, 아이콘시암은 저녁에 묶으세요.'
     },
-    hongkong: {
-      name: '홍콩', flag: '🇭🇰', slug: 'hongkong', cityId: 58, tripSub3: 'D22578621', iata: 'HKG',
-      guideId: '24', guideLabel: '홍콩 3박 4일 자유여행 코스',
-      flight: 420000, hotel: { 3: 130000, 4: 200000, 5: 420000 }, food: 60000, tours: 70000, transport: 12000,
-      tip: '빅토리아 피크는 해질 무렵 올라가 야경까지 보고, 옥토퍼스 카드는 공항에서 바로 충전하세요.'
+    phuket: {
+      region: 'asia', name: '푸켓', flag: '🇹🇭', slug: 'phuket', cityId: 725, optionName: '푸켓', iata: 'HKT', dcity: 'sel',
+      tripSub3: 'D22797364', guideId: '37', guideLabel: '푸켓 3박 4일 자유여행 코스',
+      activityPath: 'things-to-do/experiences/phuket-activities/',
+      flight: 540000, hotel: { 3: 70000, 4: 130000, 5: 280000 }, food: 45000, tours: 55000, transport: 12000,
+      tip: '피피섬·팡아만 투어는 아침 출발이 한적해요. 올드타운과 카타 해변은 날짜를 나눠 동선을 줄이세요.'
+    },
+    chiangmai: {
+      region: 'asia', name: '치앙마이', flag: '🇹🇭', slug: 'chiangmai', cityId: 623, optionName: '치앙마이', iata: 'CNX', dcity: 'sel',
+      activityPath: 'things-to-do/experiences/chiangmai-activities/',
+      flight: 580000, hotel: { 3: 55000, 4: 110000, 5: 260000 }, food: 32000, tours: 45000, transport: 8000,
+      tip: '올드시티 사원은 도보·썽태우로 돌고, 님만해민과 야시장은 해 질 무렵부터 걸어 보세요.'
     },
     danang: {
-      name: '다낭', flag: '🇻🇳', slug: 'danang', cityId: 1356, tripSub3: 'D22353186', iata: 'DAD',
-      guideId: '2', guideLabel: '다낭 3박 4일 자유여행 코스',
+      region: 'asia', name: '다낭', flag: '🇻🇳', slug: 'danang', cityId: 1356, optionName: '다낭', iata: 'DAD', dcity: 'sel',
+      tripSub3: 'D22353186', guideId: '2', guideLabel: '다낭 3박 4일 자유여행 코스',
+      activityPath: 'things-to-do/experiences/danang-activities/',
       flight: 390000, hotel: { 3: 60000, 4: 100000, 5: 220000 }, food: 32000, tours: 45000, transport: 8000,
       tip: '바나힐은 오전 일찍, 호이안은 해질 무렵 도착하는 순서가 가장 효율적이에요.'
     },
     nhatrang: {
-      name: '나트랑', flag: '🇻🇳', slug: 'nhatrang', cityId: 1777, tripSub3: 'D22673611', iata: 'CXR',
-      guideId: '31', guideLabel: '나트랑 3박 4일 자유여행 코스',
+      region: 'asia', name: '나트랑', flag: '🇻🇳', slug: 'nhatrang', cityId: 1777, optionName: '나트랑', iata: 'CXR', dcity: 'sel',
+      tripSub3: 'D22673611', guideId: '31', guideLabel: '나트랑 3박 4일 자유여행 코스',
+      activityPath: 'things-to-do/experiences/nhatrang-activities/',
       flight: 430000, hotel: { 3: 60000, 4: 100000, 5: 260000 }, food: 30000, tours: 50000, transport: 8000,
       tip: '빈원더스와 혼땀섬 머드온천을 다른 날로 나누고, 시내는 해 질 무렵 해변 산책으로 마무리하세요.'
     },
+    phuquoc: {
+      region: 'asia', name: '푸꾸옥', flag: '🇻🇳', slug: 'phuquoc', cityId: 5649, optionName: '푸꾸옥', iata: 'PQC', dcity: 'sel',
+      guideId: '33', guideLabel: '푸꾸옥 3박 4일 자유여행 코스',
+      activityPath: 'things-to-do/phu-quoc-island-24779/',
+      flight: 610000, hotel: { 3: 70000, 4: 130000, 5: 330000 }, food: 33000, tours: 45000, transport: 9000,
+      tip: '남부 혼똔섬·선셋타운과 북부 빈원더스·사파리를 다른 날로 나눠야 이동이 짧아요.'
+    },
+    cebu: {
+      region: 'asia', name: '세부', flag: '🇵🇭', slug: 'cebu', cityId: 1239, optionName: '세부', iata: 'CEB', dcity: 'sel',
+      tripSub3: 'D22742918', guideId: '35', guideLabel: '세부 3박 4일 자유여행 코스',
+      activityPath: 'things-to-do/experiences/cebu-activities/',
+      flight: 480000, hotel: { 3: 80000, 4: 170000, 5: 320000 }, food: 45000, tours: 90000, transport: 13000,
+      tip: '막탄에 숙소를 잡고 오슬롭·고래상어 투어는 새벽 출발, 세부시티는 반나절 코스로 묶으세요.'
+    },
     bali: {
-      name: '발리', flag: '🇮🇩', slug: 'bali', cityId: 723, tripSub3: 'D22631443', iata: 'DPS',
-      guideId: '26', guideLabel: '발리 4박 5일 자유여행 코스',
+      region: 'asia', name: '발리', flag: '🇮🇩', slug: 'bali', cityId: 723, optionName: '발리', iata: 'DPS', dcity: 'sel',
+      tripSub3: 'D22631443', guideId: '26', guideLabel: '발리 4박 5일 자유여행 코스',
+      activityPath: 'things-to-do/experiences/bali-activities/',
       flight: 720000, hotel: { 3: 65000, 4: 130000, 5: 350000 }, food: 35000, tours: 40000, transport: 10000,
       tip: '우붓 2박 → 스미냑·꾸따 2박 순서로 이동하면 공항 동선이 짧아져요.'
+    },
+    singapore: {
+      region: 'asia', name: '싱가포르', flag: '🇸🇬', slug: 'singapore', cityId: 73, optionName: '싱가포르', iata: 'SIN', dcity: 'sel',
+      tripSub3: 'D22524112', guideId: '16', guideLabel: '싱가포르 3박 4일 자유여행 코스',
+      activityPath: 'things-to-do/experiences/singapore-activities/',
+      flight: 650000, hotel: { 3: 150000, 4: 230000, 5: 480000 }, food: 60000, tours: 70000, transport: 12000,
+      tip: '가든스 바이 더 베이 야간 조명쇼와 마리나베이 산책을 같은 날 저녁에 묶으세요.'
+    },
+    hongkong: {
+      region: 'asia', name: '홍콩', flag: '🇭🇰', slug: 'hongkong', cityId: 58, optionName: '홍콩', iata: 'HKG', dcity: 'sel',
+      tripSub3: 'D22578621', guideId: '24', guideLabel: '홍콩 3박 4일 자유여행 코스',
+      activityPath: 'things-to-do/experiences/hongkong-activities/',
+      flight: 420000, hotel: { 3: 130000, 4: 200000, 5: 420000 }, food: 60000, tours: 70000, transport: 12000,
+      tip: '빅토리아 피크는 해질 무렵 올라가 야경까지 보고, 옥토퍼스 카드는 공항에서 바로 충전하세요.'
+    },
+
+    /* ── 유럽 (6) ── */
+    paris: {
+      region: 'europe', name: '파리', flag: '🇫🇷', slug: 'paris', cityId: 192, optionName: '파리', iata: 'PAR', dcity: 'sel',
+      activityPath: 'things-to-do/experiences/paris-activities/',
+      flight: 1150000, hotel: { 3: 180000, 4: 300000, 5: 650000 }, food: 80000, tours: 70000, transport: 18000,
+      tip: '루브르·오르세는 오전 예약으로 잡고, 에펠탑 야경과 센강 산책은 같은 날 저녁에 묶으세요.'
+    },
+    rome: {
+      region: 'europe', name: '로마', flag: '🇮🇹', slug: 'rome', cityId: 343, optionName: '로마', iata: 'ROM', dcity: 'sel',
+      activityPath: 'things-to-do/experiences/rome-activities/',
+      flight: 1100000, hotel: { 3: 160000, 4: 270000, 5: 580000 }, food: 70000, tours: 65000, transport: 15000,
+      tip: '콜로세움·포로 로마노는 첫 입장 시간에 들어가고, 바티칸은 오전 일찍 예약하세요.'
+    },
+    london: {
+      region: 'europe', name: '런던', flag: '🇬🇧', slug: 'london', cityId: 338, optionName: '런던', iata: 'LON', dcity: 'sel',
+      activityPath: 'things-to-do/experiences/london-activities/',
+      flight: 1200000, hotel: { 3: 190000, 4: 320000, 5: 700000 }, food: 85000, tours: 75000, transport: 20000,
+      tip: '대영박물관은 무료라 오전에 먼저 보고, 템스강 남쪽과 웨스트민스터를 하루로 나눠 걸어 보세요.'
+    },
+    barcelona: {
+      region: 'europe', name: '바르셀로나', flag: '🇪🇸', slug: 'barcelona', cityId: 40795, optionName: '바르셀로나', iata: 'BCN', dcity: 'sel',
+      activityPath: 'things-to-do/experiences/barcelona-activities/',
+      flight: 1150000, hotel: { 3: 150000, 4: 260000, 5: 550000 }, food: 65000, tours: 60000, transport: 15000,
+      tip: '사그라다 파밀리아는 오전 예약, 구엘공원은 입장 시간제라 날짜를 함께 확정해 두세요.'
+    },
+    interlaken: {
+      region: 'europe', name: '인터라켄', flag: '🇨🇭', slug: 'interlaken', cityId: 3167, optionName: '인터라켄', iata: 'ZRH', dcity: 'sel',
+      activityPath: 'things-to-do/experiences/interlaken-activities/',
+      flight: 1250000, hotel: { 3: 200000, 4: 330000, 5: 700000 }, food: 95000, tours: 90000, transport: 25000,
+      tip: '취리히 공항에서 기차로 2시간, 융프라우는 맑은 날 오전에 올라가고 스위스 트래블 패스를 챙기세요.'
+    },
+    prague: {
+      region: 'europe', name: '프라하', flag: '🇨🇿', slug: 'prague', cityId: 1288, optionName: '프라하', iata: 'PRG', dcity: 'sel',
+      activityPath: 'things-to-do/experiences/prague-activities/',
+      flight: 1050000, hotel: { 3: 110000, 4: 190000, 5: 420000 }, food: 55000, tours: 50000, transport: 12000,
+      tip: '카를교는 해 뜰 무렵이 한적하고, 프라하성과 구시가지 시계탑은 같은 날 동선으로 묶으세요.'
+    },
+
+    /* ── 미주 (6) ── */
+    newyork: {
+      region: 'americas', name: '뉴욕', flag: '🇺🇸', slug: 'newyork', cityId: 633, optionName: '뉴욕', iata: 'NYC', dcity: 'sel',
+      activityPath: 'things-to-do/experiences/newyork-activities/',
+      flight: 1500000, hotel: { 3: 250000, 4: 420000, 5: 850000 }, food: 100000, tours: 90000, transport: 22000,
+      tip: '맨해튼 미드타운과 다운타운을 다른 날로 나누고, 자유의 여신상 페리는 첫 배를 타세요.'
+    },
+    la: {
+      region: 'americas', name: 'LA', flag: '🇺🇸', slug: 'la', cityId: 347, optionName: '로스앤젤레스', iata: 'LAX', dcity: 'sel',
+      activityPath: 'things-to-do/experiences/losangeles-activities/',
+      flight: 1350000, hotel: { 3: 220000, 4: 360000, 5: 720000 }, food: 85000, tours: 80000, transport: 22000,
+      tip: '렌터카가 필수예요. 그리피스 천문대는 해 질 무렵, 할리우드와 산타모니카는 다른 날로 나누세요.'
+    },
+    hawaii: {
+      region: 'americas', name: '하와이', flag: '🇺🇸', slug: 'hawaii', cityId: 757, optionName: '호놀룰루', iata: 'HNL', dcity: 'sel',
+      activityPath: 'things-to-do/experiences/hawaii-activities/',
+      flight: 1300000, hotel: { 3: 260000, 4: 420000, 5: 850000 }, food: 95000, tours: 100000, transport: 25000,
+      tip: '와이키키는 도보로, 다이아몬드 헤드 등산과 노스쇼어는 오전 일찍 출발하면 주차가 쉬워요.'
+    },
+    vancouver: {
+      region: 'americas', name: '밴쿠버', flag: '🇨🇦', slug: 'vancouver', cityId: 476, optionName: '밴쿠버', iata: 'YVR', dcity: 'sel',
+      activityPath: 'things-to-do/experiences/vancouver-activities/',
+      flight: 1250000, hotel: { 3: 200000, 4: 330000, 5: 680000 }, food: 80000, tours: 75000, transport: 18000,
+      tip: '스탠리파크 자전거와 그랜빌 아일랜드를 하루에, 가스타운은 저녁 동선으로 묶으세요.'
+    },
+    rio: {
+      region: 'americas', name: '리우', flag: '🇧🇷', slug: 'rio', cityId: 769, optionName: '리우데자네이루', iata: 'RIO', dcity: 'sel',
+      activityPath: 'things-to-do/experiences/rio-de-janeiro-activities/',
+      flight: 1950000, hotel: { 3: 120000, 4: 220000, 5: 500000 }, food: 55000, tours: 70000, transport: 15000,
+      tip: '코르코바두와 판 데 아수카르는 맑은 날 올라가고, 코파카바나 해변은 저녁 산책이 좋아요.'
+    },
+    cusco: {
+      region: 'americas', name: '쿠스코', flag: '🇵🇪', slug: 'cusco', cityId: 813, optionName: '쿠스코', iata: 'CUZ', dcity: 'sel',
+      activityPath: 'things-to-do/experiences/cusco-activities/',
+      flight: 1900000, hotel: { 3: 90000, 4: 170000, 5: 400000 }, food: 45000, tours: 90000, transport: 15000,
+      tip: '해발 3,400m라 첫날은 가볍게 걷고, 마추픽추 입장권과 기차표는 미리 예약해 두세요.'
+    },
+
+    /* ── 오세아니아 (4) ── */
+    sydney: {
+      region: 'oceania', name: '시드니', flag: '🇦🇺', slug: 'sydney', cityId: 501, optionName: '시드니', iata: 'SYD', dcity: 'sel',
+      activityPath: 'things-to-do/experiences/sydney-activities/',
+      flight: 1350000, hotel: { 3: 200000, 4: 330000, 5: 680000 }, food: 85000, tours: 80000, transport: 18000,
+      tip: '오페라하우스·하버브리지는 도보로, 블루마운틴은 하루를 통째로 잡고 오전 일찍 출발하세요.'
+    },
+    melbourne: {
+      region: 'oceania', name: '멜버른', flag: '🇦🇺', slug: 'melbourne', cityId: 358, optionName: '멜버른', iata: 'MEL', dcity: 'sel',
+      activityPath: 'things-to-do/experiences/melbourne-activities/',
+      flight: 1300000, hotel: { 3: 180000, 4: 300000, 5: 620000 }, food: 80000, tours: 70000, transport: 16000,
+      tip: '시내는 무료 트램 구역으로 돌고, 그레이트오션로드 당일투어는 하루를 비워 두세요.'
+    },
+    auckland: {
+      region: 'oceania', name: '오클랜드', flag: '🇳🇿', slug: 'auckland', cityId: 678, optionName: '오클랜드', iata: 'AKL', dcity: 'sel',
+      activityPath: 'things-to-do/experiences/auckland-activities/',
+      flight: 1300000, hotel: { 3: 170000, 4: 280000, 5: 580000 }, food: 75000, tours: 75000, transport: 16000,
+      tip: '시내는 도보권이고, 와이헤케섬과 호비튼은 예약제라 날짜를 먼저 정해 두세요.'
+    },
+    guam: {
+      region: 'oceania', name: '괌', flag: '🇬🇺', slug: 'guam', cityId: 753, optionName: '괌', iata: 'GUM', dcity: 'sel',
+      activityPath: 'things-to-do/experiences/guam-activities/',
+      flight: 900000, hotel: { 3: 180000, 4: 300000, 5: 600000 }, food: 70000, tours: 80000, transport: 15000,
+      tip: '투몬은 도보·셔틀로 충분하고, 렌터카를 빌리면 남부 해안과 별빛투어를 같은 날 묶을 수 있어요.'
     }
   };
-  var DEST_ORDER = ['phuket', 'okinawa', 'cebu', 'singapore', 'hongkong', 'danang', 'nhatrang', 'bali'];
 
-  var state = { slug: 'phuket', nights: 3, adults: 2, children: 0, tier: 4 };
+  var REGION_ORDER = {
+    domestic: ['jeju', 'busan', 'gangneung', 'gyeongju'],
+    asia: ['osaka', 'tokyo', 'fukuoka', 'sapporo', 'okinawa', 'taipei', 'bangkok', 'phuket', 'chiangmai', 'danang', 'nhatrang', 'phuquoc', 'cebu', 'bali', 'singapore', 'hongkong'],
+    europe: ['paris', 'rome', 'london', 'barcelona', 'interlaken', 'prague'],
+    americas: ['newyork', 'la', 'hawaii', 'vancouver', 'rio', 'cusco'],
+    oceania: ['sydney', 'melbourne', 'auckland', 'guam']
+  };
+
+  var state = { region: 'asia', slug: 'phuket', nights: 3, adults: 2, children: 0, tier: 4 };
+  var lastByRegion = { domestic: 'jeju', asia: 'phuket', europe: 'paris', americas: 'newyork', oceania: 'sydney' };
 
   var fmt = new Intl.NumberFormat('ko-KR');
 
   function won(n) { return fmt.format(n) + '원'; }
+
+  function itemLabel(key, d) {
+    if (key === 'flight' && d.rail) return 'KTX·기차';
+    for (var i = 0; i < ITEM_DEFS.length; i++) if (ITEM_DEFS[i].key === key) return ITEM_DEFS[i].label;
+    return key;
+  }
 
   function compute(s) {
     var d = DESTINATIONS[s.slug];
@@ -465,7 +742,7 @@
       transport: Math.round(equiv * days * d.transport)
     };
     var items = ITEM_DEFS.map(function (def) {
-      return { key: def.key, label: def.label, cls: def.cls, value: values[def.key] };
+      return { key: def.key, label: itemLabel(def.key, d), cls: def.cls, value: values[def.key] };
     });
     var total = items.reduce(function (sum, it) { return sum + it.value; }, 0);
     return {
@@ -478,20 +755,22 @@
   }
 
   function affiliateQuery(slug, sub3) {
-    return 'Allianceid=' + AFF.alliance + '&SID=' + AFF.sid +
-      '&trip_sub1=calc_' + slug + '&trip_sub3=' + sub3;
+    var q = 'Allianceid=' + AFF.alliance + '&SID=' + AFF.sid + '&trip_sub1=calc_' + slug;
+    if (sub3) q += '&trip_sub3=' + sub3;
+    return q;
   }
 
   function hotelUrl(d) {
+    var cityName = d.optionName || d.name;
     return 'https://kr.trip.com/hotels/list?city=' + d.cityId +
-      '&display=' + encodeURIComponent(d.name) +
-      '&optionId=' + d.cityId + '&optionType=City&optionName=' + encodeURIComponent(d.name) +
+      '&display=' + encodeURIComponent(cityName) +
+      '&optionId=' + d.cityId + '&optionType=City&optionName=' + encodeURIComponent(cityName) +
       '&' + affiliateQuery(d.slug, d.tripSub3);
   }
 
   function activityUrl(d) {
-    return 'https://kr.trip.com/things-to-do/experiences/' + d.slug + '-activities/?' +
-      affiliateQuery(d.slug, d.tripSub3);
+    if (!d.activityPath) return null;
+    return 'https://kr.trip.com/' + d.activityPath + '?' + affiliateQuery(d.slug, d.tripSub3);
   }
 
   function ymd(date) {
@@ -502,11 +781,12 @@
   }
 
   function flightUrl(d, s) {
+    if (d.rail) return RAIL_URL;
     var dep = new Date();
     dep.setDate(dep.getDate() + 30);
     var ret = new Date(dep.getFullYear(), dep.getMonth(), dep.getDate() + s.nights);
     var qty = s.adults + s.children;
-    var url = 'https://kr.trip.com/flights/showfarefirst?dcity=sel&acity=' + d.iata +
+    var url = 'https://kr.trip.com/flights/showfarefirst?dcity=' + (d.dcity || 'sel') + '&acity=' + d.iata +
       '&ddate=' + ymd(dep) + '&rdate=' + ymd(ret) +
       '&triptype=rt&class=y&quantity=' + qty;
     if (s.children > 0) url += '&childqty=' + s.children;
@@ -537,15 +817,32 @@
     return node;
   }
 
-  function buildChips() {
+  function buildRegionTabs() {
+    var tabs = document.getElementById('regionTabs');
+    REGIONS.forEach(function (r) {
+      tabs.appendChild(el('button', {
+        type: 'button', class: 'region-tab', role: 'tab', 'data-region': r.key,
+        'aria-selected': 'false', 'aria-controls': 'destGroup', id: 'regionTab-' + r.key,
+        text: r.label
+      }));
+    });
+  }
+
+  function buildDestChips() {
     var destGroup = document.getElementById('destGroup');
-    DEST_ORDER.forEach(function (slug) {
+    destGroup.innerHTML = '';
+    REGION_ORDER[state.region].forEach(function (slug) {
       var d = DESTINATIONS[slug];
       var btn = el('button', { type: 'button', class: 'chip', 'data-slug': slug, 'aria-pressed': 'false' });
       btn.appendChild(el('span', { class: 'flag', 'aria-hidden': 'true', text: d.flag }));
       btn.appendChild(el('span', { text: d.name }));
       destGroup.appendChild(btn);
     });
+  }
+
+  function buildChips() {
+    buildRegionTabs();
+    buildDestChips();
 
     var nightsGroup = document.getElementById('nightsGroup');
     NIGHTS_OPTIONS.forEach(function (n) {
@@ -570,7 +867,7 @@
       var top = el('div', { class: 'bar-top' });
       var label = el('span', { class: 'bar-label' });
       label.appendChild(el('i', { class: 'dot ' + def.cls }));
-      label.appendChild(el('span', { text: def.label }));
+      label.appendChild(el('span', { 'data-label': def.key, text: def.label }));
       var amt = el('span', { class: 'bar-amt' });
       amt.appendChild(el('span', { 'data-amt': def.key }));
       amt.appendChild(el('em', { 'data-pct': def.key }));
@@ -589,6 +886,9 @@
   function qsa(sel) { return Array.prototype.slice.call(document.querySelectorAll(sel)); }
 
   function syncPressed() {
+    qsa('#regionTabs .region-tab').forEach(function (b) {
+      b.setAttribute('aria-selected', b.getAttribute('data-region') === state.region ? 'true' : 'false');
+    });
     qsa('#destGroup .chip').forEach(function (b) {
       b.setAttribute('aria-pressed', b.getAttribute('data-slug') === state.slug ? 'true' : 'false');
     });
@@ -625,6 +925,7 @@
     r.items.forEach(function (it) {
       var pct = r.total > 0 ? (it.value / r.total * 100) : 0;
       var pctText = pct >= 10 ? Math.round(pct) + '%' : pct.toFixed(1) + '%';
+      document.querySelector('[data-label="' + it.key + '"]').textContent = it.label;
       document.querySelector('[data-amt="' + it.key + '"]').textContent = won(it.value);
       document.querySelector('[data-pct="' + it.key + '"]').textContent = pctText;
       document.querySelector('[data-fill="' + it.key + '"]').style.width = pct.toFixed(2) + '%';
@@ -634,12 +935,40 @@
     document.getElementById('tipText').textContent = d.tip;
 
     var guide = document.getElementById('guideLink');
-    guide.href = guideUrl(d);
-    document.getElementById('guideText').textContent = '📖 민트노트 「' + d.guideLabel + '」 보기';
+    if (d.guideId) {
+      guide.hidden = false;
+      guide.href = guideUrl(d);
+      document.getElementById('guideText').textContent = '📖 민트노트 「' + d.guideLabel + '」 보기';
+    } else {
+      guide.hidden = true;
+      guide.setAttribute('href', '#');
+    }
 
     document.getElementById('linkHotel').href = hotelUrl(d);
-    document.getElementById('linkFlight').href = flightUrl(d, state);
-    document.getElementById('linkActivity').href = activityUrl(d);
+
+    var linkFlight = document.getElementById('linkFlight');
+    if (d.rail) {
+      linkFlight.textContent = '🚄 KTX·기차 시간표 보기';
+      linkFlight.setAttribute('rel', 'noopener');
+    } else {
+      linkFlight.textContent = '✈️ 항공권 보기';
+      linkFlight.setAttribute('rel', 'nofollow sponsored noopener');
+    }
+    linkFlight.href = flightUrl(d, state);
+    document.getElementById('ctaHint').textContent = d.rail
+      ? 'KTX·기차 요금은 왕복 기준 참고치이며, 시간표와 운임은 코레일 홈페이지에서 확인하세요.'
+      : '항공권 버튼은 오늘부터 30일 뒤 출발(선택한 박수만큼 일정) 기준으로 검색돼요.';
+
+    var linkActivity = document.getElementById('linkActivity');
+    var actHref = activityUrl(d);
+    if (actHref) {
+      linkActivity.hidden = false;
+      linkActivity.href = actHref;
+    } else {
+      linkActivity.hidden = true;
+      linkActivity.setAttribute('href', '#');
+    }
+    document.getElementById('ctaGroup').classList.toggle('cta-two', !actHref);
 
     syncPressed();
   }
@@ -657,7 +986,7 @@
       lines.push('- ' + it.label + ': ' + won(it.value));
     });
     lines.push('※ 2026년 하반기 성수기 제외 평균 시세 참고치 (실제 요금은 날짜·환율에 따라 달라짐)');
-    lines.push('가이드: ' + guideUrl(d));
+    if (d.guideId) lines.push('가이드: ' + guideUrl(d));
     return lines.join('\n');
   }
 
@@ -713,11 +1042,25 @@
     }
   }
 
+  function selectRegion(regionKey) {
+    if (!REGION_ORDER[regionKey]) return;
+    state.region = regionKey;
+    state.slug = lastByRegion[regionKey] || REGION_ORDER[regionKey][0];
+    buildDestChips();
+    render();
+  }
+
   function bindEvents() {
+    document.getElementById('regionTabs').addEventListener('click', function (e) {
+      var btn = e.target.closest('button[data-region]');
+      if (!btn) return;
+      selectRegion(btn.getAttribute('data-region'));
+    });
     document.getElementById('destGroup').addEventListener('click', function (e) {
       var btn = e.target.closest('button[data-slug]');
       if (!btn) return;
       state.slug = btn.getAttribute('data-slug');
+      lastByRegion[state.region] = state.slug;
       render();
     });
     document.getElementById('nightsGroup').addEventListener('click', function (e) {
