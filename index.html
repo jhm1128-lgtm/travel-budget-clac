@@ -460,14 +460,19 @@
   ];
 
   /* 여행지 36곳 (5개 권역)
-     · 기존 8곳(푸켓·오키나와·세부·싱가포르·홍콩·다낭·나트랑·발리)의 city ID / trip_sub3 / 가이드 URL은 민트노트 기발행 글에서 확인된 값 유지
+     · 인기 도시 12곳(푸켓·오키나와·다낭·나트랑·싱가포르·홍콩·오사카·도쿄·후쿠오카·방콕·파리·제주)은
+       트립닷컴 파트너스 「제휴 링크」 도구로 발급한 공식 추적 링크(Ad ID) 사용
+       (숙소 trip_sub1=calc_{slug}_hotel + trip_sub3=hotelAd, 항공권 trip_sub1=calc_{slug}_flight + trip_sub3=flightAd)
+     · 나머지 24곳은 종전처럼 trip_sub1=calc_{slug}만 사용 (기존 8곳 중 세부·발리의 옛 tripSub3는 액티비티 링크에 유지)
+     · 기존 8곳(푸켓·오키나와·세부·싱가포르·홍콩·다낭·나트랑·발리)의 city ID / 가이드 URL은 민트노트 기발행 글에서 확인된 값 유지
      · 신규 도시의 city ID·optionName·항공 코드는 트립닷컴 POI 검색·호텔 목록 페이지에서 확인한 값 (2026-12-29)
-     · 신규 도시는 파트너스 대시보드에서 발급받은 trip_sub3가 없어 trip_sub1=calc_{slug}만 사용
+     · 제주 optionName은 파트너스 호텔 페이지 도구가 발급한 표기('제주시')로 맞춤
      · 민트노트 가이드 글·트립닷컴 액티비티 페이지가 확인된 곳만 해당 버튼 표시 (없는 곳은 자동 숨김) */
   var DESTINATIONS = {
     /* ── 국내 (4) ── */
     jeju: {
-      region: 'domestic', name: '제주', flag: '🇰🇷', slug: 'jeju', cityId: 737, optionName: '제주', iata: 'CJU', dcity: 'gmp',
+      region: 'domestic', name: '제주', flag: '🇰🇷', slug: 'jeju', cityId: 737, optionName: '제주시', iata: 'CJU', dcity: 'gmp',
+      hotelAd: 'D22873062', flightAd: 'D22873216',
       activityPath: 'things-to-do/experiences/jeju-activities/',
       flight: 130000, hotel: { 3: 90000, 4: 160000, 5: 320000 }, food: 50000, tours: 50000, transport: 18000,
       tip: '렌터카는 공항에서 바로 받고, 동쪽 성산일출봉·우도와 서쪽 한림·애월을 다른 날로 나누면 이동이 편해요.'
@@ -494,6 +499,7 @@
     /* ── 아시아 (16) ── */
     osaka: {
       region: 'asia', name: '오사카', flag: '🇯🇵', slug: 'osaka', cityId: 219, optionName: '오사카', iata: 'OSA', dcity: 'sel',
+      hotelAd: 'D22872691', flightAd: 'D22872817',
       guideId: '10', guideLabel: '오사카 3박 4일 자유여행 코스',
       activityPath: 'things-to-do/experiences/osaka-activities/',
       flight: 380000, hotel: { 3: 110000, 4: 180000, 5: 340000 }, food: 55000, tours: 50000, transport: 12000,
@@ -501,6 +507,7 @@
     },
     tokyo: {
       region: 'asia', name: '도쿄', flag: '🇯🇵', slug: 'tokyo', cityId: 228, optionName: '도쿄', iata: 'TYO', dcity: 'sel',
+      hotelAd: 'D22872978', flightAd: 'D22873153',
       guideId: '12', guideLabel: '도쿄 3박 4일 자유여행 코스',
       activityPath: 'things-to-do/experiences/tokyo-activities/',
       flight: 420000, hotel: { 3: 130000, 4: 220000, 5: 450000 }, food: 60000, tours: 55000, transport: 13000,
@@ -508,6 +515,7 @@
     },
     fukuoka: {
       region: 'asia', name: '후쿠오카', flag: '🇯🇵', slug: 'fukuoka', cityId: 248, optionName: '후쿠오카', iata: 'FUK', dcity: 'sel',
+      hotelAd: 'D22873006', flightAd: 'D22873181',
       guideId: '4', guideLabel: '후쿠오카 2박 3일 자유여행 코스',
       activityPath: 'things-to-do/experiences/fukuoka-activities/',
       flight: 320000, hotel: { 3: 95000, 4: 160000, 5: 300000 }, food: 50000, tours: 40000, transport: 10000,
@@ -522,6 +530,7 @@
     },
     okinawa: {
       region: 'asia', name: '오키나와', flag: '🇯🇵', slug: 'okinawa', cityId: 207, optionName: '오키나와', iata: 'OKA', dcity: 'sel',
+      hotelAd: 'D22872873', flightAd: 'D22873076',
       tripSub3: 'D22844152', guideId: '39', guideLabel: '오키나와 3박 4일 자유여행 코스',
       activityPath: 'things-to-do/experiences/okinawa-activities/',
       flight: 420000, hotel: { 3: 110000, 4: 160000, 5: 300000 }, food: 45000, tours: 45000, transport: 15000,
@@ -536,6 +545,7 @@
     },
     bangkok: {
       region: 'asia', name: '방콕', flag: '🇹🇭', slug: 'bangkok', cityId: 359, optionName: '방콕', iata: 'BKK', dcity: 'sel',
+      hotelAd: 'D22873027', flightAd: 'D22873202',
       guideId: '14', guideLabel: '방콕 3박 4일 자유여행 코스',
       activityPath: 'things-to-do/experiences/bangkok-activities/',
       flight: 520000, hotel: { 3: 70000, 4: 140000, 5: 320000 }, food: 40000, tours: 50000, transport: 9000,
@@ -543,6 +553,7 @@
     },
     phuket: {
       region: 'asia', name: '푸켓', flag: '🇹🇭', slug: 'phuket', cityId: 725, optionName: '푸켓', iata: 'HKT', dcity: 'sel',
+      hotelAd: 'D22872894', flightAd: 'D22873069',
       tripSub3: 'D22797364', guideId: '37', guideLabel: '푸켓 3박 4일 자유여행 코스',
       activityPath: 'things-to-do/experiences/phuket-activities/',
       flight: 540000, hotel: { 3: 70000, 4: 130000, 5: 280000 }, food: 45000, tours: 55000, transport: 12000,
@@ -556,6 +567,7 @@
     },
     danang: {
       region: 'asia', name: '다낭', flag: '🇻🇳', slug: 'danang', cityId: 1356, optionName: '다낭', iata: 'DAD', dcity: 'sel',
+      hotelAd: 'D22872901', flightAd: 'D22873083',
       tripSub3: 'D22353186', guideId: '2', guideLabel: '다낭 3박 4일 자유여행 코스',
       activityPath: 'things-to-do/experiences/danang-activities/',
       flight: 390000, hotel: { 3: 60000, 4: 100000, 5: 220000 }, food: 32000, tours: 45000, transport: 8000,
@@ -563,6 +575,7 @@
     },
     nhatrang: {
       region: 'asia', name: '나트랑', flag: '🇻🇳', slug: 'nhatrang', cityId: 1777, optionName: '나트랑', iata: 'CXR', dcity: 'sel',
+      hotelAd: 'D22872908', flightAd: 'D22873104',
       tripSub3: 'D22673611', guideId: '31', guideLabel: '나트랑 3박 4일 자유여행 코스',
       activityPath: 'things-to-do/experiences/nhatrang-activities/',
       flight: 430000, hotel: { 3: 60000, 4: 100000, 5: 260000 }, food: 30000, tours: 50000, transport: 8000,
@@ -591,6 +604,7 @@
     },
     singapore: {
       region: 'asia', name: '싱가포르', flag: '🇸🇬', slug: 'singapore', cityId: 73, optionName: '싱가포르', iata: 'SIN', dcity: 'sel',
+      hotelAd: 'D22872915', flightAd: 'D22873111',
       tripSub3: 'D22524112', guideId: '16', guideLabel: '싱가포르 3박 4일 자유여행 코스',
       activityPath: 'things-to-do/experiences/singapore-activities/',
       flight: 650000, hotel: { 3: 150000, 4: 230000, 5: 480000 }, food: 60000, tours: 70000, transport: 12000,
@@ -598,6 +612,7 @@
     },
     hongkong: {
       region: 'asia', name: '홍콩', flag: '🇭🇰', slug: 'hongkong', cityId: 58, optionName: '홍콩', iata: 'HKG', dcity: 'sel',
+      hotelAd: 'D22872964', flightAd: 'D22873146',
       tripSub3: 'D22578621', guideId: '24', guideLabel: '홍콩 3박 4일 자유여행 코스',
       activityPath: 'things-to-do/experiences/hongkong-activities/',
       flight: 420000, hotel: { 3: 130000, 4: 200000, 5: 420000 }, food: 60000, tours: 70000, transport: 12000,
@@ -607,6 +622,7 @@
     /* ── 유럽 (6) ── */
     paris: {
       region: 'europe', name: '파리', flag: '🇫🇷', slug: 'paris', cityId: 192, optionName: '파리', iata: 'PAR', dcity: 'sel',
+      hotelAd: 'D22873041', flightAd: 'D22873209',
       activityPath: 'things-to-do/experiences/paris-activities/',
       flight: 1150000, hotel: { 3: 180000, 4: 300000, 5: 650000 }, food: 80000, tours: 70000, transport: 18000,
       tip: '루브르·오르세는 오전 예약으로 잡고, 에펠탑 야경과 센강 산책은 같은 날 저녁에 묶으세요.'
@@ -754,23 +770,25 @@
     };
   }
 
-  function affiliateQuery(slug, sub3) {
-    var q = 'Allianceid=' + AFF.alliance + '&SID=' + AFF.sid + '&trip_sub1=calc_' + slug;
+  function affiliateQuery(sub1, sub3) {
+    var q = 'Allianceid=' + AFF.alliance + '&SID=' + AFF.sid + '&trip_sub1=' + sub1;
     if (sub3) q += '&trip_sub3=' + sub3;
     return q;
   }
 
   function hotelUrl(d) {
     var cityName = d.optionName || d.name;
+    var sub1 = d.hotelAd ? 'calc_' + d.slug + '_hotel' : 'calc_' + d.slug;
+    var sub3 = d.hotelAd || d.tripSub3;
     return 'https://kr.trip.com/hotels/list?city=' + d.cityId +
       '&display=' + encodeURIComponent(cityName) +
       '&optionId=' + d.cityId + '&optionType=City&optionName=' + encodeURIComponent(cityName) +
-      '&' + affiliateQuery(d.slug, d.tripSub3);
+      '&' + affiliateQuery(sub1, sub3);
   }
 
   function activityUrl(d) {
     if (!d.activityPath) return null;
-    return 'https://kr.trip.com/' + d.activityPath + '?' + affiliateQuery(d.slug, d.tripSub3);
+    return 'https://kr.trip.com/' + d.activityPath + '?' + affiliateQuery('calc_' + d.slug, d.tripSub3);
   }
 
   function ymd(date) {
@@ -790,7 +808,7 @@
       '&ddate=' + ymd(dep) + '&rdate=' + ymd(ret) +
       '&triptype=rt&class=y&quantity=' + qty;
     if (s.children > 0) url += '&childqty=' + s.children;
-    url += '&curr=KRW&locale=ko-KR&' + affiliateQuery(d.slug, d.tripSub3);
+    url += '&curr=KRW&locale=ko-KR&' + affiliateQuery(d.flightAd ? 'calc_' + d.slug + '_flight' : 'calc_' + d.slug, d.flightAd || d.tripSub3);
     return url;
   }
 
