@@ -1,0 +1,1055 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#2E6B5E">
+<meta name="color-scheme" content="light">
+<title>해외결제·환율 함정 계산기 (DCC·수수료·텍스리펀드) | 민트노트</title>
+<meta name="description" content="해외 카드 결제 때 DCC(원화결제) 함정과 해외수수료, 텍스리펀드를 한 번에 비교해요. 10개 통화 환율을 직접 고쳐 실결제 원화와 손해액을 3초 만에 계산합니다.">
+<style>
+  :root{
+    --bg:#F3F7F5;
+    --card:#FFFFFF;
+    --ink:#182823;
+    --muted:#64756F;
+    --mint:#2E6B5E;
+    --mint-dark:#214E44;
+    --mint-50:#EAF4F1;
+    --mint-100:#D5EAE3;
+    --line:#DFE9E5;
+    --amber:#F2B35E;
+    --coral:#E58F65;
+    --danger:#8F2D0D;
+    --danger-2:#A04A0C;
+    --danger-bg:#FFF1EA;
+    --danger-line:#F6C9B4;
+    --slate:#475569;
+    --slate-50:#F1F5F9;
+    --radius:18px;
+    --shadow:0 8px 22px rgba(24,50,42,.06);
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  html{color-scheme:light}
+  [hidden]{display:none !important}
+  body{
+    background:var(--bg);
+    color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic","Segoe UI",sans-serif;
+    font-size:15px;
+    line-height:1.5;
+    -webkit-font-smoothing:antialiased;
+    word-break:keep-all;
+    overflow-wrap:anywhere;
+  }
+  button{font:inherit;color:inherit}
+  a{color:inherit}
+
+  .app{max-width:1120px;margin:0 auto;padding:16px 14px calc(28px + env(safe-area-inset-bottom))}
+
+  /* 헤더 */
+  .hero{padding:2px 2px 0}
+  .hero-badge{
+    display:inline-flex;align-items:center;gap:6px;
+    background:var(--mint-50);color:var(--mint-dark);
+    border:1px solid var(--mint-100);
+    font-size:12px;font-weight:700;letter-spacing:-.01em;
+    padding:4px 10px;border-radius:999px;
+  }
+  .hero h1{
+    margin:10px 0 4px;
+    font-size:22px;line-height:1.3;letter-spacing:-.03em;font-weight:800;
+  }
+  .hero h1 span{color:var(--mint)}
+  .hero-sub{margin:0;color:var(--muted);font-size:13px;letter-spacing:-.01em;line-height:1.5}
+
+  /* 레이아웃 */
+  .layout{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;margin-top:12px}
+  .col{display:flex;flex-direction:column;gap:12px;min-width:0}
+  .panel{
+    background:var(--card);
+    border-radius:var(--radius);
+    box-shadow:var(--shadow);
+    border:1px solid rgba(46,107,94,.06);
+    padding:14px;
+    min-width:0;
+  }
+  @media (min-width:980px){
+    .layout{grid-template-columns:minmax(0,400px) minmax(0,1fr);align-items:start}
+  }
+
+  .panel-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+  .panel-head h2{
+    margin:0;font-size:15px;font-weight:800;letter-spacing:-.02em;
+    display:flex;align-items:center;gap:8px;min-width:0;
+  }
+  .step{
+    flex:0 0 auto;width:20px;height:20px;border-radius:50%;
+    background:var(--mint);color:#fff;
+    font-size:11px;font-weight:800;line-height:20px;text-align:center;
+  }
+  .panel-sub{margin-left:auto;font-size:11.5px;color:var(--muted);font-weight:600}
+  .rate-pill{
+    margin-left:auto;display:inline-block;max-width:100%;
+    background:var(--mint-50);color:var(--mint-dark);
+    border:1px solid var(--mint-100);
+    font-size:11.5px;font-weight:700;letter-spacing:-.01em;
+    padding:4px 9px;border-radius:999px;
+    font-variant-numeric:tabular-nums;
+  }
+
+  /* 통화 칩 */
+  .cur-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+  .cur-chip{
+    appearance:none;-webkit-appearance:none;
+    display:flex;align-items:center;gap:4px;
+    min-width:0;min-height:46px;padding:6px 8px;
+    border:1.5px solid var(--line);border-radius:12px;background:#fff;
+    text-align:left;cursor:pointer;
+    transition:background-color .15s,border-color .15s,transform .08s;
+  }
+  .cur-chip:hover{border-color:#B9D4CB}
+  .cur-chip:active{transform:scale(.98)}
+  .cur-chip[aria-pressed="true"]{
+    background:var(--mint-50);border-color:var(--mint);
+    box-shadow:inset 0 0 0 1px var(--mint);
+  }
+  .cur-flag{font-size:16px;line-height:1;flex:0 0 auto}
+  .cur-code{font-size:13px;font-weight:800;letter-spacing:-.01em;flex:0 0 auto}
+  .cur-name{
+    font-size:11.5px;font-weight:600;color:var(--muted);letter-spacing:-.02em;
+    min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  }
+  .cur-chip[aria-pressed="true"] .cur-code,
+  .cur-chip[aria-pressed="true"] .cur-name{color:var(--mint-dark)}
+
+  /* 입력 */
+  .field-block{margin-top:14px;padding-top:14px;border-top:1px solid var(--line)}
+  .field-label{display:block;font-size:12.5px;font-weight:800;color:var(--mint-dark);letter-spacing:-.01em;margin-bottom:6px}
+  .rate-row{display:flex;gap:8px;align-items:stretch}
+  .rate-input-wrap{flex:1 1 auto;min-width:0;position:relative;display:flex;align-items:center}
+  .won-prefix{position:absolute;left:12px;font-size:14px;font-weight:800;color:var(--muted);pointer-events:none}
+  .rate-input-wrap input[type=number]{padding-left:34px}
+  input[type=number]{
+    width:100%;min-width:0;height:48px;
+    border:1.5px solid var(--line);border-radius:12px;background:#fff;
+    padding:0 12px;
+    font:inherit;font-size:17px;font-weight:800;color:var(--ink);letter-spacing:-.01em;
+    font-variant-numeric:tabular-nums;
+    -moz-appearance:textfield;appearance:textfield;
+  }
+  input[type=number]::-webkit-outer-spin-button,
+  input[type=number]::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+  input[type=number]:focus{outline:none;border-color:var(--mint);box-shadow:0 0 0 3px rgba(46,107,94,.14)}
+  input[type=number].is-custom{border-color:var(--amber);background:#FFFBF4}
+  .btn-mini{
+    appearance:none;-webkit-appearance:none;
+    flex:0 0 auto;min-height:48px;padding:0 12px;
+    border:1.5px solid var(--mint-100);border-radius:12px;
+    background:var(--mint-50);color:var(--mint-dark);
+    font-size:12px;font-weight:800;cursor:pointer;white-space:nowrap;
+  }
+  .btn-mini:active{transform:scale(.98)}
+  .field-help{margin:6px 0 0;font-size:11.5px;color:var(--muted);line-height:1.55}
+  .field-help .eq{color:var(--ink);font-weight:800;font-variant-numeric:tabular-nums}
+  .base-tag{display:inline-block}
+  .mod-tag{
+    display:inline-block;background:#FFF3E0;color:#8A5A12;
+    border:1px solid #F3D9AE;border-radius:999px;
+    font-size:11px;font-weight:800;padding:1px 8px;margin-left:2px;
+  }
+
+  .amount-row{position:relative;display:flex;align-items:center}
+  .amount-row input[type=number]{padding-right:62px;font-size:20px}
+  .cur-suffix{position:absolute;right:12px;font-size:13px;font-weight:800;color:var(--muted);pointer-events:none}
+  .quick-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:8px}
+  .quick{
+    appearance:none;-webkit-appearance:none;
+    min-width:0;min-height:44px;padding:4px 2px;
+    border:1.5px solid var(--line);border-radius:12px;background:#fff;
+    font-size:13px;font-weight:800;letter-spacing:-.02em;cursor:pointer;
+    font-variant-numeric:tabular-nums;white-space:nowrap;
+    transition:background-color .15s,border-color .15s,transform .08s;
+  }
+  .quick:hover{border-color:#B9D4CB}
+  .quick:active{transform:scale(.98)}
+  .quick[aria-pressed="true"]{
+    background:var(--mint-50);border-color:var(--mint);color:var(--mint-dark);
+    box-shadow:inset 0 0 0 1px var(--mint);
+  }
+  .base-line{margin:8px 0 0;font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+  .base-line strong{color:var(--mint-dark);font-size:16px;font-weight:800;letter-spacing:-.02em}
+
+  /* 수수료 슬라이더 */
+  .fee-row{padding:8px 0 2px}
+  .fee-row + .fee-row{border-top:1px dashed var(--line)}
+  .fee-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+  .fee-top label{font-size:12.5px;font-weight:700;line-height:1.35;min-width:0}
+  .fee-val{
+    flex:0 0 auto;font-size:13px;font-weight:800;color:var(--mint-dark);
+    background:var(--mint-50);border-radius:8px;padding:2px 8px;
+    font-variant-numeric:tabular-nums;
+  }
+  .fee-dcc .fee-val{color:var(--danger);background:var(--danger-bg)}
+  input[type=range]{
+    display:block;width:100%;height:44px;margin:0;
+    accent-color:var(--mint);background:transparent;cursor:pointer;
+  }
+  .fee-dcc input[type=range]{accent-color:#D0623A}
+  input[type=range]:focus-visible{outline:2px solid var(--mint);outline-offset:2px;border-radius:8px}
+
+  /* 결과 비교 */
+  .cmp{display:grid;gap:8px}
+  @media (min-width:560px){
+    .cmp{grid-template-columns:repeat(3,minmax(0,1fr))}
+  }
+  .opt{
+    border:1.5px solid var(--line);border-radius:14px;background:#fff;
+    padding:11px 12px;min-width:0;
+    display:flex;flex-direction:column;gap:3px;
+  }
+  .opt.is-best{border-color:var(--mint);background:var(--mint-50)}
+  .opt-dcc{border-color:var(--danger-line);background:var(--danger-bg)}
+  .opt-top{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+  .opt-badge{
+    font-size:10.5px;font-weight:800;color:#fff;background:var(--mint);
+    padding:2px 7px;border-radius:999px;letter-spacing:-.01em;white-space:nowrap;
+  }
+  .opt-name{margin:0;font-size:12.5px;font-weight:800;letter-spacing:-.02em;line-height:1.3}
+  .opt-total{
+    margin:2px 0 0;font-size:19px;font-weight:800;letter-spacing:-.02em;line-height:1.2;
+    font-variant-numeric:tabular-nums;
+  }
+  .opt-total.is-long{font-size:16px}
+  .opt.is-best .opt-total{font-size:22px;color:var(--mint-dark)}
+  .opt.is-best .opt-total.is-long{font-size:17px}
+  .opt-dcc .opt-total{color:var(--danger)}
+  .opt-meta{margin:0;font-size:11px;color:var(--muted);line-height:1.4}
+  .opt-loss{margin:2px 0 0;font-size:11.5px;font-weight:800;color:var(--muted);font-variant-numeric:tabular-nums}
+  .opt.is-best .opt-loss{color:var(--mint-dark)}
+  .opt-loss.is-extra{color:var(--danger-2)}
+  .opt-dcc .opt-loss.is-extra{color:var(--danger)}
+
+  .dcc-warn{
+    display:flex;align-items:center;gap:8px;
+    margin-top:10px;padding:12px 14px;
+    border-radius:14px;background:var(--danger-bg);border:1.5px solid var(--danger-line);
+    color:var(--danger);font-size:14.5px;font-weight:700;line-height:1.4;
+  }
+  .dcc-warn strong{font-weight:800;font-size:19px;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+  .dcc-warn.is-ok{background:var(--mint-50);border-color:var(--mint-100);color:var(--mint-dark)}
+  .dcc-warn-icon{flex:0 0 auto;font-size:17px;line-height:1}
+
+  /* 텍스리펀드 */
+  .switch-wrap{
+    margin-left:auto;display:inline-flex;align-items:center;gap:6px;
+    min-height:44px;cursor:pointer;font-size:12.5px;font-weight:800;color:var(--mint-dark);
+  }
+  .switch-input{
+    appearance:none;-webkit-appearance:none;
+    flex:0 0 auto;width:56px;height:44px;border-radius:999px;
+    background:#C9D6D1;position:relative;cursor:pointer;margin:0;border:none;
+    transition:background-color .15s;
+  }
+  .switch-input::after{
+    content:"";position:absolute;top:5px;left:5px;width:34px;height:34px;border-radius:50%;
+    background:#fff;box-shadow:0 1px 4px rgba(24,40,35,.25);transition:transform .15s;
+  }
+  .switch-input:checked{background:var(--mint)}
+  .switch-input:checked::after{transform:translateX(12px)}
+  .switch-input:focus-visible{outline:2px solid var(--mint);outline-offset:2px}
+  .rp-chips{display:flex;flex-wrap:wrap;gap:6px}
+  .rp-chip{
+    appearance:none;-webkit-appearance:none;
+    display:inline-flex;align-items:center;gap:4px;
+    min-height:44px;padding:0 11px;
+    border:1.5px solid var(--line);border-radius:12px;background:#fff;
+    font-size:12.5px;font-weight:800;letter-spacing:-.02em;color:var(--ink);
+    cursor:pointer;white-space:nowrap;
+    transition:background-color .15s,border-color .15s,transform .08s;
+  }
+  .rp-chip:hover{border-color:#B9D4CB}
+  .rp-chip:active{transform:scale(.98)}
+  .rp-chip[aria-pressed="true"]{
+    background:var(--mint-50);border-color:var(--mint);color:var(--mint-dark);
+    box-shadow:inset 0 0 0 1px var(--mint);
+  }
+  .refund-body{margin-top:10px}
+  .rf-facts{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:12.5px;color:var(--muted)}
+  .rf-fact{display:flex;align-items:baseline;gap:6px}
+  .rf-fact strong{color:var(--ink);font-size:14px;font-weight:800;font-variant-numeric:tabular-nums}
+  .rf-minnote{margin:2px 0 0;font-size:11.5px;color:var(--muted);line-height:1.45}
+  .rf-elig{
+    display:inline-block;margin:8px 0 0;padding:4px 10px;
+    border-radius:999px;background:var(--mint-50);color:var(--mint-dark);
+    border:1px solid var(--mint-100);
+    font-size:12px;font-weight:800;letter-spacing:-.01em;
+  }
+  .rf-elig.is-no{background:var(--danger-bg);color:var(--danger);border-color:var(--danger-line)}
+  .rf-elig.is-info{background:var(--slate-50);color:var(--slate);border-color:var(--line)}
+  .rf-result{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:10px}
+  .rf-res-cell{
+    border:1.5px solid var(--line);border-radius:14px;background:#fff;
+    padding:10px 12px;min-width:0;display:flex;flex-direction:column;gap:2px;
+  }
+  .rf-res-cell span{font-size:11.5px;color:var(--muted);font-weight:700}
+  .rf-res-cell strong{
+    font-size:18px;font-weight:800;letter-spacing:-.02em;line-height:1.25;
+    font-variant-numeric:tabular-nums;
+  }
+  .rf-res-cell strong.is-long{font-size:15px}
+  .rf-res-cell.is-final{background:var(--mint-50);border-color:var(--mint)}
+  .rf-res-cell.is-final strong{color:var(--mint-dark);font-size:20px}
+  .rf-res-cell.is-final strong.is-long{font-size:14px}
+  .fine{margin:8px 0 0;font-size:11.5px;color:var(--muted);line-height:1.55}
+  .refund-off-note{
+    margin:10px 0 0;padding:10px 12px;border-radius:12px;
+    background:var(--slate-50);border:1px solid var(--line);
+    font-size:12px;color:var(--muted);line-height:1.5;
+  }
+
+  /* 아코디언 */
+  .acc-head{
+    appearance:none;-webkit-appearance:none;
+    display:flex;align-items:center;justify-content:space-between;gap:8px;
+    width:100%;min-height:52px;padding:4px 2px;
+    border:none;background:none;cursor:pointer;text-align:left;
+  }
+  .acc-head h2{margin:0;font-size:15px;font-weight:800;letter-spacing:-.02em;display:flex;align-items:center;gap:8px}
+  .acc-arrow{flex:0 0 auto;font-size:13px;color:var(--muted);transition:transform .15s;line-height:1}
+  .acc-head[aria-expanded="true"] .acc-arrow,
+  .sum-btn[aria-expanded="true"] .acc-arrow{transform:rotate(180deg)}
+  .acc-sub{display:block;margin-top:1px;font-size:11.5px;color:var(--muted);font-weight:600;line-height:1.4}
+  .tips{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:8px}
+  .tips li{
+    display:flex;gap:10px;padding:10px 12px;
+    border:1px solid var(--line);border-radius:12px;background:#FBFDFC;
+  }
+  .tip-no{
+    flex:0 0 auto;width:22px;height:22px;border-radius:50%;
+    background:var(--mint);color:#fff;font-size:11.5px;font-weight:800;
+    display:flex;align-items:center;justify-content:center;margin-top:1px;
+  }
+  .tip-body{min-width:0}
+  .tip-body strong{display:block;font-size:13px;font-weight:800;letter-spacing:-.02em;line-height:1.4}
+  .tip-body span{display:block;font-size:12px;color:var(--muted);line-height:1.5}
+
+  /* 요약 텍스트 */
+  .sum-btn{
+    appearance:none;-webkit-appearance:none;
+    display:flex;align-items:center;justify-content:space-between;gap:8px;
+    width:100%;min-height:48px;padding:0 12px;
+    border:1.5px solid var(--line);border-radius:12px;background:#fff;
+    font-size:13.5px;font-weight:800;letter-spacing:-.01em;cursor:pointer;
+    transition:background-color .15s,border-color .15s;
+  }
+  .sum-btn:hover{border-color:#B9D4CB}
+  .sum-btn:active{transform:scale(.99)}
+  .summary-text{
+    display:block;width:100%;min-height:236px;margin-top:8px;padding:10px 12px;
+    border:1.5px solid var(--line);border-radius:12px;background:#FBFDFC;
+    font:inherit;font-size:12.5px;line-height:1.6;color:var(--ink);
+    resize:vertical;white-space:pre-wrap;
+  }
+  .summary-text:focus{outline:none;border-color:var(--mint);box-shadow:0 0 0 3px rgba(46,107,94,.14)}
+  .sum-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:8px}
+  .copy-btn{
+    appearance:none;-webkit-appearance:none;
+    min-height:44px;padding:0 16px;
+    border:1.5px solid var(--mint);border-radius:12px;
+    background:var(--mint);color:#fff;
+    font-size:13px;font-weight:800;cursor:pointer;white-space:nowrap;
+  }
+  .copy-btn:active{transform:scale(.98)}
+  .sum-hint{font-size:11.5px;color:var(--muted);line-height:1.45}
+
+  /* 링크 */
+  .links{display:flex;flex-direction:column;gap:8px}
+  .link-card{
+    display:flex;align-items:center;justify-content:space-between;gap:10px;
+    min-height:56px;padding:11px 14px;
+    border:1.5px solid var(--line);border-radius:14px;background:#fff;
+    text-decoration:none;
+    transition:border-color .15s,transform .08s;
+  }
+  .link-card:hover{border-color:#B9D4CB}
+  .link-card:active{transform:scale(.99)}
+  .lk-main{display:flex;flex-direction:column;gap:1px;min-width:0}
+  .lk-title{font-size:13.5px;font-weight:800;letter-spacing:-.02em;color:var(--ink)}
+  .lk-sub{font-size:11.5px;color:var(--muted);line-height:1.4}
+  .lk-arrow{flex:0 0 auto;font-size:15px;color:var(--mint);font-weight:800}
+  .disclaimer{margin:0;padding:0 2px;font-size:11.5px;color:var(--muted);line-height:1.55}
+
+  .cur-chip:focus-visible,.quick:focus-visible,.rp-chip:focus-visible,.btn-mini:focus-visible,
+  .sum-btn:focus-visible,.copy-btn:focus-visible,.acc-head:focus-visible,.link-card:focus-visible{
+    outline:2px solid var(--mint);outline-offset:2px;
+  }
+</style>
+</head>
+<body>
+<main class="app">
+  <header class="hero">
+    <span class="hero-badge">✈️ 해외여행 필수 계산기</span>
+    <h1>해외결제·환율 <span>함정 계산기</span></h1>
+    <p class="hero-sub">DCC 원화결제·해외수수료·텍스리펀드를 한눈에 비교해요. 환율은 1초 만에 직접 고칠 수 있어요.</p>
+  </header>
+
+  <div class="layout">
+    <!-- 왼쪽: 입력 -->
+    <div class="col col-a">
+      <section class="panel" aria-labelledby="hInput">
+        <div class="panel-head">
+          <h2 id="hInput"><span class="step">1</span>어느 통화로 결제하나요?</h2>
+        </div>
+
+        <div class="cur-grid" id="curGrid" role="group" aria-label="결제 통화 선택">
+          <button type="button" class="cur-chip" data-cur="USD" aria-pressed="false"><span class="cur-flag" aria-hidden="true">🇺🇸</span><span class="cur-code">USD</span><span class="cur-name">미국 달러</span></button>
+          <button type="button" class="cur-chip" data-cur="JPY" aria-pressed="false"><span class="cur-flag" aria-hidden="true">🇯🇵</span><span class="cur-code">JPY</span><span class="cur-name">일본 엔</span></button>
+          <button type="button" class="cur-chip" data-cur="EUR" aria-pressed="false"><span class="cur-flag" aria-hidden="true">🇪🇺</span><span class="cur-code">EUR</span><span class="cur-name">유로</span></button>
+          <button type="button" class="cur-chip" data-cur="VND" aria-pressed="false"><span class="cur-flag" aria-hidden="true">🇻🇳</span><span class="cur-code">VND</span><span class="cur-name">베트남 동</span></button>
+          <button type="button" class="cur-chip" data-cur="THB" aria-pressed="false"><span class="cur-flag" aria-hidden="true">🇹🇭</span><span class="cur-code">THB</span><span class="cur-name">태국 바트</span></button>
+          <button type="button" class="cur-chip" data-cur="SGD" aria-pressed="false"><span class="cur-flag" aria-hidden="true">🇸🇬</span><span class="cur-code">SGD</span><span class="cur-name">싱가포르 달러</span></button>
+          <button type="button" class="cur-chip" data-cur="HKD" aria-pressed="false"><span class="cur-flag" aria-hidden="true">🇭🇰</span><span class="cur-code">HKD</span><span class="cur-name">홍콩 달러</span></button>
+          <button type="button" class="cur-chip" data-cur="TWD" aria-pressed="false"><span class="cur-flag" aria-hidden="true">🇹🇼</span><span class="cur-code">TWD</span><span class="cur-name">대만 달러</span></button>
+          <button type="button" class="cur-chip" data-cur="CNY" aria-pressed="false"><span class="cur-flag" aria-hidden="true">🇨🇳</span><span class="cur-code">CNY</span><span class="cur-name">중국 위안</span></button>
+          <button type="button" class="cur-chip" data-cur="GBP" aria-pressed="false"><span class="cur-flag" aria-hidden="true">🇬🇧</span><span class="cur-code">GBP</span><span class="cur-name">영국 파운드</span></button>
+        </div>
+
+        <div class="field-block">
+          <label class="field-label" for="rateInput" id="rateLabel">100엔당 원화 (일본 엔)</label>
+          <div class="rate-row">
+            <div class="rate-input-wrap">
+              <span class="won-prefix" aria-hidden="true">₩</span>
+              <input id="rateInput" type="number" inputmode="decimal" step="0.01" min="0" value="819.08" aria-describedby="rateHelp">
+            </div>
+            <button type="button" class="btn-mini" id="rateReset" hidden>기본값으로</button>
+          </div>
+          <p class="field-help" id="rateHelp">
+            <span class="eq" id="rateEq">100 JPY = 819.08원</span>
+            <span class="base-tag">· 참고용 기본값 (2026-12-30 한국수출입은행 매매기준율 기준 · 실시간 아님)</span>
+            <span class="mod-tag" id="rateMod" hidden>직접 수정함</span>
+            <br>오늘 실제 환율을 알고 있다면 위 칸에 바로 넣어 보세요.
+          </p>
+        </div>
+
+        <div class="field-block">
+          <label class="field-label" for="amountInput">결제 금액</label>
+          <div class="amount-row">
+            <input id="amountInput" type="number" inputmode="decimal" min="0" step="any" value="10000" placeholder="금액 입력">
+            <span class="cur-suffix" id="amountCur">JPY</span>
+          </div>
+          <div class="quick-row" id="quickRow" role="group" aria-label="빠른 금액">
+            <button type="button" class="quick" data-amt="5000" aria-pressed="false">5,000</button>
+            <button type="button" class="quick" data-amt="10000" aria-pressed="false">10,000</button>
+            <button type="button" class="quick" data-amt="30000" aria-pressed="false">30,000</button>
+          </div>
+          <p class="base-line" id="baseLine">10,000 JPY = <strong>81,908원</strong></p>
+        </div>
+      </section>
+
+      <section class="panel" aria-labelledby="hFee">
+        <div class="panel-head">
+          <h2 id="hFee"><span class="step">2</span>수수료율 조정</h2>
+          <span class="panel-sub">기본값 그대로 써도 돼요</span>
+        </div>
+
+        <div class="fee-row">
+          <div class="fee-top">
+            <label for="feeTravel">트래블·0% 카드 우대 수수료</label>
+            <output class="fee-val" id="feeTravelVal" for="feeTravel">0.00%</output>
+          </div>
+          <input type="range" id="feeTravel" min="0" max="2" step="0.05" value="0" aria-label="트래블·0% 카드 우대 수수료">
+        </div>
+        <div class="fee-row">
+          <div class="fee-top">
+            <label for="feeBrand">일반 신용카드 국제브랜드 수수료</label>
+            <output class="fee-val" id="feeBrandVal" for="feeBrand">1.00%</output>
+          </div>
+          <input type="range" id="feeBrand" min="0" max="3" step="0.05" value="1" aria-label="국제브랜드 수수료">
+        </div>
+        <div class="fee-row">
+          <div class="fee-top">
+            <label for="feeDomestic">국내카드 해외이용 수수료</label>
+            <output class="fee-val" id="feeDomesticVal" for="feeDomestic">0.25%</output>
+          </div>
+          <input type="range" id="feeDomestic" min="0" max="2" step="0.05" value="0.25" aria-label="국내카드 해외이용 수수료">
+        </div>
+        <div class="fee-row fee-dcc">
+          <div class="fee-top">
+            <label for="dcc">원화결제(DCC) 마크업</label>
+            <output class="fee-val" id="dccVal" for="dcc">5.0%</output>
+          </div>
+          <input type="range" id="dcc" min="3" max="10" step="0.5" value="5" aria-label="DCC 원화 환전 마크업">
+        </div>
+        <p class="field-help">수수료율은 카드사·가맹점마다 달라요. 실제 청구 금액과 다르면 슬라이더로 맞춰 보세요.</p>
+      </section>
+    </div>
+
+    <!-- 오른쪽: 결과 -->
+    <div class="col col-b">
+      <section class="panel result-panel" aria-labelledby="hResult">
+        <div class="panel-head">
+          <h2 id="hResult"><span class="step">3</span>결제 방식 3종 비교</h2>
+          <span class="rate-pill" id="resRatePill">100 JPY = 819.08원</span>
+        </div>
+
+        <div class="cmp">
+          <article class="opt" id="optTravel" data-opt="travel">
+            <div class="opt-top"><span class="opt-badge" hidden>가장 저렴</span><h3 class="opt-name">현지통화 + 트래블·0% 카드</h3></div>
+            <p class="opt-total" id="optTravelTotal">81,908원</p>
+            <p class="opt-meta" id="optTravelMeta">우대 수수료 0.00%</p>
+            <p class="opt-loss" id="optTravelLoss">추가 부담 0원</p>
+          </article>
+          <article class="opt" id="optGeneral" data-opt="general">
+            <div class="opt-top"><span class="opt-badge" hidden>가장 저렴</span><h3 class="opt-name">현지통화 + 일반 신용카드</h3></div>
+            <p class="opt-total" id="optGeneralTotal">82,932원</p>
+            <p class="opt-meta" id="optGeneralMeta">브랜드 1.00% + 국내 0.25% = 1.25%</p>
+            <p class="opt-loss" id="optGeneralLoss">+1,024원 더 내요</p>
+          </article>
+          <article class="opt opt-dcc" id="optDcc" data-opt="dcc">
+            <div class="opt-top"><span class="opt-badge" hidden>가장 저렴</span><h3 class="opt-name">원화결제(DCC) 함정</h3></div>
+            <p class="opt-total" id="optDccTotal">86,003원</p>
+            <p class="opt-meta" id="optDccMeta">원화 환전 마크업 5.0%</p>
+            <p class="opt-loss" id="optDccLoss">+4,095원 더 내요</p>
+          </article>
+        </div>
+
+        <div class="dcc-warn" id="dccWarn" role="status">
+          <span class="dcc-warn-icon" id="dccWarnIcon" aria-hidden="true">⚠️</span>
+          <span id="dccWarnText">DCC 고르면 <strong>₩4,095</strong> 더 내요!</span>
+        </div>
+        <p class="field-help">DCC는 단말기가 제시하는 원화 금액으로 결제하는 방식이에요. 가맹점·ATM 마크업(보통 3~10%)이 붙어 현지통화 결제보다 불리해요.</p>
+      </section>
+
+      <section class="panel refund-panel" aria-labelledby="hRefund">
+        <div class="panel-head">
+          <h2 id="hRefund"><span class="step">4</span>텍스리펀드(부가세 환급)</h2>
+          <label class="switch-wrap" for="refundToggle">
+            <input type="checkbox" class="switch-input" id="refundToggle" checked aria-label="텍스리펀드 포함">
+            <span id="refundStateText">포함</span>
+          </label>
+        </div>
+
+        <div class="rp-chips" id="refundPresets" role="group" aria-label="텍스리펀드 국가 프리셋">
+          <button type="button" class="rp-chip" data-preset="JP" aria-pressed="true">🇯🇵 일본</button>
+          <button type="button" class="rp-chip" data-preset="EU" aria-pressed="false">🇪🇺 유럽(평균)</button>
+          <button type="button" class="rp-chip" data-preset="TH" aria-pressed="false">🇹🇭 태국</button>
+          <button type="button" class="rp-chip" data-preset="VN" aria-pressed="false">🇻🇳 베트남</button>
+          <button type="button" class="rp-chip" data-preset="SG" aria-pressed="false">🇸🇬 싱가포르</button>
+        </div>
+
+        <div class="refund-body" id="refundBody">
+          <div class="rf-facts">
+            <div class="rf-fact"><span>환급률</span><strong id="refundRate">10%</strong></div>
+            <div class="rf-fact"><span>최소 구매액</span><strong id="refundMin">5,000엔</strong></div>
+          </div>
+          <p class="rf-minnote" id="refundMinNote">세전 5,000엔 이상</p>
+          <p class="rf-elig" id="refundElig">✓ 최소 구매액을 넘어요</p>
+          <div class="rf-result">
+            <div class="rf-res-cell"><span>예상 환급액</span><strong id="refundAmount">8,191원</strong></div>
+            <div class="rf-res-cell is-final"><span>최종 체감가</span><strong id="finalFeel">73,717원</strong></div>
+          </div>
+          <p class="fine" id="refundNote">부가세 10% · 같은 날 같은 점포 합산 기준 · 대행 수수료 포함·제외에 따라 달라질 수 있어요. 참고용이에요.</p>
+        </div>
+        <p class="refund-off-note" id="refundOffNote" hidden>텍스리펀드를 '포함'으로 켜면 예상 환급액과 최종 체감가를 계산해요.</p>
+      </section>
+
+      <section class="panel tips-panel" aria-labelledby="hTips">
+        <button type="button" class="acc-head" id="tipsToggle" aria-expanded="false" aria-controls="tipsBody">
+          <span>
+            <h2 id="hTips">결제 전 3초 체크 팁</h2>
+            <span class="acc-sub">현지통화 선택 · DCC 영수증 확인 · 여권·환급 줄 챙기기 등 5가지</span>
+          </span>
+          <span class="acc-arrow" aria-hidden="true">▾</span>
+        </button>
+        <ul class="tips" id="tipsBody" hidden>
+          <li>
+            <span class="tip-no" aria-hidden="true">1</span>
+            <span class="tip-body"><strong>결제 전엔 '현지 통화'를 골라요</strong><span>단말기에 KRW(원화)가 먼저 뜨면 DCC예요. '현지 통화로 결제'를 눌러요.</span></span>
+          </li>
+          <li>
+            <span class="tip-no" aria-hidden="true">2</span>
+            <span class="tip-body"><strong>영수증의 DCC·KRW 표시를 확인해요</strong><span>원화 금액이 찍혀 있으면 DCC로 결제된 거예요. 취소하고 현지통화로 다시 결제해요.</span></span>
+          </li>
+          <li>
+            <span class="tip-no" aria-hidden="true">3</span>
+            <span class="tip-body"><strong>해외 ATM의 '원화 환전(Conversion)'은 거절해요</strong><span>ATM 화면에 'Convert to KRW'가 뜨면 거절(Decline)을 눌러요.</span></span>
+          </li>
+          <li>
+            <span class="tip-no" aria-hidden="true">4</span>
+            <span class="tip-body"><strong>텍스리펀드 서류와 여권을 챙겨요</strong><span>공항 환급 카운터는 줄이 길어요. 출국 30분~1시간은 여유를 둬요.</span></span>
+          </li>
+          <li>
+            <span class="tip-no" aria-hidden="true">5</span>
+            <span class="tip-body"><strong>트래블카드는 출국 전에 충전해 둬요</strong><span>트래블월렛·트래블로그 등은 미리 환전·충전해 두면 수수료 0% 혜택을 받아요.</span></span>
+          </li>
+        </ul>
+      </section>
+
+      <section class="panel summary-panel" aria-labelledby="hSum">
+        <div class="panel-head">
+          <h2 id="hSum">결과 요약 텍스트</h2>
+        </div>
+        <button type="button" class="sum-btn" id="summaryToggle" aria-expanded="false" aria-controls="summaryWrap">
+          <span id="summaryToggleText">결과 요약 텍스트 보기</span>
+          <span class="acc-arrow" aria-hidden="true">▾</span>
+        </button>
+        <div id="summaryWrap" hidden>
+          <textarea id="summaryText" class="summary-text" rows="11" readonly aria-label="결과 요약 텍스트"></textarea>
+          <div class="sum-actions">
+            <button type="button" class="copy-btn" id="copyBtn">복사하기</button>
+            <span class="sum-hint" id="copyHint">길게 눌러 전체 선택한 뒤 복사해도 돼요.</span>
+          </div>
+        </div>
+      </section>
+
+      <footer class="links" aria-label="함께 쓰면 좋은 도구">
+        <a class="link-card" href="https://jhm1128-lgtm.github.io/travel-budget-clac/">
+          <span class="lk-main"><span class="lk-title">여행 총예산 계산기</span><span class="lk-sub">항공·숙박·식비까지 예상 총예산 계산</span></span>
+          <span class="lk-arrow" aria-hidden="true">→</span>
+        </a>
+        <a class="link-card" href="https://mint-note.tistory.com/">
+          <span class="lk-main"><span class="lk-title">민트노트</span><span class="lk-sub">여행 코스·환전·해외결제 꿀팁</span></span>
+          <span class="lk-arrow" aria-hidden="true">→</span>
+        </a>
+      </footer>
+
+      <p class="disclaimer">※ 내장 환율은 2026-12-30 한국수출입은행 매매기준율을 바탕으로 한 참고용 기본값이에요. 실시간 환율이 아니니 결제·환전 전에 오늘 환율로 꼭 고쳐 주세요. 수수료율·텍스리펀드 환급률·최소 구매액은 카드사·가맹점·국가에 따라 달라질 수 있어요.</p>
+    </div>
+  </div>
+</main>
+
+<script>
+(function () {
+  'use strict';
+
+  /* ── 통화·환율 기본값 (2026-12-30 한국수출입은행 매매기준율 · 참고용) ── */
+  var CUR = {
+    USD: { name: '미국 달러',     flag: '🇺🇸', unit: 1,   rate: 1332.80, quick: [50, 100, 300] },
+    JPY: { name: '일본 엔',       flag: '🇯🇵', unit: 100, rate: 819.08,  quick: [5000, 10000, 30000] },
+    EUR: { name: '유로',         flag: '🇪🇺', unit: 1,   rate: 1416.43, quick: [50, 100, 300] },
+    VND: { name: '베트남 동',     flag: '🇻🇳', unit: 100, rate: 5.13,    quick: [100000, 500000, 1000000] },
+    THB: { name: '태국 바트',     flag: '🇹🇭', unit: 1,   rate: 39.19,   quick: [1000, 3000, 5000] },
+    SGD: { name: '싱가포르 달러', flag: '🇸🇬', unit: 1,   rate: 1024.72, quick: [50, 100, 200] },
+    HKD: { name: '홍콩 달러',     flag: '🇭🇰', unit: 1,   rate: 170.03,  quick: [300, 500, 1000] },
+    TWD: { name: '대만 달러',     flag: '🇹🇼', unit: 1,   rate: 40.30,   quick: [1000, 3000, 5000] },
+    CNY: { name: '중국 위안',     flag: '🇨🇳', unit: 1,   rate: 199.87,  quick: [300, 500, 1000] },
+    GBP: { name: '영국 파운드',   flag: '🇬🇧', unit: 1,   rate: 1696.72, quick: [30, 100, 200] }
+  };
+  var ORDER = ['USD', 'JPY', 'EUR', 'VND', 'THB', 'SGD', 'HKD', 'TWD', 'CNY', 'GBP'];
+  var BASE_DATE = '2026-12-30';
+
+  var REFUND = {
+    JP: { label: '일본',       flag: '🇯🇵', cur: 'JPY', pct: 10,  min: 5000,    minText: '세전 5,000엔 이상 (같은 날 같은 점포)',  note: '부가세 10% · 같은 날 같은 점포 합산 기준' },
+    EU: { label: '유럽(평균)', flag: '🇪🇺', cur: 'EUR', pct: 12,  min: 0,       minText: '국가별 최소 구매액 상이 (예: 프랑스 100.01€~)', note: '표시가 기준 평균 12% · 국가별 세율·수수료 차이' },
+    TH: { label: '태국',       flag: '🇹🇭', cur: 'THB', pct: 5,   min: 2000,    minText: '매장·1일 2,000밧 이상',               note: 'VAT 7% 중 일부 환급 (보통 4~6%)' },
+    VN: { label: '베트남',     flag: '🇻🇳', cur: 'VND', pct: 8.5, min: 2000000, minText: '같은 날 같은 매장 2,000,000동 이상',   note: 'VAT 8~10% 환급 · 전자세금계산서 필요' },
+    SG: { label: '싱가포르',   flag: '🇸🇬', cur: 'SGD', pct: 7,   min: 100,     minText: '100 SGD 이상 (GST 포함)',           note: 'GST 환급 · 공항 환급 카운터' }
+  };
+
+  function $(id) { return document.getElementById(id); }
+  function load(key) { try { return window.localStorage.getItem('fx_' + key); } catch (e) { return null; } }
+  function save(key, val) { try { window.localStorage.setItem('fx_' + key, String(val)); } catch (e) {} }
+  function numOrNull(s) {
+    if (s === null || s === undefined || s === '') return null;
+    var v = parseFloat(String(s).replace(/,/g, ''));
+    return isFinite(v) ? v : null;
+  }
+
+  var state = {
+    cur: 'JPY',
+    amount: 10000,
+    rates: {},
+    feeTravel: 0,
+    feeBrand: 1.0,
+    feeDomestic: 0.25,
+    dcc: 5.0,
+    refundOn: true,
+    preset: 'JP'
+  };
+  var calc = null;
+
+  /* ── 저장값 복원 ── */
+  (function restore() {
+    var c = load('currency');
+    if (c && CUR[c]) state.cur = c;
+    var a = numOrNull(load('amount'));
+    if (a !== null && a >= 0) state.amount = a;
+    ORDER.forEach(function (code) {
+      var r = numOrNull(load('rate_' + code));
+      if (r !== null && r > 0) state.rates[code] = r;
+    });
+    ['feeTravel', 'feeBrand', 'feeDomestic', 'dcc'].forEach(function (k) {
+      var v = numOrNull(load(k));
+      if (v !== null && v >= 0) state[k] = v;
+    });
+    var ro = load('refundOn');
+    if (ro === '0') state.refundOn = false;
+    else if (ro === '1') state.refundOn = true;
+    var p = load('preset');
+    if (p && REFUND[p]) state.preset = p;
+  })();
+
+  /* ── 유틸 ── */
+  function effRate(code) {
+    var o = state.rates[code];
+    return (typeof o === 'number' && isFinite(o) && o > 0) ? o : CUR[code].rate;
+  }
+  function isCustomRate(code) {
+    var o = state.rates[code];
+    return (typeof o === 'number' && isFinite(o) && o > 0) && Math.abs(o - CUR[code].rate) > 1e-9;
+  }
+  function fmtWon(n) { return Math.round(n).toLocaleString('ko-KR') + '원'; }
+  function fmtMoney(n) { return Math.round(n).toLocaleString('ko-KR'); }
+  function fmtLocal(n) { return Number(n).toLocaleString('ko-KR', { maximumFractionDigits: 2 }); }
+  function fmtRate(r) { return Number(r).toLocaleString('ko-KR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
+  function unitLabel(code) {
+    if (code === 'JPY') return '엔';
+    if (code === 'VND') return '동';
+    if (code === 'THB') return '밧';
+    return ' ' + code;
+  }
+  function rateUnitText(code) {
+    var c = CUR[code];
+    return c.unit === 1 ? ('1 ' + code) : (c.unit + ' ' + code);
+  }
+
+  /* ── 렌더 ── */
+  function renderCurrencyUI() {
+    var code = state.cur, c = CUR[code], r = effRate(code);
+    var chips = document.querySelectorAll('.cur-chip');
+    for (var i = 0; i < chips.length; i++) {
+      chips[i].setAttribute('aria-pressed', chips[i].getAttribute('data-cur') === code ? 'true' : 'false');
+    }
+    $('rateLabel').textContent = c.unit === 1
+      ? ('1 ' + code + '당 원화 (' + c.name + ')')
+      : (c.unit + (code === 'JPY' ? '엔' : '동') + '당 원화 (' + c.name + ')');
+    $('rateInput').value = r.toFixed(2);
+    $('amountCur').textContent = code;
+    $('amountInput').value = String(state.amount);
+    renderQuick();
+    renderRateNote();
+  }
+
+  function renderRateNote() {
+    var code = state.cur, c = CUR[code], r = effRate(code);
+    var eq = rateUnitText(code) + ' = ' + fmtRate(r) + '원';
+    if (c.unit !== 1) {
+      eq += ' (1' + (code === 'JPY' ? '엔' : '동') + ' ≈ ' + (r / c.unit).toLocaleString('ko-KR', { maximumFractionDigits: 3 }) + '원)';
+    }
+    $('rateEq').textContent = eq;
+    $('resRatePill').textContent = rateUnitText(code) + ' = ' + fmtRate(r) + '원';
+    var custom = isCustomRate(code);
+    $('rateMod').hidden = !custom;
+    $('rateReset').hidden = !custom;
+    $('rateInput').classList.toggle('is-custom', custom);
+  }
+
+  function renderQuick() {
+    var c = CUR[state.cur];
+    var row = $('quickRow');
+    row.innerHTML = '';
+    c.quick.forEach(function (amt) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'quick';
+      b.setAttribute('data-amt', String(amt));
+      b.setAttribute('aria-pressed', Math.abs(amt - state.amount) < 1e-9 ? 'true' : 'false');
+      b.setAttribute('aria-label', fmtLocal(amt) + ' ' + state.cur + ' 빠른 입력');
+      b.textContent = fmtLocal(amt);
+      row.appendChild(b);
+    });
+  }
+
+  function refreshQuickPressed() {
+    var btns = document.querySelectorAll('#quickRow .quick');
+    for (var i = 0; i < btns.length; i++) {
+      var amt = parseFloat(btns[i].getAttribute('data-amt'));
+      btns[i].setAttribute('aria-pressed', Math.abs(amt - state.amount) < 1e-9 ? 'true' : 'false');
+    }
+  }
+
+  function compute() {
+    var code = state.cur, c = CUR[code], r = effRate(code);
+    var amt = state.amount;
+    var base = amt / c.unit * r;
+    if (!isFinite(base) || base < 0) base = 0;
+
+    var q = {
+      travel: Math.round(base * (1 + state.feeTravel / 100)),
+      general: Math.round(base * (1 + (state.feeBrand + state.feeDomestic) / 100)),
+      dcc: Math.round(base * (1 + state.dcc / 100))
+    };
+    var best = Math.min(q.travel, q.general, q.dcc);
+    var bestKey = q.travel <= q.general && q.travel <= q.dcc ? 'travel'
+                : (q.general <= q.dcc ? 'general' : 'dcc');
+
+    $('baseLine').innerHTML = fmtLocal(amt) + ' ' + code + ' = <strong>' + fmtWon(base) + '</strong>';
+
+    ['travel', 'general', 'dcc'].forEach(function (key) {
+      var Key = key.charAt(0).toUpperCase() + key.slice(1);
+      var art = $('opt' + Key);
+      var isBest = key === bestKey;
+      art.classList.toggle('is-best', isBest);
+      art.querySelector('.opt-badge').hidden = !isBest;
+      $('opt' + Key + 'Total').textContent = fmtWon(q[key]);
+      $('opt' + Key + 'Total').classList.toggle('is-long', fmtWon(q[key]).length >= 12);
+      var diff = q[key] - best;
+      var lossEl = $('opt' + Key + 'Loss');
+      if (diff <= 0) {
+        lossEl.textContent = '추가 부담 0원 · 가장 저렴';
+        lossEl.classList.remove('is-extra');
+      } else {
+        lossEl.textContent = '+' + fmtWon(diff) + ' 더 내요';
+        lossEl.classList.add('is-extra');
+      }
+    });
+
+    $('optTravelMeta').textContent = '우대 수수료 ' + state.feeTravel.toFixed(2) + '%';
+    $('optGeneralMeta').textContent = '브랜드 ' + state.feeBrand.toFixed(2) + '% + 국내 ' + state.feeDomestic.toFixed(2) + '% = ' + (state.feeBrand + state.feeDomestic).toFixed(2) + '%';
+    $('optDccMeta').textContent = '원화 환전 마크업 ' + state.dcc.toFixed(1) + '%';
+
+    var dccDiff = q.dcc - best;
+    var warn = $('dccWarn');
+    if (dccDiff > 0) {
+      warn.classList.remove('is-ok');
+      $('dccWarnIcon').textContent = '⚠️';
+      $('dccWarnText').innerHTML = 'DCC 고르면 <strong>₩' + fmtMoney(dccDiff) + '</strong> 더 내요!';
+    } else {
+      warn.classList.add('is-ok');
+      $('dccWarnIcon').textContent = '✅';
+      $('dccWarnText').textContent = '이 설정에서는 DCC가 가장 저렴해요.';
+    }
+
+    /* 텍스리펀드 */
+    var pr = REFUND[state.preset];
+    var prUnit = CUR[pr.cur].unit;
+    var minKrw = pr.min > 0 ? (pr.min / prUnit * effRate(pr.cur)) : 0;
+    var elig = pr.min === 0 ? true : (base + 0.0001 >= minKrw);
+    var refund = (state.refundOn && elig) ? Math.round(base * pr.pct / 100) : 0;
+    var finalFeel = best - refund;
+
+    var pchips = document.querySelectorAll('.rp-chip');
+    for (var i = 0; i < pchips.length; i++) {
+      pchips[i].setAttribute('aria-pressed', pchips[i].getAttribute('data-preset') === state.preset ? 'true' : 'false');
+    }
+
+    $('refundRate').textContent = pr.pct + '%';
+    $('refundMin').textContent = pr.min > 0 ? (fmtLocal(pr.min) + unitLabel(pr.cur)) : '국가별 상이';
+    $('refundMinNote').textContent = pr.minText;
+
+    var eligEl = $('refundElig');
+    eligEl.classList.remove('is-no', 'is-info');
+    if (pr.min === 0) {
+      eligEl.classList.add('is-info');
+      eligEl.textContent = '국가·매장별 최소 구매액이 달라요';
+    } else if (elig) {
+      eligEl.textContent = '✓ 최소 구매액을 넘어요';
+    } else {
+      eligEl.classList.add('is-no');
+      eligEl.textContent = '최소 구매액까지 ' + fmtWon(minKrw - base) + ' 부족해요';
+    }
+
+    $('refundAmount').textContent = fmtWon(refund);
+    $('refundAmount').classList.toggle('is-long', fmtWon(refund).length >= 11);
+    $('finalFeel').textContent = fmtWon(finalFeel);
+    $('finalFeel').classList.toggle('is-long', fmtWon(finalFeel).length >= 11);
+    $('refundNote').textContent = pr.note + ' · 대행 수수료 포함·제외와 매장 사정에 따라 달라질 수 있어요. 참고용이에요.';
+
+    $('refundToggle').checked = state.refundOn;
+    $('refundStateText').textContent = state.refundOn ? '포함' : '미포함';
+    $('refundBody').hidden = !state.refundOn;
+    $('refundOffNote').hidden = state.refundOn;
+    $('refundOffNote').textContent = '텍스리펀드를 포함하면 예상 환급액과 최종 체감가를 계산해요. (현재 가장 저렴한 결제액 ' + fmtWon(best) + ')';
+
+    calc = {
+      code: code, rate: r, amt: amt, base: base, q: q, best: best, bestKey: bestKey,
+      dccDiff: dccDiff, pr: pr, elig: elig, refund: refund, finalFeel: finalFeel
+    };
+    $('summaryText').value = buildSummary();
+  }
+
+  function buildSummary() {
+    if (!calc) return '';
+    var pr = calc.pr;
+    var unit = rateUnitText(calc.code);
+    var out = [];
+    out.push('[해외결제·환율 함정 계산기]');
+    out.push('• 결제: ' + fmtLocal(calc.amt) + ' ' + calc.code + ' × ' + unit + '당 ' + fmtRate(calc.rate) + '원 = ' + fmtWon(calc.base));
+    out.push('  환율: ' + (isCustomRate(calc.code) ? '직접 입력한 환율' : ('참고용 기본값 (' + BASE_DATE + ' 한국수출입은행 매매기준율 기준 · 실시간 아님)')));
+    out.push('');
+
+    var tag = function (key) {
+      var diff = calc.q[key] - calc.best;
+      if (diff <= 0) return ' ← 가장 저렴';
+      return ' · +' + fmtWon(diff) + ' 더 냄';
+    };
+    out.push('① 현지통화 + 트래블·0% 카드: ' + fmtWon(calc.q.travel) + ' (우대 수수료 ' + state.feeTravel.toFixed(2) + '%)' + tag('travel'));
+    out.push('② 현지통화 + 일반 신용카드: ' + fmtWon(calc.q.general) + ' (브랜드 ' + state.feeBrand.toFixed(2) + '% + 국내 ' + state.feeDomestic.toFixed(2) + '%)' + tag('general'));
+    out.push('③ 원화결제(DCC): ' + fmtWon(calc.q.dcc) + ' (원화 환전 마크업 ' + state.dcc.toFixed(1) + '%)' + tag('dcc'));
+    out.push('');
+    if (calc.dccDiff > 0) out.push('⚠️ DCC 고르면 ' + fmtWon(calc.dccDiff) + ' 더 내요!');
+    else out.push('✅ 이 설정에서는 DCC가 가장 저렴해요.');
+
+    if (state.refundOn) {
+      if (calc.elig) {
+        out.push('• 텍스리펀드(' + pr.label + ', 환급률 ' + pr.pct + '%): 예상 환급 ' + fmtWon(calc.refund) + ' → 최종 체감가 ' + fmtWon(calc.finalFeel));
+      } else {
+        out.push('• 텍스리펀드(' + pr.label + '): 최소 구매액(' + fmtLocal(pr.min) + unitLabel(pr.cur) + ') 미달로 환급 없음 → 최종 체감가 ' + fmtWon(calc.finalFeel));
+      }
+    } else {
+      out.push('• 텍스리펀드: 미포함 → 최종 체감가 ' + fmtWon(calc.best));
+    }
+    out.push('');
+    out.push('* 대행 수수료 포함·제외와 국가별 세율 방식에 따라 달라질 수 있어요. 참고용 계산 결과입니다.');
+    out.push('* 실제 청구액은 카드사·환율·가맹점에 따라 달라질 수 있어요.');
+    return out.join('\n');
+  }
+
+  /* ── 이벤트 ── */
+  function initSliders() {
+    [['feeTravel', 'feeTravelVal', 2], ['feeBrand', 'feeBrandVal', 2], ['feeDomestic', 'feeDomesticVal', 2], ['dcc', 'dccVal', 1]].forEach(function (cfg) {
+      var inp = $(cfg[0]), out = $(cfg[1]);
+      inp.value = String(state[cfg[0]]);
+      out.textContent = Number(state[cfg[0]]).toFixed(cfg[2]) + '%';
+      inp.addEventListener('input', function () {
+        var v = parseFloat(inp.value);
+        if (!isFinite(v)) return;
+        state[cfg[0]] = v;
+        save(cfg[0], v);
+        out.textContent = v.toFixed(cfg[2]) + '%';
+        compute();
+      });
+    });
+  }
+
+  function bind() {
+    Array.prototype.forEach.call(document.querySelectorAll('.cur-chip'), function (btn) {
+      btn.addEventListener('click', function () {
+        var code = btn.getAttribute('data-cur');
+        if (!CUR[code] || code === state.cur) return;
+        state.cur = code;
+        state.amount = CUR[code].quick[1];
+        save('currency', code);
+        save('amount', state.amount);
+        /* 같은 통화의 텍스리펀드 프리셋이 있으면 자동 선택 */
+        for (var pk in REFUND) {
+          if (Object.prototype.hasOwnProperty.call(REFUND, pk) && REFUND[pk].cur === code) {
+            state.preset = pk;
+            save('preset', pk);
+            break;
+          }
+        }
+        renderCurrencyUI();
+        compute();
+      });
+    });
+
+    $('rateInput').addEventListener('input', function () {
+      var v = parseFloat(this.value);
+      if (isFinite(v) && v > 0) {
+        state.rates[state.cur] = v;
+        save('rate_' + state.cur, v);
+      } else {
+        delete state.rates[state.cur];
+        save('rate_' + state.cur, '');
+      }
+      renderRateNote();
+      compute();
+    });
+
+    $('rateReset').addEventListener('click', function () {
+      delete state.rates[state.cur];
+      save('rate_' + state.cur, '');
+      $('rateInput').value = CUR[state.cur].rate.toFixed(2);
+      renderRateNote();
+      compute();
+    });
+
+    $('amountInput').addEventListener('input', function () {
+      var v = parseFloat(this.value);
+      state.amount = (isFinite(v) && v >= 0) ? v : 0;
+      save('amount', state.amount);
+      refreshQuickPressed();
+      compute();
+    });
+
+    $('quickRow').addEventListener('click', function (e) {
+      var b = e.target && e.target.closest ? e.target.closest('.quick') : null;
+      if (!b) return;
+      var amt = parseFloat(b.getAttribute('data-amt'));
+      if (!isFinite(amt)) return;
+      state.amount = amt;
+      $('amountInput').value = String(amt);
+      save('amount', amt);
+      refreshQuickPressed();
+      compute();
+    });
+
+    $('refundToggle').addEventListener('change', function () {
+      state.refundOn = !!this.checked;
+      save('refundOn', state.refundOn ? '1' : '0');
+      compute();
+    });
+
+    Array.prototype.forEach.call(document.querySelectorAll('.rp-chip'), function (btn) {
+      btn.addEventListener('click', function () {
+        var p = btn.getAttribute('data-preset');
+        if (!REFUND[p] || p === state.preset) return;
+        state.preset = p;
+        save('preset', p);
+        compute();
+      });
+    });
+
+    $('tipsToggle').addEventListener('click', function () {
+      var open = this.getAttribute('aria-expanded') !== 'true';
+      this.setAttribute('aria-expanded', open ? 'true' : 'false');
+      $('tipsBody').hidden = !open;
+    });
+
+    $('summaryToggle').addEventListener('click', function () {
+      var open = this.getAttribute('aria-expanded') !== 'true';
+      this.setAttribute('aria-expanded', open ? 'true' : 'false');
+      $('summaryWrap').hidden = !open;
+      $('summaryToggleText').textContent = open ? '결과 요약 텍스트 접기' : '결과 요약 텍스트 보기';
+      if (open) $('summaryText').value = buildSummary();
+    });
+
+    /* COPY-BUTTON:START (미니앱 호환본에서는 이 블록을 통째로 뺀다) */
+    var copyBtn = $('copyBtn');
+    if (copyBtn) {
+      copyBtn.addEventListener('click', function () {
+        var ta = $('summaryText');
+        ta.value = buildSummary();
+        var done = function () {
+          copyBtn.textContent = '복사했어요 ✓';
+          setTimeout(function () { copyBtn.textContent = '복사하기'; }, 1600);
+        };
+        var fallback = function () {
+          ta.focus();
+          ta.select();
+          var ok = false;
+          try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+          if (ok) { done(); }
+          else { $('copyHint').textContent = '박스를 길게 눌러 전체 선택한 뒤 복사해 주세요.'; }
+        };
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(ta.value).then(done, fallback);
+        } else {
+          fallback();
+        }
+      });
+    }
+    /* COPY-BUTTON:END */
+  }
+
+  initSliders();
+  renderCurrencyUI();
+  compute();
+  bind();
+})();
+</script>
+</body>
+</html>
