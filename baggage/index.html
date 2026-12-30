@@ -1,0 +1,989 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1B6F94">
+<title>항공사별 수하물 규정 &amp; 짐 싸기 체크리스트 | 민트노트</title>
+<meta name="description" content="대한항공·제주항공·비엣젯·싱가포르항공 등 주요 16개 항공사의 기내·위탁 수하물 한도와 보조배터리·액체류 규정을 확인하고, 내 짐 무게 간이 체크와 여행 짐 싸기 체크리스트(자동 저장)까지 한 화면에서 챙겨요.">
+<style>
+  :root{
+    --bg:#F1F6F9;
+    --card:#FFFFFF;
+    --ink:#14272F;
+    --muted:#5B7180;
+    --sky:#1B6F94;
+    --sky-dark:#114E6A;
+    --sky-50:#E9F3F8;
+    --sky-100:#D2E6EF;
+    --mint:#2E7D68;
+    --mint-dark:#1F5E4E;
+    --mint-50:#E7F3EF;
+    --line:#DBE6EC;
+    --amber:#8A5A12;
+    --amber-50:#FDF3DF;
+    --amber-line:#F2D9A8;
+    --coral:#A53A26;
+    --coral-50:#FCEBE7;
+    --coral-line:#F2C9BF;
+    --radius:18px;
+    --shadow:0 8px 22px rgba(20,52,66,.06);
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  [hidden]{display:none !important}
+  body{
+    background:var(--bg);
+    color:var(--ink);
+    font-family:"Pretendard",-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic","Segoe UI",sans-serif;
+    font-size:15px;
+    line-height:1.5;
+    -webkit-font-smoothing:antialiased;
+    word-break:keep-all;
+    overflow-wrap:anywhere;
+  }
+  button,input,select,textarea{font:inherit;color:inherit}
+  a{color:inherit}
+  .app{max-width:1080px;margin:0 auto;padding:16px 14px calc(30px + env(safe-area-inset-bottom))}
+
+  /* 헤더 */
+  .hero{padding:2px 2px 0}
+  .hero-badge{
+    display:inline-flex;align-items:center;gap:6px;
+    background:var(--sky-50);color:var(--sky-dark);
+    border:1px solid var(--sky-100);
+    font-size:12px;font-weight:800;letter-spacing:-.01em;
+    padding:4px 10px;border-radius:999px;
+  }
+  .hero h1{
+    margin:10px 0 4px;
+    font-size:22px;line-height:1.28;letter-spacing:-.03em;font-weight:800;
+  }
+  .hero h1 span{color:var(--sky)}
+  .hero-sub{margin:0;color:var(--muted);font-size:13px;letter-spacing:-.01em}
+
+  /* 상단 탭 */
+  .tabs{
+    position:sticky;top:0;z-index:20;
+    display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;
+    padding:10px 0 8px;margin-top:4px;
+    background:linear-gradient(var(--bg) 82%,rgba(241,246,249,0));
+  }
+  .tab{
+    appearance:none;-webkit-appearance:none;
+    display:flex;align-items:center;justify-content:center;gap:6px;
+    min-width:0;min-height:48px;padding:8px 6px;
+    border:1.5px solid var(--line);border-radius:14px;
+    background:#fff;color:var(--muted);
+    font-size:13.5px;font-weight:800;letter-spacing:-.02em;line-height:1.2;
+    cursor:pointer;white-space:nowrap;
+    transition:background-color .15s,border-color .15s,color .15s,transform .08s;
+  }
+  .tab:active{transform:scale(.98)}
+  .tab[aria-selected="true"]{background:var(--sky);border-color:var(--sky);color:#fff;box-shadow:0 4px 12px rgba(27,111,148,.22)}
+  .tab:focus-visible{outline:2px solid var(--sky);outline-offset:2px}
+  .tab .tbadge{
+    font-size:11px;font-weight:800;padding:1px 6px;border-radius:999px;
+    background:var(--sky-50);color:var(--sky-dark);font-variant-numeric:tabular-nums;
+  }
+  .tab[aria-selected="true"] .tbadge{background:rgba(255,255,255,.22);color:#fff}
+
+  /* 패널 공통 */
+  .panel{
+    background:var(--card);
+    border-radius:var(--radius);
+    box-shadow:var(--shadow);
+    border:1px solid rgba(27,111,148,.07);
+    padding:14px;
+    min-width:0;
+    margin-top:12px;
+  }
+  .panel:first-of-type{margin-top:0}
+  .panel-title{
+    display:flex;align-items:center;justify-content:space-between;gap:8px;
+    margin:0 0 10px;
+  }
+  .panel-title h2{
+    margin:0;font-size:16px;font-weight:800;letter-spacing:-.025em;line-height:1.3;
+  }
+  .panel-sub{margin:0 0 10px;font-size:12.5px;color:var(--muted);line-height:1.45}
+
+  /* 필터 */
+  .filters{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-bottom:10px}
+  .fbtn{
+    appearance:none;-webkit-appearance:none;
+    min-width:0;min-height:44px;padding:6px 3px;
+    display:flex;align-items:center;justify-content:center;
+    border:1.5px solid var(--line);border-radius:11px;
+    background:#fff;color:var(--muted);
+    font-size:12px;font-weight:800;letter-spacing:-.03em;line-height:1.2;
+    white-space:nowrap;cursor:pointer;
+    transition:background-color .15s,border-color .15s,color .15s,transform .08s;
+  }
+  .fbtn:active{transform:scale(.98)}
+  .fbtn:hover{border-color:#B5D2DF}
+  .fbtn[aria-pressed="true"]{background:var(--sky-50);border-color:var(--sky);color:var(--sky-dark);box-shadow:inset 0 0 0 1px var(--sky)}
+  .fbtn:focus-visible{outline:2px solid var(--sky);outline-offset:2px}
+
+  /* 항공사 목록 */
+  .airline-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .air{
+    appearance:none;-webkit-appearance:none;
+    display:flex;align-items:center;gap:7px;
+    min-width:0;min-height:48px;padding:7px 8px;
+    border:1.5px solid var(--line);border-radius:12px;
+    background:#fff;text-align:left;cursor:pointer;
+    transition:background-color .15s,border-color .15s,transform .08s;
+  }
+  .air:active{transform:scale(.985)}
+  .air:hover{border-color:#B5D2DF}
+  .air[aria-pressed="true"]{background:var(--sky-50);border-color:var(--sky);box-shadow:inset 0 0 0 1px var(--sky)}
+  .air:focus-visible{outline:2px solid var(--sky);outline-offset:2px}
+  .air .code{
+    flex:0 0 auto;min-width:30px;padding:3px 4px;border-radius:7px;
+    background:var(--sky-100);color:var(--sky-dark);
+    font-size:11px;font-weight:800;line-height:1.1;text-align:center;letter-spacing:.01em;
+  }
+  .air[aria-pressed="true"] .code{background:var(--sky);color:#fff}
+  .air .nm{font-size:12.5px;font-weight:800;letter-spacing:-.03em;line-height:1.25;min-width:0}
+  .air .nm.long{font-size:11.5px;letter-spacing:-.04em}
+
+  /* 선택 항공사 상세 */
+  .air-detail{margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
+  .ad-head{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+  .ad-code{
+    flex:0 0 auto;width:46px;height:46px;border-radius:13px;
+    background:var(--sky);color:#fff;
+    display:flex;align-items:center;justify-content:center;
+    font-size:15px;font-weight:800;letter-spacing:.01em;
+  }
+  .ad-titles{min-width:0}
+  .ad-titles h3{margin:0;font-size:18px;font-weight:800;letter-spacing:-.03em;line-height:1.25}
+  .ad-group{
+    display:inline-block;margin-top:3px;
+    font-size:11px;font-weight:800;color:var(--sky-dark);
+    background:var(--sky-50);border:1px solid var(--sky-100);
+    padding:2px 8px;border-radius:999px;
+  }
+  .spec-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .spec{
+    background:#F7FAFC;border:1px solid var(--line);border-radius:14px;
+    padding:10px;min-width:0;
+  }
+  .spec-k{display:block;font-size:11.5px;font-weight:800;color:var(--muted);letter-spacing:-.01em}
+  .spec-v{display:block;margin-top:2px;font-size:21px;font-weight:800;letter-spacing:-.03em;color:var(--sky-dark);line-height:1.2}
+  .spec-v.na{font-size:18px;color:var(--coral)}
+  .spec-d{margin:5px 0 0;font-size:12px;line-height:1.45;color:var(--ink);letter-spacing:-.02em}
+  .mini-rules{list-style:none;margin:10px 0 0;padding:0;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+  .mini-rules li{display:flex;gap:8px;padding:8px 10px;font-size:12.5px;line-height:1.45}
+  .mini-rules li + li{border-top:1px solid var(--line)}
+  .mr-k{flex:0 0 auto;font-weight:800;color:var(--sky-dark);min-width:58px}
+  .mr-v{min-width:0;color:var(--ink);letter-spacing:-.02em}
+  .caution{
+    margin:10px 0 0;padding:9px 11px;border-radius:11px;
+    background:var(--amber-50);border:1px solid var(--amber-line);
+    color:var(--amber);font-size:12.5px;line-height:1.45;letter-spacing:-.02em;
+  }
+  .caution b{font-weight:800}
+  .ad-note{margin:8px 0 0;font-size:11.5px;line-height:1.45;color:var(--muted)}
+  .official{
+    display:flex;align-items:center;justify-content:center;gap:6px;
+    min-height:46px;margin-top:10px;padding:8px 12px;
+    border:1.5px solid var(--sky);border-radius:12px;background:#fff;
+    color:var(--sky-dark);font-size:13.5px;font-weight:800;text-decoration:none;letter-spacing:-.02em;
+    text-align:center;
+  }
+  .official:hover{background:var(--sky-50)}
+  .official:focus-visible{outline:2px solid var(--sky);outline-offset:2px}
+
+  /* 무게 계산기 */
+  .calc-air{
+    display:inline-flex;align-items:center;gap:6px;
+    background:var(--sky-50);border:1px solid var(--sky-100);color:var(--sky-dark);
+    font-size:12px;font-weight:800;padding:3px 9px;border-radius:999px;white-space:nowrap;
+  }
+  .wrow{padding:10px 0 2px}
+  .wrow + .wrow{border-top:1px solid var(--line);margin-top:6px}
+  .wtop{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+  .wtop label{font-size:13.5px;font-weight:800;letter-spacing:-.02em}
+  .wval{font-size:13px;color:var(--muted);white-space:nowrap}
+  .wval strong{font-size:20px;font-weight:800;color:var(--sky-dark);letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+  input[type="range"]{
+    -webkit-appearance:none;appearance:none;
+    display:block;width:100%;height:44px;margin:0;background:transparent;cursor:pointer;
+  }
+  input[type="range"]::-webkit-slider-runnable-track{height:8px;border-radius:999px;background:var(--sky-100)}
+  input[type="range"]::-webkit-slider-thumb{
+    -webkit-appearance:none;appearance:none;
+    width:26px;height:26px;margin-top:-9px;border-radius:50%;
+    background:var(--sky);border:3px solid #fff;box-shadow:0 2px 6px rgba(17,78,106,.3);
+  }
+  input[type="range"]::-moz-range-track{height:8px;border-radius:999px;background:var(--sky-100)}
+  input[type="range"]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;background:var(--sky);border:3px solid #fff}
+  input[type="range"]:focus-visible{outline:2px solid var(--sky);outline-offset:2px;border-radius:10px}
+  .wmeta{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:11.5px;color:var(--muted);margin-top:-4px;padding-bottom:2px}
+  .wmeta b{color:var(--sky-dark);font-weight:800}
+
+  .res{margin-top:10px;display:grid;gap:8px}
+  .res-row{
+    display:flex;align-items:flex-start;gap:8px;
+    padding:10px 11px;border-radius:12px;
+    font-size:13px;line-height:1.45;font-weight:700;letter-spacing:-.02em;
+    border:1px solid var(--line);background:#F7FAFC;color:var(--ink);
+  }
+  .res-row .ic{flex:0 0 auto;font-weight:800;line-height:1.45}
+  .res-row .rv{min-width:0;flex:1 1 auto}
+  .res-row .rk{display:block;font-size:11px;font-weight:800;opacity:.75;margin-bottom:1px}
+  .res-row.ok{background:var(--mint-50);border-color:#BFDDD4;color:var(--mint-dark)}
+  .res-row.over{background:var(--coral-50);border-color:var(--coral-line);color:var(--coral)}
+  .res-row.note{background:var(--sky-50);border-color:var(--sky-100);color:var(--sky-dark)}
+  .move-hint{
+    margin:0;padding:9px 11px;border-radius:11px;
+    background:var(--sky-50);border:1px dashed var(--sky-100);
+    font-size:12.5px;line-height:1.45;color:var(--sky-dark);font-weight:700;letter-spacing:-.02em;
+  }
+  .calc-foot{margin:10px 0 0;font-size:11.5px;line-height:1.5;color:var(--muted)}
+
+  /* 공통 규정 카드 */
+  .rule-list{display:grid;gap:8px}
+  .rule-card{
+    display:flex;gap:10px;padding:11px;
+    border:1px solid var(--line);border-radius:14px;background:#F7FAFC;
+  }
+  .rule-ic{
+    flex:0 0 auto;width:34px;height:34px;border-radius:10px;
+    background:var(--sky-50);border:1px solid var(--sky-100);
+    display:flex;align-items:center;justify-content:center;font-size:17px;line-height:1;
+  }
+  .rule-body{min-width:0}
+  .rule-body h3{margin:0 0 2px;font-size:13.5px;font-weight:800;letter-spacing:-.02em}
+  .rule-body p{margin:0;font-size:12.5px;line-height:1.5;color:var(--ink);letter-spacing:-.02em}
+  .rule-body .em{color:var(--coral);font-weight:800}
+  .rule-body .new{display:inline-block;margin-left:4px;font-size:10.5px;font-weight:800;color:var(--coral);background:var(--coral-50);border-radius:999px;padding:1px 6px;vertical-align:1px}
+
+  /* 체크리스트 */
+  .presets{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .preset{
+    appearance:none;-webkit-appearance:none;
+    display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:1px;
+    min-width:0;min-height:52px;padding:7px 10px;
+    border:1.5px solid var(--line);border-radius:12px;background:#fff;text-align:left;cursor:pointer;
+    transition:background-color .15s,border-color .15s,transform .08s;
+  }
+  .preset:active{transform:scale(.985)}
+  .preset:hover{border-color:#B5D2DF}
+  .preset[aria-pressed="true"]{background:var(--sky-50);border-color:var(--sky);box-shadow:inset 0 0 0 1px var(--sky)}
+  .preset:focus-visible{outline:2px solid var(--sky);outline-offset:2px}
+  .preset .pn{font-size:13px;font-weight:800;letter-spacing:-.03em;line-height:1.25}
+  .preset .pd{font-size:11px;font-weight:600;color:var(--muted);line-height:1.25}
+  .preset[aria-pressed="true"] .pd{color:var(--sky-dark)}
+
+  .prog-box{margin-top:12px;padding:12px;border-radius:14px;background:#F7FAFC;border:1px solid var(--line)}
+  .prog-top{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+  .prog-top span{font-size:12px;font-weight:800;color:var(--muted)}
+  .prog-top strong{font-size:17px;font-weight:800;color:var(--sky-dark);letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+  .bar{height:10px;border-radius:999px;background:var(--sky-100);overflow:hidden;margin-top:7px}
+  .bar-fill{height:100%;width:0%;border-radius:999px;background:linear-gradient(90deg,var(--sky),var(--mint));transition:width .2s}
+  .prog-msg{margin:7px 0 0;font-size:12px;color:var(--muted);line-height:1.4}
+
+  .cat{margin-top:12px}
+  .cat-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:5px}
+  .cat-head h3{margin:0;font-size:13.5px;font-weight:800;letter-spacing:-.02em;color:var(--ink)}
+  .cat-count{font-size:11.5px;font-weight:800;color:var(--sky-dark);font-variant-numeric:tabular-nums;white-space:nowrap}
+  .cat-items{border:1px solid var(--line);border-radius:13px;overflow:hidden;background:#fff}
+  .chk{
+    display:flex;align-items:center;gap:9px;
+    min-height:48px;padding:8px 10px;cursor:pointer;
+  }
+  .chk + .chk{border-top:1px solid var(--line)}
+  .chk input[type="checkbox"]{
+    flex:0 0 auto;width:22px;height:22px;margin:0;accent-color:var(--sky);cursor:pointer;
+  }
+  .chk-txt{flex:1 1 auto;min-width:0;font-size:13px;line-height:1.4;letter-spacing:-.02em}
+  .chk.done{background:var(--sky-50)}
+  .chk.done .chk-txt{color:var(--muted);text-decoration:line-through}
+  .badge{
+    flex:0 0 auto;font-size:10.5px;font-weight:800;padding:2px 7px;border-radius:999px;white-space:nowrap;letter-spacing:-.01em;
+  }
+  .badge-hold{background:var(--coral-50);color:var(--coral)}
+  .badge-cabin{background:var(--sky-50);color:var(--sky-dark)}
+  .chk.custom{padding-right:4px;cursor:default;background:#FBFDFE}
+  .chk.custom .chk-main{flex:1 1 auto;min-width:0;display:flex;align-items:center;gap:9px;min-height:44px;cursor:pointer}
+  .rm{
+    appearance:none;-webkit-appearance:none;flex:0 0 auto;
+    width:44px;height:44px;border:0;border-radius:10px;background:transparent;
+    color:var(--muted);font-size:15px;font-weight:800;cursor:pointer;
+    display:flex;align-items:center;justify-content:center;
+  }
+  .rm:hover{background:var(--coral-50);color:var(--coral)}
+  .rm:focus-visible{outline:2px solid var(--sky);outline-offset:-2px}
+
+  .add-box{margin-top:12px;padding-top:12px;border-top:1px solid var(--line);display:grid;gap:8px}
+  .add-box input[type="text"]{
+    width:100%;min-height:46px;padding:8px 11px;
+    border:1.5px solid var(--line);border-radius:11px;background:#fff;
+    font-size:14px;
+  }
+  .add-row{display:flex;gap:8px}
+  .add-row select{
+    flex:1 1 auto;min-width:0;min-height:46px;padding:8px 10px;
+    border:1.5px solid var(--line);border-radius:11px;background:#fff;font-size:13.5px;font-weight:700;
+  }
+  .add-row input:focus-visible,.add-row select:focus-visible{outline:2px solid var(--sky);outline-offset:1px}
+  .btn-primary{
+    appearance:none;-webkit-appearance:none;flex:0 0 auto;
+    min-height:46px;padding:8px 16px;border:1.5px solid var(--sky);border-radius:11px;
+    background:var(--sky);color:#fff;font-size:13.5px;font-weight:800;letter-spacing:-.02em;cursor:pointer;
+  }
+  .btn-primary:active{transform:scale(.98)}
+  .btn-primary:focus-visible{outline:2px solid var(--sky-dark);outline-offset:2px}
+  .btn-ghost{
+    appearance:none;-webkit-appearance:none;width:100%;min-height:46px;padding:8px 12px;
+    border:1.5px solid var(--line);border-radius:11px;background:#fff;
+    color:var(--muted);font-size:13px;font-weight:800;letter-spacing:-.02em;cursor:pointer;
+  }
+  .btn-ghost.armed{border-color:var(--coral);color:var(--coral);background:var(--coral-50)}
+  .btn-ghost:focus-visible{outline:2px solid var(--sky);outline-offset:2px}
+  .reset-note{margin:0;font-size:11.5px;color:var(--muted);line-height:1.4;text-align:center}
+
+  .summary-box{
+    width:100%;min-height:200px;padding:10px 11px;
+    border:1.5px solid var(--line);border-radius:12px;
+    background:#F8FBFC;color:var(--ink);
+    font-family:inherit;font-size:12.5px;line-height:1.55;letter-spacing:-.02em;
+    word-break:keep-all;overflow-wrap:anywhere;resize:vertical;
+  }
+  .summary-box:focus-visible{outline:2px solid var(--sky);outline-offset:1px}
+  .summary-hint{margin:0 0 6px;font-size:11.5px;color:var(--muted);line-height:1.4}
+
+  /* 하단 도구 링크 */
+  .tools{display:grid;gap:8px}
+  .tools h2{margin:0 0 2px;font-size:15px;font-weight:800;letter-spacing:-.025em}
+  .cta{
+    display:flex;align-items:center;justify-content:center;gap:6px;
+    min-height:48px;padding:8px 10px;
+    border:1.5px solid var(--line);border-radius:13px;background:#fff;
+    font-size:13.5px;font-weight:800;letter-spacing:-.02em;text-decoration:none;text-align:center;
+    color:var(--ink);
+  }
+  .cta:hover{border-color:#B5D2DF}
+  .cta:focus-visible{outline:2px solid var(--sky);outline-offset:2px}
+  .cta-primary{background:var(--sky);border-color:var(--sky);color:#fff}
+  .cta-primary:hover{background:var(--sky-dark);border-color:var(--sky-dark)}
+  .aff{margin:2px 0 0;font-size:11px;line-height:1.45;color:var(--muted)}
+  .foot{margin:14px 2px 0;font-size:11px;line-height:1.5;color:var(--muted);text-align:center}
+
+  /* 넓은 화면 */
+  @media (min-width:640px){
+    .app{padding:22px 20px calc(36px + env(safe-area-inset-bottom))}
+    .hero h1{font-size:27px}
+    .airline-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+    .presets{grid-template-columns:repeat(4,minmax(0,1fr))}
+    .spec-d{font-size:12.5px}
+    .rule-list{grid-template-columns:repeat(3,minmax(0,1fr))}
+    .rule-card{flex-direction:column}
+    .tools{grid-template-columns:repeat(3,minmax(0,1fr))}
+    .tools h2,.tools .aff{grid-column:1 / -1}
+    .add-box{grid-template-columns:minmax(0,1fr) auto;align-items:center}
+    .add-row{flex:0 0 auto}
+    .add-row select{width:170px}
+  }
+  @media (min-width:960px){
+    .airline-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+  }
+  @media (max-width:380px){
+    .spec-v{font-size:19px}
+    .spec-d{font-size:11.5px}
+  }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <header class="hero">
+    <span class="hero-badge">여행 준비 도우미</span>
+    <h1>항공사별 수하물 규정 &amp; <span>짐 싸기 체크리스트</span></h1>
+    <p class="hero-sub">주요 16개 항공사의 기내·위탁 한도를 확인하고, 내 짐 무게와 준비물까지 한 번에 챙겨요.</p>
+  </header>
+
+  <div class="tabs" role="tablist" aria-label="화면 전환">
+    <button type="button" class="tab" id="tabRules" role="tab" aria-selected="true" aria-controls="panelRules">항공사 규정</button>
+    <button type="button" class="tab" id="tabList" role="tab" aria-selected="false" aria-controls="panelList">짐 싸기 체크리스트 <span class="tbadge" id="tabListBadge">0/0</span></button>
+  </div>
+
+  <!-- TAB 1: 항공사 규정 + 무게 체크 -->
+  <div id="panelRules" role="tabpanel" aria-labelledby="tabRules">
+
+    <section class="panel" aria-labelledby="airTitle">
+      <div class="panel-title"><h2 id="airTitle">항공사별 수하물 규정</h2></div>
+      <div class="filters" role="group" aria-label="항공사 구분 필터">
+        <button type="button" class="fbtn" data-filter="all" aria-pressed="true">전체</button>
+        <button type="button" class="fbtn" data-filter="fsc" aria-pressed="false">국내 FSC</button>
+        <button type="button" class="fbtn" data-filter="lcc" aria-pressed="false">국내 LCC</button>
+        <button type="button" class="fbtn" data-filter="intl" aria-pressed="false">해외 주요</button>
+      </div>
+
+      <div class="airline-grid" role="group" aria-label="항공사 선택">
+<button type="button" class="air" data-air="KE" data-group="fsc" aria-pressed="false"><span class="code">KE</span><span class="nm">대한항공</span></button>
+<button type="button" class="air" data-air="OZ" data-group="fsc" aria-pressed="false"><span class="code">OZ</span><span class="nm">아시아나항공</span></button>
+<button type="button" class="air" data-air="7C" data-group="lcc" aria-pressed="false"><span class="code">7C</span><span class="nm">제주항공</span></button>
+<button type="button" class="air" data-air="LJ" data-group="lcc" aria-pressed="false"><span class="code">LJ</span><span class="nm">진에어</span></button>
+<button type="button" class="air" data-air="TW" data-group="lcc" aria-pressed="false"><span class="code">TW</span><span class="nm long">트리니티항공(옛 티웨이)</span></button>
+<button type="button" class="air" data-air="BX" data-group="lcc" aria-pressed="false"><span class="code">BX</span><span class="nm">에어부산</span></button>
+<button type="button" class="air" data-air="RS" data-group="lcc" aria-pressed="false"><span class="code">RS</span><span class="nm">에어서울</span></button>
+<button type="button" class="air" data-air="ZE" data-group="lcc" aria-pressed="false"><span class="code">ZE</span><span class="nm">이스타항공</span></button>
+<button type="button" class="air" data-air="YP" data-group="lcc" aria-pressed="false"><span class="code">YP</span><span class="nm">에어프레미아</span></button>
+<button type="button" class="air" data-air="VJ" data-group="intl" aria-pressed="false"><span class="code">VJ</span><span class="nm">비엣젯항공</span></button>
+<button type="button" class="air" data-air="VN" data-group="intl" aria-pressed="false"><span class="code">VN</span><span class="nm">베트남항공</span></button>
+<button type="button" class="air" data-air="SQ" data-group="intl" aria-pressed="false"><span class="code">SQ</span><span class="nm">싱가포르항공</span></button>
+<button type="button" class="air" data-air="CX" data-group="intl" aria-pressed="false"><span class="code">CX</span><span class="nm">캐세이퍼시픽</span></button>
+<button type="button" class="air" data-air="TG" data-group="intl" aria-pressed="false"><span class="code">TG</span><span class="nm">타이항공</span></button>
+<button type="button" class="air" data-air="NH" data-group="intl" aria-pressed="false"><span class="code">NH</span><span class="nm long">ANA(전일본공수)</span></button>
+<button type="button" class="air" data-air="JL" data-group="intl" aria-pressed="false"><span class="code">JL</span><span class="nm long">JAL(일본항공)</span></button>
+      </div>
+
+<article class="air-detail" data-air="KE" data-group="fsc" data-name="대한항공(KE)" data-cabin-kg="10" data-cabin-text="10kg" data-checked-kg="23" data-checked-text="23kg" hidden><header class="ad-head"><span class="ad-code" aria-hidden="true">KE</span><div class="ad-titles"><h3>대한항공</h3><span class="ad-group">국내 FSC</span></div></header><div class="spec-grid"><div class="spec"><span class="spec-k">기내 수하물 · 일반석</span><strong class="spec-v">10kg</strong><p class="spec-d">휴대용 가방 1개 + 개인 소지품 1개 합산 · 55×40×20cm(115cm) · 개인 40×30×15cm</p></div><div class="spec"><span class="spec-k">위탁 수하물 · 1개 기준</span><strong class="spec-v">23kg</strong><p class="spec-d">국제선 일반석 1개(미주 2개, 미주 세이버 1개) · 국내선 20kg · 158cm</p></div></div><ul class="mini-rules"><li><span class="mr-k">보조배터리</span><span class="mr-v">보조배터리·여분 배터리 위탁 불가 · 기내 2개(100Wh 이하, 2027-01-01부터)</span></li><li><span class="mr-k">액체류</span><span class="mr-v">기내 용기당 100ml 이하 · 1L 투명 지퍼백 1개(위탁 가능)</span></li></ul><p class="caution"><b>확인!</b> 미주 노선은 일반석 세이버와 다른 운임의 무료 개수가 달라요. 2027년 1월 1일부터 100Wh 초과 보조배터리는 기내 반입이 안 돼요.</p><p class="ad-note">노선·운임 등급·프로모션에 따라 수하물 규정이 달라요. 결제·탑승 전 항공사 공식 안내와 예약확인서(e-티켓)의 수하물 허용량을 꼭 확인하세요.</p><a class="official" href="https://www.koreanair.com/contents/plan-your-travel/baggage/carry-on-baggage" target="_blank" rel="noopener">대한항공 공식 수하물 안내 보기 <span aria-hidden="true">↗</span></a></article>
+<article class="air-detail" data-air="OZ" data-group="fsc" data-name="아시아나항공(OZ)" data-cabin-kg="10" data-cabin-text="10kg" data-checked-kg="23" data-checked-text="23kg" hidden><header class="ad-head"><span class="ad-code" aria-hidden="true">OZ</span><div class="ad-titles"><h3>아시아나항공</h3><span class="ad-group">국내 FSC</span></div></header><div class="spec-grid"><div class="spec"><span class="spec-k">기내 수하물 · 일반석</span><strong class="spec-v">10kg</strong><p class="spec-d">휴대용 가방 1개 + 개인 소지품 1개(40×30×20cm) · 세 변 합 115cm</p></div><div class="spec"><span class="spec-k">위탁 수하물 · 1개 기준</span><strong class="spec-v">23kg</strong><p class="spec-d">국제선 미주 외 1개 · 미주 2개 · 국내선 20kg · 158cm</p></div></div><ul class="mini-rules"><li><span class="mr-k">보조배터리</span><span class="mr-v">보조배터리·여분 배터리 위탁 불가 · 기내 2개(100Wh 이하, 2027-01-01부터)</span></li><li><span class="mr-k">액체류</span><span class="mr-v">기내 용기당 100ml 이하 · 1L 투명 지퍼백 1개(위탁 가능)</span></li></ul><p class="caution"><b>확인!</b> 2026년 12월 17일부터 아시아나 항공편이 대한항공(KE) 편명으로 통합됐어요. 예약·수하물 허용량은 대한항공 안내와 전자항공권에서 확인하세요.</p><p class="ad-note">노선·운임 등급·프로모션에 따라 수하물 규정이 달라요. 결제·탑승 전 항공사 공식 안내와 예약확인서(e-티켓)의 수하물 허용량을 꼭 확인하세요.</p><a class="official" href="https://www.koreanair.com/contents/plan-your-travel/baggage/carry-on-baggage" target="_blank" rel="noopener">대한항공(통합) 공식 수하물 안내 보기 <span aria-hidden="true">↗</span></a></article>
+<article class="air-detail" data-air="7C" data-group="lcc" data-name="제주항공(7C)" data-cabin-kg="10" data-cabin-text="10kg" data-checked-kg="15" data-checked-text="15kg" hidden><header class="ad-head"><span class="ad-code" aria-hidden="true">7C</span><div class="ad-titles"><h3>제주항공</h3><span class="ad-group">국내 LCC</span></div></header><div class="spec-grid"><div class="spec"><span class="spec-k">기내 수하물 · 일반석</span><strong class="spec-v">10kg</strong><p class="spec-d">휴대 수하물 1개(40×20×55cm, 115cm) + 개인 소지품 1개(40×30×15cm) 합산 10kg</p></div><div class="spec"><span class="spec-k">위탁 수하물 · 1개 기준</span><strong class="spec-v">15kg</strong><p class="spec-d">스탠다드 15kg · 베이직 무료 없음 · 비즈라이트 30kg · 괌/사이판 23kg(비즈라이트 2개) · 158cm</p></div></div><ul class="mini-rules"><li><span class="mr-k">보조배터리</span><span class="mr-v">보조배터리·여분 배터리 위탁 불가 · 기내 2개(100Wh 이하, 2027-01-01부터)</span></li><li><span class="mr-k">액체류</span><span class="mr-v">기내 용기당 100ml 이하 · 1L 투명 지퍼백 1개(위탁 가능)</span></li></ul><p class="caution"><b>확인!</b> 운임 이름(베이직/스탠다드/비즈라이트)에 따라 무료 위탁이 달라요. 베이직은 위탁 0kg이고, 스탠다드 기준 15kg이에요.</p><p class="ad-note">노선·운임 등급·프로모션에 따라 수하물 규정이 달라요. 결제·탑승 전 항공사 공식 안내와 예약확인서(e-티켓)의 수하물 허용량을 꼭 확인하세요.</p><a class="official" href="https://www.jejuair.net/ko/linkService/boardingProcessGuide/cabinBaggage.do" target="_blank" rel="noopener">제주항공 공식 수하물 안내 보기 <span aria-hidden="true">↗</span></a></article>
+<article class="air-detail" data-air="LJ" data-group="lcc" data-name="진에어(LJ)" data-cabin-kg="10" data-cabin-text="10kg" data-checked-kg="15" data-checked-text="15kg" hidden><header class="ad-head"><span class="ad-code" aria-hidden="true">LJ</span><div class="ad-titles"><h3>진에어</h3><span class="ad-group">국내 LCC</span></div></header><div class="spec-grid"><div class="spec"><span class="spec-k">기내 수하물 · 일반석</span><strong class="spec-v">10kg</strong><p class="spec-d">1개(40×20×55cm) + 개인 소지품 1개(40×30×15cm) · 일부 노선(제주·괌·푸껫·다낭·세부) 12kg</p></div><div class="spec"><span class="spec-k">위탁 수하물 · 1개 기준</span><strong class="spec-v">15kg</strong><p class="spec-d">국내선·일본/중국/홍콩/대만/동남아 15kg(203cm) · 괌 23kg×2개(158cm)</p></div></div><ul class="mini-rules"><li><span class="mr-k">보조배터리</span><span class="mr-v">보조배터리·여분 배터리 위탁 불가 · 기내 2개(100Wh 이하, 2027-01-01부터)</span></li><li><span class="mr-k">액체류</span><span class="mr-v">기내 용기당 100ml 이하 · 1L 투명 지퍼백 1개(위탁 가능)</span></li></ul><p class="caution"><b>확인!</b> 노선에 따라 기내 12kg·위탁 23kg 2개가 적용되는 곳이 있어요. 예약편 기준으로 확인하세요.</p><p class="ad-note">노선·운임 등급·프로모션에 따라 수하물 규정이 달라요. 결제·탑승 전 항공사 공식 안내와 예약확인서(e-티켓)의 수하물 허용량을 꼭 확인하세요.</p><a class="official" href="https://www.jinair.com/ready/battery" target="_blank" rel="noopener">진에어 공식 수하물 안내 보기 <span aria-hidden="true">↗</span></a></article>
+<article class="air-detail" data-air="TW" data-group="lcc" data-name="트리니티항공(옛 티웨이)(TW)" data-cabin-kg="10" data-cabin-text="10kg" data-checked-kg="15" data-checked-text="15kg" hidden><header class="ad-head"><span class="ad-code" aria-hidden="true">TW</span><div class="ad-titles"><h3>트리니티항공(옛 티웨이)</h3><span class="ad-group">국내 LCC</span></div></header><div class="spec-grid"><div class="spec"><span class="spec-k">기내 수하물 · 일반석</span><strong class="spec-v">10kg</strong><p class="spec-d">휴대용 가방 1개(40×20×55cm) + 개인 소지품 1개(40×30×15cm) 합산 10kg</p></div><div class="spec"><span class="spec-k">위탁 수하물 · 1개 기준</span><strong class="spec-v">15kg</strong><p class="spec-d">스마트 15kg · 일반 20kg · 이벤트 무료 없음 · 싱가포르/호주/유럽 23kg~ · 203cm</p></div></div><ul class="mini-rules"><li><span class="mr-k">보조배터리</span><span class="mr-v">보조배터리·여분 배터리 위탁 불가 · 기내 2개(100Wh 이하, 2027-01-01부터)</span></li><li><span class="mr-k">액체류</span><span class="mr-v">기내 용기당 100ml 이하 · 1L 투명 지퍼백 1개(위탁 가능)</span></li></ul><p class="caution"><b>확인!</b> 2026년 9월 10일부터 티웨이항공이 트리니티항공으로 사명을 바꿨어요(편명 TW 유지). 이벤트·스마트·일반 운임별 위탁 한도가 달라요.</p><p class="ad-note">노선·운임 등급·프로모션에 따라 수하물 규정이 달라요. 결제·탑승 전 항공사 공식 안내와 예약확인서(e-티켓)의 수하물 허용량을 꼭 확인하세요.</p><a class="official" href="https://www.trinityairways.com/app/serviceInfo/contents/1148" target="_blank" rel="noopener">트리니티항공 공식 수하물 안내 보기 <span aria-hidden="true">↗</span></a></article>
+<article class="air-detail" data-air="BX" data-group="lcc" data-name="에어부산(BX)" data-cabin-kg="10" data-cabin-text="10kg" data-checked-kg="15" data-checked-text="15kg" hidden><header class="ad-head"><span class="ad-code" aria-hidden="true">BX</span><div class="ad-titles"><h3>에어부산</h3><span class="ad-group">국내 LCC</span></div></header><div class="spec-grid"><div class="spec"><span class="spec-k">기내 수하물 · 일반석</span><strong class="spec-v">10kg</strong><p class="spec-d">1개(40×20×55cm) + 노트북·핸드백 1개(세 변 60cm) · 개인 물품은 10kg에 미포함</p></div><div class="spec"><span class="spec-k">위탁 수하물 · 1개 기준</span><strong class="spec-v">15kg</strong><p class="spec-d">실속·일반 15kg(203cm) · 특가/이벤트 무료 없음 · 괌 23kg×2개 · 사이판 23kg×1개</p></div></div><ul class="mini-rules"><li><span class="mr-k">보조배터리</span><span class="mr-v">보조배터리·여분 배터리 위탁 불가 · 기내 2개(100Wh 이하, 2027-01-01부터)</span></li><li><span class="mr-k">액체류</span><span class="mr-v">기내 용기당 100ml 이하 · 1L 투명 지퍼백 1개(위탁 가능)</span></li></ul><p class="caution"><b>확인!</b> 특가 항공권은 무료 위탁이 없어요. 기내 기준을 넘으면 탑승구 위탁 수수료가 비싸니 미리 확인하세요.</p><p class="ad-note">노선·운임 등급·프로모션에 따라 수하물 규정이 달라요. 결제·탑승 전 항공사 공식 안내와 예약확인서(e-티켓)의 수하물 허용량을 꼭 확인하세요.</p><a class="official" href="https://www.airbusan.com/content/common/service/baggage/" target="_blank" rel="noopener">에어부산 공식 수하물 안내 보기 <span aria-hidden="true">↗</span></a></article>
+<article class="air-detail" data-air="RS" data-group="lcc" data-name="에어서울(RS)" data-cabin-kg="10" data-cabin-text="10kg" data-checked-kg="15" data-checked-text="15kg" hidden><header class="ad-head"><span class="ad-code" aria-hidden="true">RS</span><div class="ad-titles"><h3>에어서울</h3><span class="ad-group">국내 LCC</span></div></header><div class="spec-grid"><div class="spec"><span class="spec-k">기내 수하물 · 일반석</span><strong class="spec-v">10kg</strong><p class="spec-d">1개 + 추가 반입 1개, 2개 합산 10kg · 55×40×20cm(115cm)</p></div><div class="spec"><span class="spec-k">위탁 수하물 · 1개 기준</span><strong class="spec-v">15kg</strong><p class="spec-d">정규·할인 운임 15kg(가방 개수 제한 없음, 203cm) · 특가 운임 무료 없음 · 미주 23kg×2개</p></div></div><ul class="mini-rules"><li><span class="mr-k">보조배터리</span><span class="mr-v">보조배터리·여분 배터리 위탁 불가 · 기내 2개(100Wh 이하, 2027-01-01부터)</span></li><li><span class="mr-k">액체류</span><span class="mr-v">기내 용기당 100ml 이하 · 1L 투명 지퍼백 1개(위탁 가능)</span></li></ul><p class="caution"><b>확인!</b> 특가 운임은 무료 위탁이 없어요. 같은 수속 일행과 위탁 무게를 합산할 수 있어요.</p><p class="ad-note">노선·운임 등급·프로모션에 따라 수하물 규정이 달라요. 결제·탑승 전 항공사 공식 안내와 예약확인서(e-티켓)의 수하물 허용량을 꼭 확인하세요.</p><a class="official" href="https://flyairseoul.com/CW/ko/destinations.do" target="_blank" rel="noopener">에어서울 공식 수하물 안내 보기 <span aria-hidden="true">↗</span></a></article>
+<article class="air-detail" data-air="ZE" data-group="lcc" data-name="이스타항공(ZE)" data-cabin-kg="10" data-cabin-text="10kg" data-checked-kg="15" data-checked-text="15kg" hidden><header class="ad-head"><span class="ad-code" aria-hidden="true">ZE</span><div class="ad-titles"><h3>이스타항공</h3><span class="ad-group">국내 LCC</span></div></header><div class="spec-grid"><div class="spec"><span class="spec-k">기내 수하물 · 일반석</span><strong class="spec-v">10kg</strong><p class="spec-d">1개 · 세 변 합 115cm(55×40×20cm)</p></div><div class="spec"><span class="spec-k">위탁 수하물 · 1개 기준</span><strong class="spec-v">15kg</strong><p class="spec-d">국내선 전 운임 15kg · 국제선 할인/일반 15kg · 국제선 특가 무료 없음 · 203cm</p></div></div><ul class="mini-rules"><li><span class="mr-k">보조배터리</span><span class="mr-v">보조배터리·여분 배터리 위탁 불가 · 기내 2개(100Wh 이하, 2027-01-01부터)</span></li><li><span class="mr-k">액체류</span><span class="mr-v">기내 용기당 100ml 이하 · 1L 투명 지퍼백 1개(위탁 가능)</span></li></ul><p class="caution"><b>확인!</b> 국제선 특가 운임은 무료 위탁이 없어요(일부 프로모션 제외).</p><p class="ad-note">노선·운임 등급·프로모션에 따라 수하물 규정이 달라요. 결제·탑승 전 항공사 공식 안내와 예약확인서(e-티켓)의 수하물 허용량을 꼭 확인하세요.</p><a class="official" href="https://www.eastarjet.com/newstar/PGWIK00001" target="_blank" rel="noopener">이스타항공 공식 수하물 안내 보기 <span aria-hidden="true">↗</span></a></article>
+<article class="air-detail" data-air="YP" data-group="lcc" data-name="에어프레미아(YP)" data-cabin-kg="10" data-cabin-text="10kg" data-checked-kg="23" data-checked-text="23kg" hidden><header class="ad-head"><span class="ad-code" aria-hidden="true">YP</span><div class="ad-titles"><h3>에어프레미아</h3><span class="ad-group">국내 LCC</span></div></header><div class="spec-grid"><div class="spec"><span class="spec-k">기내 수하물 · 일반석</span><strong class="spec-v">10kg</strong><p class="spec-d">1개(55×40×20cm, 115cm) + 개인 소지품 1개 · 합산 10kg</p></div><div class="spec"><span class="spec-k">위탁 수하물 · 1개 기준</span><strong class="spec-v">23kg</strong><p class="spec-d">이코노미 Standard/Flex 1개(미주 2개) · Lite 15kg(미주 23kg) · 와이드 프리미엄 32kg · 158cm</p></div></div><ul class="mini-rules"><li><span class="mr-k">보조배터리</span><span class="mr-v">보조배터리·여분 배터리 위탁 불가 · 기내 2개(100Wh 이하, 2027-01-01부터)</span></li><li><span class="mr-k">액체류</span><span class="mr-v">기내 용기당 100ml 이하 · 1L 투명 지퍼백 1개(위탁 가능)</span></li></ul><p class="caution"><b>확인!</b> 모든 운임에 무료 위탁이 포함돼요. 같은 예약 2인 이상은 가방 개수만 합칠 수 있고 무게 합산은 안 돼요.</p><p class="ad-note">노선·운임 등급·프로모션에 따라 수하물 규정이 달라요. 결제·탑승 전 항공사 공식 안내와 예약확인서(e-티켓)의 수하물 허용량을 꼭 확인하세요.</p><a class="official" href="https://www.airpremia.com/a/ko/support/baggage/free-baggage" target="_blank" rel="noopener">에어프레미아 공식 수하물 안내 보기 <span aria-hidden="true">↗</span></a></article>
+<article class="air-detail" data-air="VJ" data-group="intl" data-name="비엣젯항공(VJ)" data-cabin-kg="7" data-cabin-text="7kg" data-checked-kg="0" data-checked-text="미포함" hidden><header class="ad-head"><span class="ad-code" aria-hidden="true">VJ</span><div class="ad-titles"><h3>비엣젯항공</h3><span class="ad-group">해외 주요</span></div></header><div class="spec-grid"><div class="spec"><span class="spec-k">기내 수하물 · 일반석</span><strong class="spec-v">7kg</strong><p class="spec-d">1개(56×36×23cm) + 소형 1개(40×30×10cm) 합산 7kg · SkyBoss 10kg</p></div><div class="spec"><span class="spec-k">위탁 수하물 · 1개 기준</span><strong class="spec-v na">미포함</strong><p class="spec-d">에코 운임 무료 위탁 없음(사전 구매 20kg~) · SkyBoss 20kg 포함 · 1개 최대 32kg</p></div></div><ul class="mini-rules"><li><span class="mr-k">보조배터리</span><span class="mr-v">보조배터리·여분 배터리 위탁 불가 · 기내 2개(100Wh 이하, 2027-01-01부터)</span></li><li><span class="mr-k">액체류</span><span class="mr-v">기내 용기당 100ml 이하 · 1L 투명 지퍼백 1개(위탁 가능)</span></li></ul><p class="caution"><b>확인!</b> 에코 운임은 위탁 수하물이 기본 미포함이라 공항에서 사면 비싸요. 출발 전 온라인으로 미리 구매하세요.</p><p class="ad-note">노선·운임 등급·프로모션에 따라 수하물 규정이 달라요. 결제·탑승 전 항공사 공식 안내와 예약확인서(e-티켓)의 수하물 허용량을 꼭 확인하세요.</p><a class="official" href="https://www.vietjetair.com/en/pages/regulations-policies-1791345381865/baggage-service-1608369253127" target="_blank" rel="noopener">비엣젯항공 공식 수하물 안내 보기 <span aria-hidden="true">↗</span></a></article>
+<article class="air-detail" data-air="VN" data-group="intl" data-name="베트남항공(VN)" data-cabin-kg="12" data-cabin-text="12kg" data-checked-kg="23" data-checked-text="23kg" hidden><header class="ad-head"><span class="ad-code" aria-hidden="true">VN</span><div class="ad-titles"><h3>베트남항공</h3><span class="ad-group">해외 주요</span></div></header><div class="spec-grid"><div class="spec"><span class="spec-k">기내 수하물 · 일반석</span><strong class="spec-v">12kg</strong><p class="spec-d">이코노미: 휴대 가방 1개(56×36×23cm) + 소형 1개(40×30×15cm) 합산 12kg</p></div><div class="spec"><span class="spec-k">위탁 수하물 · 1개 기준</span><strong class="spec-v">23kg</strong><p class="spec-d">한국↔베트남 이코노미 1개 23kg · 미주·일부 일본 노선 2개 · 158cm</p></div></div><ul class="mini-rules"><li><span class="mr-k">보조배터리</span><span class="mr-v">보조배터리·여분 배터리 위탁 불가 · 기내 2개(100Wh 이하, 2027-01-01부터)</span></li><li><span class="mr-k">액체류</span><span class="mr-v">기내 용기당 100ml 이하 · 1L 투명 지퍼백 1개(위탁 가능)</span></li></ul><p class="caution"><b>확인!</b> 운임 등급과 노선(일본 노선 등)에 따라 무료 위탁 개수가 달라요. 전자항공권 기준으로 확인하세요.</p><p class="ad-note">노선·운임 등급·프로모션에 따라 수하물 규정이 달라요. 결제·탑승 전 항공사 공식 안내와 예약확인서(e-티켓)의 수하물 허용량을 꼭 확인하세요.</p><a class="official" href="https://www.vietnamairlines.com/go/en/travel-information/baggage/baggage-allowance-checked-baggage" target="_blank" rel="noopener">베트남항공 공식 수하물 안내 보기 <span aria-hidden="true">↗</span></a></article>
+<article class="air-detail" data-air="SQ" data-group="intl" data-name="싱가포르항공(SQ)" data-cabin-kg="7" data-cabin-text="7kg" data-checked-kg="30" data-checked-text="30kg" hidden><header class="ad-head"><span class="ad-code" aria-hidden="true">SQ</span><div class="ad-titles"><h3>싱가포르항공</h3><span class="ad-group">해외 주요</span></div></header><div class="spec-grid"><div class="spec"><span class="spec-k">기내 수하물 · 일반석</span><strong class="spec-v">7kg</strong><p class="spec-d">이코노미 1개(115cm) + 개인 소지품 1개(40×30×10cm) · 개인 소지품은 7kg과 별도</p></div><div class="spec"><span class="spec-k">위탁 수하물 · 1개 기준</span><strong class="spec-v">30kg</strong><p class="spec-d">이코노미 Standard/Flexi 30kg · Lite/Value 25kg(총무게 합산) · 미·캐나다 2개×23kg · 가방당 32kg</p></div></div><ul class="mini-rules"><li><span class="mr-k">보조배터리</span><span class="mr-v">보조배터리·여분 배터리 위탁 불가 · 기내 2개(100Wh 이하, 2027-01-01부터)</span></li><li><span class="mr-k">액체류</span><span class="mr-v">기내 용기당 100ml 이하 · 1L 투명 지퍼백 1개(위탁 가능)</span></li></ul><p class="caution"><b>확인!</b> 운임별 25kg/30kg 차이가 있어요. 2027년 1월 1일부터 100Wh 초과 보조배터리 기내 반입 불가.</p><p class="ad-note">노선·운임 등급·프로모션에 따라 수하물 규정이 달라요. 결제·탑승 전 항공사 공식 안내와 예약확인서(e-티켓)의 수하물 허용량을 꼭 확인하세요.</p><a class="official" href="https://www.singaporeair.com/ko_KR/kr/travel-info/baggage/checked-baggage/" target="_blank" rel="noopener">싱가포르항공 공식 수하물 안내 보기 <span aria-hidden="true">↗</span></a></article>
+<article class="air-detail" data-air="CX" data-group="intl" data-name="캐세이퍼시픽(CX)" data-cabin-kg="7" data-cabin-text="7kg" data-checked-kg="23" data-checked-text="23kg" hidden><header class="ad-head"><span class="ad-code" aria-hidden="true">CX</span><div class="ad-titles"><h3>캐세이퍼시픽</h3><span class="ad-group">해외 주요</span></div></header><div class="spec-grid"><div class="spec"><span class="spec-k">기내 수하물 · 일반석</span><strong class="spec-v">7kg</strong><p class="spec-d">이코노미 1개(56×36×23cm) + 소형 개인 물품 1개</p></div><div class="spec"><span class="spec-k">위탁 수하물 · 1개 기준</span><strong class="spec-v">23kg</strong><p class="spec-d">이코노미 Light 1개 23kg · Essential/Flex 2개×23kg · 158cm</p></div></div><ul class="mini-rules"><li><span class="mr-k">보조배터리</span><span class="mr-v">보조배터리·여분 배터리 위탁 불가 · 기내 2개(100Wh 이하, 2027-01-01부터)</span></li><li><span class="mr-k">액체류</span><span class="mr-v">기내 용기당 100ml 이하 · 1L 투명 지퍼백 1개(위탁 가능)</span></li></ul><p class="caution"><b>확인!</b> Light 운임은 위탁 1개만 포함돼요. 운임 종류(Essential/Flex)에 따라 개수가 달라요.</p><p class="ad-note">노선·운임 등급·프로모션에 따라 수하물 규정이 달라요. 결제·탑승 전 항공사 공식 안내와 예약확인서(e-티켓)의 수하물 허용량을 꼭 확인하세요.</p><a class="official" href="https://www.cathaypacific.com/cx/en_KR/baggage.html" target="_blank" rel="noopener">캐세이퍼시픽 공식 수하물 안내 보기 <span aria-hidden="true">↗</span></a></article>
+<article class="air-detail" data-air="TG" data-group="intl" data-name="타이항공(TG)" data-cabin-kg="7" data-cabin-text="7kg" data-checked-kg="23" data-checked-text="23kg" hidden><header class="ad-head"><span class="ad-code" aria-hidden="true">TG</span><div class="ad-titles"><h3>타이항공</h3><span class="ad-group">해외 주요</span></div></header><div class="spec-grid"><div class="spec"><span class="spec-k">기내 수하물 · 일반석</span><strong class="spec-v">7kg</strong><p class="spec-d">1개(56×45×25cm) · 세 변 합 115cm</p></div><div class="spec"><span class="spec-k">위탁 수하물 · 1개 기준</span><strong class="spec-v">23kg</strong><p class="spec-d">2026-03-02 탑승분부터 개수제: Economy Standard/Saver 1개 23kg · Flex/Full Flex 2개 · 158cm</p></div></div><ul class="mini-rules"><li><span class="mr-k">보조배터리</span><span class="mr-v">보조배터리·여분 배터리 위탁 불가 · 기내 2개(100Wh 이하, 2027-01-01부터)</span></li><li><span class="mr-k">액체류</span><span class="mr-v">기내 용기당 100ml 이하 · 1L 투명 지퍼백 1개(위탁 가능)</span></li></ul><p class="caution"><b>확인!</b> 일부 노선 Saver 운임은 무료 위탁이 없어요. 노선·운임별로 확인하세요.</p><p class="ad-note">노선·운임 등급·프로모션에 따라 수하물 규정이 달라요. 결제·탑승 전 항공사 공식 안내와 예약확인서(e-티켓)의 수하물 허용량을 꼭 확인하세요.</p><a class="official" href="https://www.thaiairways.com/en-kr/content/baggage/checked-baggage/" target="_blank" rel="noopener">타이항공 공식 수하물 안내 보기 <span aria-hidden="true">↗</span></a></article>
+<article class="air-detail" data-air="NH" data-group="intl" data-name="ANA(전일본공수)(NH)" data-cabin-kg="10" data-cabin-text="10kg" data-checked-kg="23" data-checked-text="23kg" hidden><header class="ad-head"><span class="ad-code" aria-hidden="true">NH</span><div class="ad-titles"><h3>ANA(전일본공수)</h3><span class="ad-group">해외 주요</span></div></header><div class="spec-grid"><div class="spec"><span class="spec-k">기내 수하물 · 일반석</span><strong class="spec-v">10kg</strong><p class="spec-d">가방 1개(55×40×25cm, 115cm) + 개인 소지품 1개(40×30×20cm) 합산 10kg</p></div><div class="spec"><span class="spec-k">위탁 수하물 · 1개 기준</span><strong class="spec-v">23kg</strong><p class="spec-d">이코노미 운임별 1~2개(개당 23kg) · 한국↔일본 Classic 1개, Standard 2개 · 158cm</p></div></div><ul class="mini-rules"><li><span class="mr-k">보조배터리</span><span class="mr-v">보조배터리·여분 배터리 위탁 불가 · 기내 2개(100Wh 이하, 2027-01-01부터)</span></li><li><span class="mr-k">액체류</span><span class="mr-v">기내 용기당 100ml 이하 · 1L 투명 지퍼백 1개(위탁 가능)</span></li></ul><p class="caution"><b>확인!</b> 같은 이코노미도 운임(Classic/Standard)에 따라 무료 위탁이 0~2개로 달라요.</p><p class="ad-note">노선·운임 등급·프로모션에 따라 수하물 규정이 달라요. 결제·탑승 전 항공사 공식 안내와 예약확인서(e-티켓)의 수하물 허용량을 꼭 확인하세요.</p><a class="official" href="https://www.ana.co.jp/ko/kr/travel-information/baggage-information/checked-baggage/" target="_blank" rel="noopener">ANA 공식 수하물 안내 보기 <span aria-hidden="true">↗</span></a></article>
+<article class="air-detail" data-air="JL" data-group="intl" data-name="JAL(일본항공)(JL)" data-cabin-kg="10" data-cabin-text="10kg" data-checked-kg="23" data-checked-text="23kg" hidden><header class="ad-head"><span class="ad-code" aria-hidden="true">JL</span><div class="ad-titles"><h3>JAL(일본항공)</h3><span class="ad-group">해외 주요</span></div></header><div class="spec-grid"><div class="spec"><span class="spec-k">기내 수하물 · 일반석</span><strong class="spec-v">10kg</strong><p class="spec-d">가방 1개(55×40×25cm, 115cm) + 개인 소지품 1개, 합산 10kg</p></div><div class="spec"><span class="spec-k">위탁 수하물 · 1개 기준</span><strong class="spec-v">23kg</strong><p class="spec-d">국제선 이코노미 2개×23kg · 203cm · 1개 최대 45kg(공항별 32kg 제한)</p></div></div><ul class="mini-rules"><li><span class="mr-k">보조배터리</span><span class="mr-v">보조배터리·여분 배터리 위탁 불가 · 기내 2개(100Wh 이하, 2027-01-01부터)</span></li><li><span class="mr-k">액체류</span><span class="mr-v">기내 용기당 100ml 이하 · 1L 투명 지퍼백 1개(위탁 가능)</span></li></ul><p class="caution"><b>확인!</b> 기내 수하물 2개(가방+개인 소지품) 합산 10kg 기준이에요.</p><p class="ad-note">노선·운임 등급·프로모션에 따라 수하물 규정이 달라요. 결제·탑승 전 항공사 공식 안내와 예약확인서(e-티켓)의 수하물 허용량을 꼭 확인하세요.</p><a class="official" href="https://www.jal.co.jp/kr/ko/inter/baggage/checked/" target="_blank" rel="noopener">JAL 공식 수하물 안내 보기 <span aria-hidden="true">↗</span></a></article>
+    </section>
+
+    <section class="panel" aria-labelledby="calcTitle">
+      <div class="panel-title">
+        <h2 id="calcTitle">내 짐 무게 간이 체크</h2>
+        <span class="calc-air" id="calcAirline">대한항공(KE) 기준</span>
+      </div>
+      <p class="panel-sub">슬라이더로 기내 가방과 위탁 가방 1개의 무게를 맞춰 보세요. 선택한 항공사의 한도와 바로 비교해 드려요.</p>
+
+      <div class="wrow">
+        <div class="wtop">
+          <label for="cabinRange">기내 가방 무게</label>
+          <span class="wval"><strong id="cabinVal">7.0</strong> kg</span>
+        </div>
+        <input type="range" id="cabinRange" min="0" max="15" step="0.5" value="7" aria-label="기내 가방 무게 (kg)">
+        <div class="wmeta"><span>기내 한도 <b id="cabinLimit">10kg</b></span><span>0 ~ 15kg</span></div>
+      </div>
+
+      <div class="wrow">
+        <div class="wtop">
+          <label for="checkedRange">위탁 가방 1개 무게</label>
+          <span class="wval"><strong id="checkedVal">18.0</strong> kg</span>
+        </div>
+        <input type="range" id="checkedRange" min="0" max="35" step="0.5" value="18" aria-label="위탁 가방 1개 무게 (kg)">
+        <div class="wmeta"><span>위탁 한도 <b id="checkedLimit">23kg</b></span><span>0 ~ 35kg</span></div>
+      </div>
+
+      <div class="res" aria-live="polite">
+        <div class="res-row ok" id="cabinRes"></div>
+        <div class="res-row ok" id="checkedRes"></div>
+        <p class="move-hint" id="moveHint" hidden></p>
+      </div>
+      <p class="calc-foot">간이 계산기예요. 실제 계량은 체크인 카운터·탑승구 기준이고, 위탁 1개가 32kg을 넘으면 대부분 위탁할 수 없어요. 초과 요금은 노선·항공사마다 달라요.</p>
+    </section>
+
+    <section class="panel" aria-labelledby="ruleTitle">
+      <div class="panel-title"><h2 id="ruleTitle">공통 규정 — 보조배터리·액체류·라이터</h2></div>
+      <div class="rule-list">
+        <div class="rule-card">
+          <span class="rule-ic" aria-hidden="true">🔋</span>
+          <div class="rule-body">
+            <h3>보조배터리·여분 배터리</h3>
+            <p>위탁 불가, <b>기내 반입만</b> 가능해요. 1인 2개까지, 단자에 절연테이프를 붙이거나 파우치에 넣어 주세요. 기내에서는 몸에 소지하거나 좌석 주머니에 넣고, 선반 보관·사용·충전은 금지예요.
+            <span class="new">2027-01-01부터</span> 국내 항공사와 싱가포르항공 등은 <b>100Wh(약 27,000mAh) 초과 보조배터리 반입 불가</b>(100Wh 이하 2개)로 기준이 강화돼요. 해외 항공사는 출발국 기준을 확인하세요.</p>
+          </div>
+        </div>
+        <div class="rule-card">
+          <span class="rule-ic" aria-hidden="true">🧴</span>
+          <div class="rule-body">
+            <h3>액체류·젤·스프레이</h3>
+            <p>국제선 기내 반입은 <b>개별 용기 100ml 이하</b>만 가능하고, 용기를 <b>1L 투명 지퍼백 1개</b>에 담아야 해요. 위탁 수하물에는 용량 제한 없이 넣을 수 있지만 파손에 주의하세요.</p>
+          </div>
+        </div>
+        <div class="rule-card">
+          <span class="rule-ic" aria-hidden="true">🔥</span>
+          <div class="rule-body">
+            <h3>라이터·전자담배</h3>
+            <p>라이터는 <b>1인 1개 기내 휴대만</b> 가능하고 위탁은 안 돼요. 전자담배·액상도 기내 휴대만 되고 <b>기내 사용·충전은 금지</b>예요. 배터리 일체형 무선 고데기·다리미는 기내·위탁 모두 반입 불가예요.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- TAB 2: 짐 싸기 체크리스트 -->
+  <div id="panelList" role="tabpanel" aria-labelledby="tabList" hidden>
+    <section class="panel" aria-labelledby="listTitle">
+      <div class="panel-title"><h2 id="listTitle">여행 짐 싸기 체크리스트</h2></div>
+      <p class="panel-sub">여행 유형을 고르면 맞춤 목록이 나와요. 체크한 내용은 이 기기에 자동 저장돼요.</p>
+
+      <div class="presets" role="group" aria-label="여행 유형 프리셋">
+<button type="button" class="preset" data-preset="short" aria-pressed="false"><span class="pn">동남아·일본 단기</span><span class="pd">3~5일 가볍게</span></button>
+<button type="button" class="preset" data-preset="long" aria-pressed="false"><span class="pn">유럽·미주 장기</span><span class="pd">7일 이상</span></button>
+<button type="button" class="preset" data-preset="family" aria-pressed="false"><span class="pn">가족·어린이 동반</span><span class="pd">아이 용품까지</span></button>
+<button type="button" class="preset" data-preset="business" aria-pressed="false"><span class="pn">해외출장</span><span class="pd">정장·업무 장비</span></button>
+      </div>
+
+      <div class="prog-box">
+        <div class="prog-top"><span>준비율</span><strong id="progCount">0 / 0 (0%)</strong></div>
+        <div class="bar" aria-hidden="true"><div class="bar-fill" id="progBar"></div></div>
+        <p class="prog-msg" id="progMsg" aria-live="polite"></p>
+      </div>
+
+      <div id="checklistRoot"></div>
+
+      <div class="add-box">
+        <input type="text" id="customInput" maxlength="60" placeholder="직접 추가할 항목 (예: 우비, 수영 고글)" aria-label="직접 추가할 준비물">
+        <div class="add-row">
+          <select id="customCat" aria-label="추가할 항목 카테고리"><option value="docs">필수 서류</option><option value="tech">전자기기·보조배터리</option><option value="cloth">의류</option><option value="care">세면·상비약</option><option value="cabin">기내 반입 전용</option></select>
+          <button type="button" class="btn-primary" id="customAdd">+ 추가</button>
+        </div>
+      </div>
+
+      <div class="add-box" style="border-top:0;padding-top:0;margin-top:8px">
+        <button type="button" class="btn-ghost" id="resetBtn">체크리스트 초기화</button>
+        <p class="reset-note">이 프리셋의 체크만 지워져요. 직접 추가한 항목은 유지돼요.</p>
+      </div>
+    </section>
+
+    <section class="panel" aria-labelledby="sumTitle">
+      <div class="panel-title"><h2 id="sumTitle">체크리스트 요약 텍스트</h2></div>
+      <p class="summary-hint">박스 안을 길게 눌러 전체 선택한 뒤 복사해 가족·일행에게 보내 보세요.</p>
+      <textarea class="summary-box" id="summaryBox" rows="11" readonly aria-label="체크리스트 요약 텍스트"></textarea>
+    </section>
+  </div>
+
+  <!-- 공통: 여행 도구 링크 -->
+  <section class="panel tools" aria-labelledby="toolsTitle">
+    <h2 id="toolsTitle">함께 쓰면 좋은 여행 도구</h2>
+    <a class="cta cta-primary" href="https://kr.trip.com/flights/?Allianceid=11138184&amp;SID=334409013&amp;trip_sub1=baggage_calc" target="_blank" rel="nofollow sponsored noopener">✈️ 트립닷컴 항공권 최저가 검색</a>
+    <a class="cta" href="https://jhm1128-lgtm.github.io/travel-budget-clac/" target="_blank" rel="noopener">🧮 여행 총예산 계산기</a>
+    <a class="cta" href="https://mint-note.tistory.com/" target="_blank" rel="noopener">📖 민트노트 여행 가이드</a>
+    <p class="aff">트립닷컴 링크는 제휴 링크로, 예약·결제 시 일정 수수료를 받을 수 있어요. 가격에는 영향이 없어요.</p>
+  </section>
+
+  <p class="foot">규정 확인 기준일 2026-12-30 · 항공사 공식 안내와 공개 자료 대조 · 노선·운임·프로모션·규정 변경에 따라 달라질 수 있으니 결제·탑승 전 항공사 공식 안내와 예약확인서에서 최종 확인하세요.</p>
+</div>
+<script>
+(function(){
+  'use strict';
+  var PREFIX = 'bc:';
+  function sget(k, fb){
+    try { var v = localStorage.getItem(PREFIX + k); return v === null ? fb : v; } catch (e) { return fb; }
+  }
+  function sset(k, v){ try { localStorage.setItem(PREFIX + k, String(v)); } catch (e) {} }
+  function sdel(k){ try { localStorage.removeItem(PREFIX + k); } catch (e) {} }
+  function qsa(sel, root){ return Array.prototype.slice.call((root || document).querySelectorAll(sel)); }
+  function qs(sel, root){ return (root || document).querySelector(sel); }
+
+  /* ── 데이터: 체크리스트 ── */
+  var PRESETS = [{"id": "short", "name": "동남아·일본 단기", "desc": "3~5일 가볍게"}, {"id": "long", "name": "유럽·미주 장기", "desc": "7일 이상"}, {"id": "family", "name": "가족·어린이 동반", "desc": "아이 용품까지"}, {"id": "business", "name": "해외출장", "desc": "정장·업무 장비"}];
+  var CATS = [{"id": "docs", "name": "필수 서류"}, {"id": "tech", "name": "전자기기·보조배터리"}, {"id": "cloth", "name": "의류"}, {"id": "care", "name": "세면·상비약"}, {"id": "cabin", "name": "기내 반입 전용"}];
+  var ITEMS = [{"id": "passport", "cat": "docs", "p": ["short", "long", "family", "business"], "text": "여권 (만료 6개월 이상 남았는지 확인)", "badge": ""}, {"id": "ticket", "cat": "docs", "p": ["short", "long", "family", "business"], "text": "항공권·e-티켓 예약확인서 (수하물 허용량 포함)", "badge": ""}, {"id": "visa", "cat": "docs", "p": ["long", "business"], "text": "비자·ESTA·ETIAS 등 입국 허가", "badge": ""}, {"id": "insurance", "cat": "docs", "p": ["short", "long", "family"], "text": "여행자보험 증서·보험사 연락처", "badge": ""}, {"id": "money", "cat": "docs", "p": ["short", "long", "family", "business"], "text": "신용카드·현지 화폐·교통카드", "badge": ""}, {"id": "tickets", "cat": "docs", "p": ["short", "long", "family"], "text": "숙소·투어·액티비티 바우처", "badge": ""}, {"id": "baggage_note", "cat": "docs", "p": ["short", "long", "family", "business"], "text": "항공사 수하물 허용량 메모·캡처", "badge": ""}, {"id": "itinerary", "cat": "docs", "p": ["short", "long", "family", "business"], "text": "여행 일정표·비상 연락처", "badge": ""}, {"id": "family_docs", "cat": "docs", "p": ["family"], "text": "어린이 여권·동반 서류", "badge": ""}, {"id": "business_docs", "cat": "docs", "p": ["business"], "text": "출장 일정표·미팅 자료·명함", "badge": ""}, {"id": "phone_charger", "cat": "tech", "p": ["short", "long", "family", "business"], "text": "휴대폰 충전기·케이블", "badge": ""}, {"id": "adapter", "cat": "tech", "p": ["short", "long", "business"], "text": "해외용 멀티 어댑터·변환 플러그", "badge": ""}, {"id": "earphones", "cat": "tech", "p": ["short", "long", "family", "business"], "text": "이어폰·헤드폰", "badge": ""}, {"id": "camera", "cat": "tech", "p": ["short", "long", "family"], "text": "카메라·메모리카드", "badge": ""}, {"id": "laptop", "cat": "tech", "p": ["long", "business"], "text": "노트북·충전기 (기내 휴대)", "badge": ""}, {"id": "tablet", "cat": "tech", "p": ["family"], "text": "아이패드·키즈 태블릿·오프라인 영상", "badge": ""}, {"id": "watch", "cat": "tech", "p": ["business"], "text": "스마트워치·충전기", "badge": ""}, {"id": "tops", "cat": "cloth", "p": ["short", "long", "family", "business"], "text": "상의·하의 (일정 일수보다 1벌 적게)", "badge": ""}, {"id": "underwear", "cat": "cloth", "p": ["short", "long", "family", "business"], "text": "속옷·양말", "badge": ""}, {"id": "pajama", "cat": "cloth", "p": ["long", "family"], "text": "잠옷·실내복", "badge": ""}, {"id": "outer", "cat": "cloth", "p": ["short", "long", "family", "business"], "text": "겉옷·얇은 가디건", "badge": ""}, {"id": "umbrella", "cat": "cloth", "p": ["short", "long", "family"], "text": "우산·우비", "badge": ""}, {"id": "shoes", "cat": "cloth", "p": ["short", "long", "family", "business"], "text": "편한 신발·샌들", "badge": ""}, {"id": "swim", "cat": "cloth", "p": ["short", "family"], "text": "수영복·래시가드·방수팩", "badge": ""}, {"id": "warm", "cat": "cloth", "p": ["long", "business"], "text": "패딩·목도리·장갑", "badge": ""}, {"id": "formal", "cat": "cloth", "p": ["business"], "text": "정장·셔츠·구두", "badge": ""}, {"id": "kids_clothes", "cat": "cloth", "p": ["family"], "text": "어린이 옷·속옷·여벌", "badge": ""}, {"id": "laundry", "cat": "cloth", "p": ["long", "family", "business"], "text": "세탁망·소량 세제·옷걸이", "badge": ""}, {"id": "tooth", "cat": "care", "p": ["short", "long", "family", "business"], "text": "칫솔·치약 (기내용 소용량)", "badge": ""}, {"id": "skincare", "cat": "care", "p": ["short", "long", "family", "business"], "text": "세안·보습·자외선 차단제", "badge": ""}, {"id": "shampoo", "cat": "care", "p": ["short", "long", "family", "business"], "text": "샴푸·바디워시 (100ml 이하 소분)", "badge": ""}, {"id": "medicine", "cat": "care", "p": ["short", "long", "family", "business"], "text": "상비약 (해열제·지사제·소화제·밴드)", "badge": ""}, {"id": "mask", "cat": "care", "p": ["short", "long", "family", "business"], "text": "마스크·손소독제", "badge": ""}, {"id": "tissue", "cat": "care", "p": ["short", "family"], "text": "물티슈·휴지", "badge": ""}, {"id": "razor", "cat": "care", "p": ["short", "long", "business"], "text": "면도기·화장품", "badge": ""}, {"id": "motion", "cat": "care", "p": ["short", "long", "family"], "text": "멀미약·목베개·안대", "badge": ""}, {"id": "mosquito", "cat": "care", "p": ["short", "family"], "text": "모기 기피제·벌레 물린 데 바르는 약", "badge": ""}, {"id": "kids_care", "cat": "care", "p": ["family"], "text": "기저귀·물티슈·분유·간식", "badge": ""}, {"id": "contact", "cat": "care", "p": ["short", "long", "business"], "text": "렌즈·안약·인공눈물", "badge": ""}, {"id": "liquidbag", "cat": "cabin", "p": ["short", "long", "family", "business"], "text": "100ml 이하 용기 + 1L 투명 지퍼백", "badge": "cabin"}, {"id": "powerbank", "cat": "cabin", "p": ["short", "long", "family", "business"], "text": "보조배터리 (단자 절연·기내 소지)", "badge": "hold"}, {"id": "lighter", "cat": "cabin", "p": ["short", "long", "family"], "text": "라이터 (1개, 기내 휴대만)", "badge": "hold"}, {"id": "ecig", "cat": "cabin", "p": ["short", "long", "business"], "text": "전자담배·액상 (기내 사용 금지)", "badge": "hold"}, {"id": "spare", "cat": "cabin", "p": ["long", "business"], "text": "여분 배터리 (단자 절연)", "badge": "hold"}, {"id": "valuables", "cat": "cabin", "p": ["short", "long", "family", "business"], "text": "귀중품·여권·현금", "badge": "cabin"}, {"id": "med_c", "cat": "cabin", "p": ["short", "long", "family", "business"], "text": "비상 상비약 (기내 소지)", "badge": "cabin"}, {"id": "neck", "cat": "cabin", "p": ["long", "family"], "text": "목베개·안대·이어플러그", "badge": ""}, {"id": "snack", "cat": "cabin", "p": ["short", "family"], "text": "기내 간식·빈 텀블러", "badge": ""}];
+  var BADGE = { hold: ['위탁 금지', 'badge-hold'], cabin: ['기내 전용', 'badge-cabin'] };
+  var PRESET_NAME = {};
+  PRESETS.forEach(function(p){ PRESET_NAME[p.id] = p.name; });
+  var CAT_NAME = {};
+  CATS.forEach(function(c){ CAT_NAME[c.id] = c.name; });
+
+  /* ── 상태 ── */
+  var state = { tab: 'rules', filter: 'all', airline: 'KE', preset: 'short', cabin: 7, checked: 18 };
+
+  /* ── 탭 ── */
+  var tabRules = document.getElementById('tabRules');
+  var tabList = document.getElementById('tabList');
+  var panelRules = document.getElementById('panelRules');
+  var panelList = document.getElementById('panelList');
+
+  function setTab(id, persist){
+    state.tab = (id === 'list') ? 'list' : 'rules';
+    var isList = state.tab === 'list';
+    tabRules.setAttribute('aria-selected', isList ? 'false' : 'true');
+    tabList.setAttribute('aria-selected', isList ? 'true' : 'false');
+    panelRules.hidden = isList;
+    panelList.hidden = !isList;
+    if (persist) { try { sessionStorage.setItem(PREFIX + 'tab', state.tab); } catch (e) {} }
+  }
+  tabRules.addEventListener('click', function(){ setTab('rules', true); });
+  tabList.addEventListener('click', function(){ setTab('list', true); });
+
+  /* ── 항공사 선택 ── */
+  var airBtns = qsa('.air');
+  var details = qsa('.air-detail');
+  var calcAirline = document.getElementById('calcAirline');
+  var filterBtns = qsa('.fbtn');
+
+  function detailFor(code){
+    for (var i = 0; i < details.length; i++) if (details[i].getAttribute('data-air') === code) return details[i];
+    return null;
+  }
+
+  function selectAirline(code, persist){
+    var d = detailFor(code);
+    if (!d) code = 'KE';
+    state.airline = code;
+    airBtns.forEach(function(b){
+      b.setAttribute('aria-pressed', b.getAttribute('data-air') === code ? 'true' : 'false');
+    });
+    details.forEach(function(el){ el.hidden = el.getAttribute('data-air') !== code; });
+    if (persist) sset('airline', code);
+    var name = d.getAttribute('data-name');
+    calcAirline.textContent = name + ' 기준';
+    evaluate();
+    updateSummary();
+  }
+
+  airBtns.forEach(function(b){
+    b.addEventListener('click', function(){ selectAirline(b.getAttribute('data-air'), true); });
+  });
+
+  function applyFilter(filter, persist){
+    state.filter = filter;
+    filterBtns.forEach(function(b){
+      b.setAttribute('aria-pressed', b.getAttribute('data-filter') === filter ? 'true' : 'false');
+    });
+    var visible = [];
+    airBtns.forEach(function(b){
+      var ok = filter === 'all' || b.getAttribute('data-group') === filter;
+      b.hidden = !ok;
+      if (ok) visible.push(b.getAttribute('data-air'));
+    });
+    if (visible.length && visible.indexOf(state.airline) === -1) {
+      selectAirline(visible[0], persist);
+    }
+  }
+  filterBtns.forEach(function(b){
+    b.addEventListener('click', function(){ applyFilter(b.getAttribute('data-filter'), true); });
+  });
+
+  /* ── 무게 계산기 ── */
+  var cabinRange = document.getElementById('cabinRange');
+  var checkedRange = document.getElementById('checkedRange');
+  var cabinVal = document.getElementById('cabinVal');
+  var checkedVal = document.getElementById('checkedVal');
+  var cabinLimit = document.getElementById('cabinLimit');
+  var checkedLimit = document.getElementById('checkedLimit');
+  var cabinRes = document.getElementById('cabinRes');
+  var checkedRes = document.getElementById('checkedRes');
+  var moveHint = document.getElementById('moveHint');
+
+  function one(n){ return (Math.round(n * 10) / 10).toFixed(1); }
+  function kgNum(n){ return (Math.round(n * 10) / 10).toString().replace(/\.0$/, '') + 'kg'; }
+
+  function setRes(el, kind, icon, title, text){
+    el.className = 'res-row ' + kind;
+    el.innerHTML = '<span class="ic" aria-hidden="true">' + icon + '</span>' +
+      '<span class="rv"><span class="rk">' + title + '</span>' + text + '</span>';
+  }
+
+  function evaluate(){
+    var d = detailFor(state.airline) || details[0];
+    var cLim = parseFloat(d.getAttribute('data-cabin-kg')) || 0;
+    var kLim = parseFloat(d.getAttribute('data-checked-kg')) || 0;
+    var cW = state.cabin;
+    var kW = state.checked;
+
+    cabinLimit.textContent = kgNum(cLim);
+    checkedLimit.textContent = kLim > 0 ? kgNum(kLim) : '무료 없음';
+
+    var cOver = cW - cLim;
+    if (cOver > 0.001) {
+      setRes(cabinRes, 'over', '⚠', '기내 ' + kgNum(cLim) + ' 한도',
+        ' +' + one(cOver) + 'kg 초과! 위탁 추가 또는 기내 분산 추천');
+    } else if (Math.abs(cOver) <= 0.001) {
+      setRes(cabinRes, 'ok', '✓', '기내 ' + kgNum(cLim) + ' 한도', ' 한도에 딱 맞아요');
+    } else {
+      setRes(cabinRes, 'ok', '✓', '기내 ' + kgNum(cLim) + ' 한도',
+        ' 여유 ' + one(-cOver) + 'kg · 한도 안에 들어요');
+    }
+
+    var kOver = 0;
+    if (kLim <= 0) {
+      kOver = kW;
+      if (kW > 0.001) {
+        setRes(checkedRes, 'over', '⚠', '무료 위탁 미포함 운임',
+          ' 무료 위탁 없음 · 사전 구매 필요 (20kg~)');
+      } else {
+        setRes(checkedRes, 'note', 'i', '무료 위탁 미포함 운임',
+          ' 이 운임은 위탁 수하물이 기본 미포함이에요. 필요하면 출발 전 미리 구매하세요');
+      }
+    } else {
+      kOver = kW - kLim;
+      if (kOver > 0.001) {
+        setRes(checkedRes, 'over', '⚠', '위탁 ' + kgNum(kLim) + ' 한도',
+          ' +' + one(kOver) + 'kg 초과! 위탁 추가 구매 또는 기내 분산 추천');
+      } else if (Math.abs(kOver) <= 0.001) {
+        setRes(checkedRes, 'ok', '✓', '위탁 ' + kgNum(kLim) + ' 한도', ' 한도에 딱 맞아요');
+      } else {
+        setRes(checkedRes, 'ok', '✓', '위탁 ' + kgNum(kLim) + ' 한도',
+          ' 여유 ' + one(-kOver) + 'kg · 한도 안에 들어요');
+      }
+    }
+
+    var hint = '';
+    if (cOver > 0.001 && kLim > 0 && cOver <= (kLim - kW) + 0.001 && kW >= 0) {
+      hint = '기내 초과분 ' + one(cOver) + 'kg을 위탁으로 옮기면 위탁 한도 안에 들어와요. (보조배터리·액체류는 기내 고정)';
+    } else if (kLim > 0 && kOver > 0.001 && -cOver >= kOver - 0.001 && cLim > 0) {
+      hint = '위탁 초과분 ' + one(kOver) + 'kg을 기내로 옮기면 한도 안에 들어와요. (보조배터리·액체류·귀중품만 옮기기)';
+    }
+    moveHint.hidden = !hint;
+    moveHint.textContent = hint;
+    updateSummary();
+  }
+
+  function readWeight(input, fallback){
+    var v = parseFloat(sget(input, ''));
+    if (isNaN(v)) v = fallback;
+    return v;
+  }
+
+  cabinRange.addEventListener('input', function(){
+    state.cabin = parseFloat(cabinRange.value) || 0;
+    cabinVal.textContent = one(state.cabin);
+    sset('cabin', cabinRange.value);
+    evaluate();
+  });
+  checkedRange.addEventListener('input', function(){
+    state.checked = parseFloat(checkedRange.value) || 0;
+    checkedVal.textContent = one(state.checked);
+    sset('checked', checkedRange.value);
+    evaluate();
+  });
+
+  /* ── 체크리스트 ── */
+  var presetBtns = qsa('.preset');
+  var checklistRoot = document.getElementById('checklistRoot');
+  var progCount = document.getElementById('progCount');
+  var progBar = document.getElementById('progBar');
+  var progMsg = document.getElementById('progMsg');
+  var tabListBadge = document.getElementById('tabListBadge');
+  var customInput = document.getElementById('customInput');
+  var customCat = document.getElementById('customCat');
+  var customAdd = document.getElementById('customAdd');
+  var resetBtn = document.getElementById('resetBtn');
+  var summaryBox = document.getElementById('summaryBox');
+
+  var customItems = [];
+  try {
+    var parsed = JSON.parse(sget('custom', '[]'));
+    if (Array.isArray(parsed)) {
+      customItems = parsed.filter(function(c){
+        return c && typeof c.id === 'string' && typeof c.text === 'string' && CAT_NAME[c.cat];
+      });
+    }
+  } catch (e) { customItems = []; }
+
+  function saveCustom(){ sset('custom', JSON.stringify(customItems)); }
+
+  function isChecked(id){ return sget('chk:' + id, '0') === '1'; }
+
+  function itemsForPreset(){
+    var p = state.preset;
+    var base = ITEMS.filter(function(it){ return it.p.indexOf(p) !== -1; }).map(function(it){
+      return { id: it.id, cat: it.cat, text: it.text, badge: it.badge || '', custom: false };
+    });
+    var extra = customItems.map(function(c){
+      return { id: c.id, cat: c.cat, text: c.text, badge: '', custom: true };
+    });
+    return base.concat(extra);
+  }
+
+  function buildChecklist(){
+    var items = itemsForPreset();
+    var html = '';
+    CATS.forEach(function(cat){
+      var list = items.filter(function(it){ return it.cat === cat.id; });
+      if (!list.length) return;
+      html += '<section class="cat" data-cat="' + cat.id + '">' +
+        '<div class="cat-head"><h3>' + cat.name + '</h3>' +
+        '<span class="cat-count" data-cat-count="' + cat.id + '">0/' + list.length + '</span></div>' +
+        '<div class="cat-items">';
+      list.forEach(function(it){
+        var checked = isChecked(it.id);
+        var bid = 'chk-' + it.id;
+        var badgeHtml = '';
+        if (it.badge && BADGE[it.badge]) {
+          badgeHtml = '<span class="badge ' + BADGE[it.badge][1] + '">' + BADGE[it.badge][0] + '</span>';
+        }
+        if (it.custom) {
+          html += '<div class="chk custom' + (checked ? ' done' : '') + '" data-row="' + it.id + '">' +
+            '<label class="chk-main" for="' + bid + '">' +
+            '<input type="checkbox" id="' + bid + '" data-id="' + it.id + '"' + (checked ? ' checked' : '') + '>' +
+            '<span class="chk-txt">' + escapeHtml(it.text) + '</span></label>' +
+            '<button type="button" class="rm" data-rm="' + it.id + '" aria-label="직접 추가한 항목 삭제">✕</button>' +
+            '</div>';
+        } else {
+          html += '<label class="chk' + (checked ? ' done' : '') + '" for="' + bid + '" data-row="' + it.id + '">' +
+            '<input type="checkbox" id="' + bid + '" data-id="' + it.id + '"' + (checked ? ' checked' : '') + '>' +
+            '<span class="chk-txt">' + escapeHtml(it.text) + '</span>' + badgeHtml +
+            '</label>';
+        }
+      });
+      html += '</div></section>';
+    });
+    checklistRoot.innerHTML = html;
+    updateProgress();
+  }
+
+  function escapeHtml(s){
+    return String(s).replace(/[&<>"']/g, function(ch){
+      return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[ch];
+    });
+  }
+
+  function updateProgress(){
+    var items = itemsForPreset();
+    var done = items.filter(function(it){ return isChecked(it.id); }).length;
+    var total = items.length;
+    var pct = total ? Math.round(done / total * 100) : 0;
+    progCount.textContent = done + ' / ' + total + ' (' + pct + '%)';
+    progBar.style.width = pct + '%';
+    tabListBadge.textContent = done + '/' + total;
+    if (total && done === total) progMsg.textContent = '준비 완료! 출발 전 여권·보조배터리만 한 번 더 확인하세요.';
+    else if (done === 0) progMsg.textContent = '아직 ' + total + '개 남았어요. 항공사 규정을 먼저 확인해 볼까요?';
+    else progMsg.textContent = '아직 ' + (total - done) + '개 남았어요.';
+    CATS.forEach(function(cat){
+      var list = items.filter(function(it){ return it.cat === cat.id; });
+      var el = qs('[data-cat-count="' + cat.id + '"]', checklistRoot);
+      if (el) {
+        var d = list.filter(function(it){ return isChecked(it.id); }).length;
+        el.textContent = d + '/' + list.length;
+      }
+    });
+    updateSummary();
+  }
+
+  function updateSummary(){
+    if (!summaryBox) return;
+    var items = itemsForPreset();
+    var done = items.filter(function(it){ return isChecked(it.id); });
+    var todo = items.filter(function(it){ return !isChecked(it.id); });
+    var total = items.length;
+    var pct = total ? Math.round(done.length / total * 100) : 0;
+    var d = detailFor(state.airline) || details[0];
+    var lines = [];
+    lines.push('[여행 짐 싸기 체크리스트 · ' + PRESET_NAME[state.preset] + ']');
+    lines.push('항공사: ' + d.getAttribute('data-name') + ' — 기내 ' + d.getAttribute('data-cabin-text') +
+      ' / 위탁 ' + d.getAttribute('data-checked-text'));
+    lines.push('내 짐: 기내 ' + one(state.cabin) + 'kg · 위탁 ' + one(state.checked) + 'kg');
+    lines.push('준비율: ' + done.length + ' / ' + total + ' (' + pct + '%)');
+    lines.push('');
+    lines.push('■ 챙긴 것 (' + done.length + ')');
+    if (done.length) done.forEach(function(it){ lines.push('☑ ' + it.text); });
+    else lines.push('(아직 없음)');
+    lines.push('');
+    lines.push('■ 남은 것 (' + todo.length + ')');
+    if (todo.length) todo.forEach(function(it){ lines.push('☐ ' + it.text); });
+    else lines.push('(모두 챙겼어요!)');
+    lines.push('');
+    lines.push('※ 노선·운임·프로모션에 따라 수하물 규정이 다를 수 있으니 결제·탑승 전 항공사 공식 안내와 예약확인서에서 최종 확인하세요.');
+    summaryBox.value = lines.join('\n');
+  }
+
+  checklistRoot.addEventListener('change', function(e){
+    var input = e.target.closest ? e.target.closest('input[type="checkbox"][data-id]') : null;
+    if (!input) return;
+    var id = input.getAttribute('data-id');
+    sset('chk:' + id, input.checked ? '1' : '0');
+    var row = input.closest('.chk');
+    if (row) row.classList.toggle('done', input.checked);
+    updateProgress();
+  });
+
+  checklistRoot.addEventListener('click', function(e){
+    var rm = e.target.closest ? e.target.closest('[data-rm]') : null;
+    if (!rm) return;
+    var id = rm.getAttribute('data-rm');
+    customItems = customItems.filter(function(c){ return c.id !== id; });
+    saveCustom();
+    sdel('chk:' + id);
+    buildChecklist();
+  });
+
+  function selectPreset(id, persist){
+    if (!PRESET_NAME[id]) id = 'short';
+    state.preset = id;
+    presetBtns.forEach(function(b){
+      b.setAttribute('aria-pressed', b.getAttribute('data-preset') === id ? 'true' : 'false');
+    });
+    if (persist) sset('preset', id);
+    buildChecklist();
+  }
+  presetBtns.forEach(function(b){
+    b.addEventListener('click', function(){ selectPreset(b.getAttribute('data-preset'), true); });
+  });
+
+  function addCustom(){
+    var text = (customInput.value || '').trim();
+    if (!text) { customInput.focus(); return; }
+    if (text.length > 60) text = text.slice(0, 60);
+    var id = 'c' + Date.now().toString(36) + Math.floor(Math.random() * 1000).toString(36);
+    customItems.push({ id: id, cat: customCat.value, text: text });
+    saveCustom();
+    customInput.value = '';
+    buildChecklist();
+    customInput.focus();
+  }
+  customAdd.addEventListener('click', addCustom);
+  customInput.addEventListener('keydown', function(e){
+    if (e.key === 'Enter') { e.preventDefault(); addCustom(); }
+  });
+
+  var resetArmed = false;
+  var resetTimer = null;
+  function disarmReset(){
+    resetArmed = false;
+    resetBtn.classList.remove('armed');
+    resetBtn.textContent = '체크리스트 초기화';
+    clearTimeout(resetTimer);
+  }
+  resetBtn.addEventListener('click', function(){
+    if (!resetArmed) {
+      resetArmed = true;
+      resetBtn.classList.add('armed');
+      resetBtn.textContent = '한 번 더 누르면 체크가 초기화돼요';
+      resetTimer = setTimeout(disarmReset, 3000);
+      return;
+    }
+    itemsForPreset().forEach(function(it){ sdel('chk:' + it.id); });
+    disarmReset();
+    buildChecklist();
+  });
+
+  /* ── 초기화 ── */
+  var savedTab = 'rules';
+  try { savedTab = sessionStorage.getItem(PREFIX + 'tab') || 'rules'; } catch (e) {}
+  setTab(savedTab === 'list' ? 'list' : 'rules', false);
+
+  var savedAirline = sget('airline', 'KE');
+  if (!detailFor(savedAirline)) savedAirline = 'KE';
+
+  state.cabin = Math.min(15, Math.max(0, readWeight('cabin', 7)));
+  state.checked = Math.min(35, Math.max(0, readWeight('checked', 18)));
+  cabinRange.value = String(state.cabin);
+  checkedRange.value = String(state.checked);
+  cabinVal.textContent = one(state.cabin);
+  checkedVal.textContent = one(state.checked);
+
+  var savedPreset = sget('preset', 'short');
+  if (!PRESET_NAME[savedPreset]) savedPreset = 'short';
+
+  applyFilter('all', false);
+  selectAirline(savedAirline, false);
+  selectPreset(savedPreset, false);
+  evaluate();
+})();
+</script>
+</body>
+</html>
