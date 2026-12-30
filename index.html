@@ -460,13 +460,13 @@
   ];
 
   /* 여행지 36곳 (5개 권역)
-     · 인기 도시 12곳(푸켓·오키나와·다낭·나트랑·싱가포르·홍콩·오사카·도쿄·후쿠오카·방콕·파리·제주)은
-       트립닷컴 파트너스 「제휴 링크」 도구로 발급한 공식 추적 링크(Ad ID) 사용
+     · 36곳 전부 트립닷컴 파트너스 「제휴 링크」 도구로 발급한 공식 추적 링크(Ad ID) 사용
        (숙소 trip_sub1=calc_{slug}_hotel + trip_sub3=hotelAd, 항공권 trip_sub1=calc_{slug}_flight + trip_sub3=flightAd)
-     · 나머지 24곳은 종전처럼 trip_sub1=calc_{slug}만 사용 (기존 8곳 중 세부·발리의 옛 tripSub3는 액티비티 링크에 유지)
+     · 강릉·경주(KTX 도시)는 숙소만 공식 Ad ID를 쓰고 항공권 자리는 코레일 링크 유지
+     · 액티비티 링크는 종전처럼 trip_sub1=calc_{slug} (기존 8곳의 옛 tripSub3는 액티비티 링크에 유지)
      · 기존 8곳(푸켓·오키나와·세부·싱가포르·홍콩·다낭·나트랑·발리)의 city ID / 가이드 URL은 민트노트 기발행 글에서 확인된 값 유지
      · 신규 도시의 city ID·optionName·항공 코드는 트립닷컴 POI 검색·호텔 목록 페이지에서 확인한 값 (2026-12-29)
-     · 제주 optionName은 파트너스 호텔 페이지 도구가 발급한 표기('제주시')로 맞춤
+     · 제주('제주시')·푸꾸옥('푸꾸옥 섬')·LA('Los Angeles') optionName은 파트너스 호텔 페이지 도구가 발급한 표기로 맞춤
      · 민트노트 가이드 글·트립닷컴 액티비티 페이지가 확인된 곳만 해당 버튼 표시 (없는 곳은 자동 숨김) */
   var DESTINATIONS = {
     /* ── 국내 (4) ── */
@@ -479,18 +479,21 @@
     },
     busan: {
       region: 'domestic', name: '부산', flag: '🇰🇷', slug: 'busan', cityId: 253, optionName: '부산', iata: 'PUS', dcity: 'gmp',
+      hotelAd: 'D22935782', flightAd: 'D22936048',
       activityPath: 'things-to-do/experiences/busan-activities/',
       flight: 110000, hotel: { 3: 80000, 4: 150000, 5: 300000 }, food: 45000, tours: 40000, transport: 12000,
       tip: '해운대·광안리·남포동을 지하철로 묶고, 해동용궁사는 오전 일찍 가면 한적해요.'
     },
     gangneung: {
       region: 'domestic', name: '강릉', flag: '🇰🇷', slug: 'gangneung', cityId: 61325, optionName: '강릉', rail: true,
+      hotelAd: 'D22938099',
       activityPath: null,
       flight: 55000, hotel: { 3: 80000, 4: 150000, 5: 300000 }, food: 42000, tours: 35000, transport: 12000,
       tip: 'KTX 강릉역에서 안목해변·경포·정동진이 한 줄로 이어져요. 주말엔 렌터카보다 시내버스·택시가 편해요.'
     },
     gyeongju: {
       region: 'domestic', name: '경주', flag: '🇰🇷', slug: 'gyeongju', cityId: 3675, optionName: '경주', rail: true,
+      hotelAd: 'D22938106',
       activityPath: 'things-to-do/experiences/gyeongju-activities/',
       flight: 118000, hotel: { 3: 75000, 4: 140000, 5: 280000 }, food: 40000, tours: 35000, transport: 12000,
       tip: '대릉원·첨성대·황리단길은 도보로, 불국사·석굴암은 오전 일찍 가면 사람이 적어요.'
@@ -523,6 +526,7 @@
     },
     sapporo: {
       region: 'asia', name: '삿포로', flag: '🇯🇵', slug: 'sapporo', cityId: 641, optionName: '삿포로', iata: 'SPK', dcity: 'sel',
+      hotelAd: 'D22935929', flightAd: 'D22935999',
       guideId: '19', guideLabel: '삿포로 3박 4일 자유여행 코스',
       activityPath: 'things-to-do/experiences/sapporo-activities/',
       flight: 430000, hotel: { 3: 100000, 4: 170000, 5: 330000 }, food: 55000, tours: 50000, transport: 12000,
@@ -538,6 +542,7 @@
     },
     taipei: {
       region: 'asia', name: '타이베이', flag: '🇹🇼', slug: 'taipei', cityId: 617, optionName: '타이베이', iata: 'TPE', dcity: 'sel',
+      hotelAd: 'D22936139', flightAd: 'D22936174',
       guideId: '7', guideLabel: '타이베이 3박 4일 자유여행 코스',
       activityPath: 'things-to-do/experiences/taipei-activities/',
       flight: 360000, hotel: { 3: 95000, 4: 160000, 5: 330000 }, food: 45000, tours: 40000, transport: 8000,
@@ -561,6 +566,7 @@
     },
     chiangmai: {
       region: 'asia', name: '치앙마이', flag: '🇹🇭', slug: 'chiangmai', cityId: 623, optionName: '치앙마이', iata: 'CNX', dcity: 'sel',
+      hotelAd: 'D22936237', flightAd: 'D22936286',
       activityPath: 'things-to-do/experiences/chiangmai-activities/',
       flight: 580000, hotel: { 3: 55000, 4: 110000, 5: 260000 }, food: 32000, tours: 45000, transport: 8000,
       tip: '올드시티 사원은 도보·썽태우로 돌고, 님만해민과 야시장은 해 질 무렵부터 걸어 보세요.'
@@ -582,7 +588,8 @@
       tip: '빈원더스와 혼땀섬 머드온천을 다른 날로 나누고, 시내는 해 질 무렵 해변 산책으로 마무리하세요.'
     },
     phuquoc: {
-      region: 'asia', name: '푸꾸옥', flag: '🇻🇳', slug: 'phuquoc', cityId: 5649, optionName: '푸꾸옥', iata: 'PQC', dcity: 'sel',
+      region: 'asia', name: '푸꾸옥', flag: '🇻🇳', slug: 'phuquoc', cityId: 5649, optionName: '푸꾸옥 섬', iata: 'PQC', dcity: 'sel',
+      hotelAd: 'D22936370', flightAd: 'D22936405',
       guideId: '33', guideLabel: '푸꾸옥 3박 4일 자유여행 코스',
       activityPath: 'things-to-do/phu-quoc-island-24779/',
       flight: 610000, hotel: { 3: 70000, 4: 130000, 5: 330000 }, food: 33000, tours: 45000, transport: 9000,
@@ -590,6 +597,7 @@
     },
     cebu: {
       region: 'asia', name: '세부', flag: '🇵🇭', slug: 'cebu', cityId: 1239, optionName: '세부', iata: 'CEB', dcity: 'sel',
+      hotelAd: 'D22936475', flightAd: 'D22936517',
       tripSub3: 'D22742918', guideId: '35', guideLabel: '세부 3박 4일 자유여행 코스',
       activityPath: 'things-to-do/experiences/cebu-activities/',
       flight: 480000, hotel: { 3: 80000, 4: 170000, 5: 320000 }, food: 45000, tours: 90000, transport: 13000,
@@ -597,6 +605,7 @@
     },
     bali: {
       region: 'asia', name: '발리', flag: '🇮🇩', slug: 'bali', cityId: 723, optionName: '발리', iata: 'DPS', dcity: 'sel',
+      hotelAd: 'D22936594', flightAd: 'D22936643',
       tripSub3: 'D22631443', guideId: '26', guideLabel: '발리 4박 5일 자유여행 코스',
       activityPath: 'things-to-do/experiences/bali-activities/',
       flight: 720000, hotel: { 3: 65000, 4: 130000, 5: 350000 }, food: 35000, tours: 40000, transport: 10000,
@@ -629,30 +638,35 @@
     },
     rome: {
       region: 'europe', name: '로마', flag: '🇮🇹', slug: 'rome', cityId: 343, optionName: '로마', iata: 'ROM', dcity: 'sel',
+      hotelAd: 'D22936727', flightAd: 'D22936776',
       activityPath: 'things-to-do/experiences/rome-activities/',
       flight: 1100000, hotel: { 3: 160000, 4: 270000, 5: 580000 }, food: 70000, tours: 65000, transport: 15000,
       tip: '콜로세움·포로 로마노는 첫 입장 시간에 들어가고, 바티칸은 오전 일찍 예약하세요.'
     },
     london: {
       region: 'europe', name: '런던', flag: '🇬🇧', slug: 'london', cityId: 338, optionName: '런던', iata: 'LON', dcity: 'sel',
+      hotelAd: 'D22936853', flightAd: 'D22936888',
       activityPath: 'things-to-do/experiences/london-activities/',
       flight: 1200000, hotel: { 3: 190000, 4: 320000, 5: 700000 }, food: 85000, tours: 75000, transport: 20000,
       tip: '대영박물관은 무료라 오전에 먼저 보고, 템스강 남쪽과 웨스트민스터를 하루로 나눠 걸어 보세요.'
     },
     barcelona: {
       region: 'europe', name: '바르셀로나', flag: '🇪🇸', slug: 'barcelona', cityId: 40795, optionName: '바르셀로나', iata: 'BCN', dcity: 'sel',
+      hotelAd: 'D22936951', flightAd: 'D22937000',
       activityPath: 'things-to-do/experiences/barcelona-activities/',
       flight: 1150000, hotel: { 3: 150000, 4: 260000, 5: 550000 }, food: 65000, tours: 60000, transport: 15000,
       tip: '사그라다 파밀리아는 오전 예약, 구엘공원은 입장 시간제라 날짜를 함께 확정해 두세요.'
     },
     interlaken: {
       region: 'europe', name: '인터라켄', flag: '🇨🇭', slug: 'interlaken', cityId: 3167, optionName: '인터라켄', iata: 'ZRH', dcity: 'sel',
+      hotelAd: 'D22937084', flightAd: 'D22937126',
       activityPath: 'things-to-do/experiences/interlaken-activities/',
       flight: 1250000, hotel: { 3: 200000, 4: 330000, 5: 700000 }, food: 95000, tours: 90000, transport: 25000,
       tip: '취리히 공항에서 기차로 2시간, 융프라우는 맑은 날 오전에 올라가고 스위스 트래블 패스를 챙기세요.'
     },
     prague: {
       region: 'europe', name: '프라하', flag: '🇨🇿', slug: 'prague', cityId: 1288, optionName: '프라하', iata: 'PRG', dcity: 'sel',
+      hotelAd: 'D22937189', flightAd: 'D22937245',
       activityPath: 'things-to-do/experiences/prague-activities/',
       flight: 1050000, hotel: { 3: 110000, 4: 190000, 5: 420000 }, food: 55000, tours: 50000, transport: 12000,
       tip: '카를교는 해 뜰 무렵이 한적하고, 프라하성과 구시가지 시계탑은 같은 날 동선으로 묶으세요.'
@@ -661,36 +675,42 @@
     /* ── 미주 (6) ── */
     newyork: {
       region: 'americas', name: '뉴욕', flag: '🇺🇸', slug: 'newyork', cityId: 633, optionName: '뉴욕', iata: 'NYC', dcity: 'sel',
+      hotelAd: 'D22937308', flightAd: 'D22937371',
       activityPath: 'things-to-do/experiences/newyork-activities/',
       flight: 1500000, hotel: { 3: 250000, 4: 420000, 5: 850000 }, food: 100000, tours: 90000, transport: 22000,
       tip: '맨해튼 미드타운과 다운타운을 다른 날로 나누고, 자유의 여신상 페리는 첫 배를 타세요.'
     },
     la: {
-      region: 'americas', name: 'LA', flag: '🇺🇸', slug: 'la', cityId: 347, optionName: '로스앤젤레스', iata: 'LAX', dcity: 'sel',
+      region: 'americas', name: 'LA', flag: '🇺🇸', slug: 'la', cityId: 347, optionName: 'Los Angeles', iata: 'LAX', dcity: 'sel',
+      hotelAd: 'D22937469', flightAd: 'D22937511',
       activityPath: 'things-to-do/experiences/losangeles-activities/',
       flight: 1350000, hotel: { 3: 220000, 4: 360000, 5: 720000 }, food: 85000, tours: 80000, transport: 22000,
       tip: '렌터카가 필수예요. 그리피스 천문대는 해 질 무렵, 할리우드와 산타모니카는 다른 날로 나누세요.'
     },
     hawaii: {
       region: 'americas', name: '하와이', flag: '🇺🇸', slug: 'hawaii', cityId: 757, optionName: '호놀룰루', iata: 'HNL', dcity: 'sel',
+      hotelAd: 'D22937574', flightAd: 'D22937616',
       activityPath: 'things-to-do/experiences/hawaii-activities/',
       flight: 1300000, hotel: { 3: 260000, 4: 420000, 5: 850000 }, food: 95000, tours: 100000, transport: 25000,
       tip: '와이키키는 도보로, 다이아몬드 헤드 등산과 노스쇼어는 오전 일찍 출발하면 주차가 쉬워요.'
     },
     vancouver: {
       region: 'americas', name: '밴쿠버', flag: '🇨🇦', slug: 'vancouver', cityId: 476, optionName: '밴쿠버', iata: 'YVR', dcity: 'sel',
+      hotelAd: 'D22937693', flightAd: 'D22937763',
       activityPath: 'things-to-do/experiences/vancouver-activities/',
       flight: 1250000, hotel: { 3: 200000, 4: 330000, 5: 680000 }, food: 80000, tours: 75000, transport: 18000,
       tip: '스탠리파크 자전거와 그랜빌 아일랜드를 하루에, 가스타운은 저녁 동선으로 묶으세요.'
     },
     rio: {
       region: 'americas', name: '리우', flag: '🇧🇷', slug: 'rio', cityId: 769, optionName: '리우데자네이루', iata: 'RIO', dcity: 'sel',
+      hotelAd: 'D22937826', flightAd: 'D22937868',
       activityPath: 'things-to-do/experiences/rio-de-janeiro-activities/',
       flight: 1950000, hotel: { 3: 120000, 4: 220000, 5: 500000 }, food: 55000, tours: 70000, transport: 15000,
       tip: '코르코바두와 판 데 아수카르는 맑은 날 올라가고, 코파카바나 해변은 저녁 산책이 좋아요.'
     },
     cusco: {
       region: 'americas', name: '쿠스코', flag: '🇵🇪', slug: 'cusco', cityId: 813, optionName: '쿠스코', iata: 'CUZ', dcity: 'sel',
+      hotelAd: 'D22937917', flightAd: 'D22937924',
       activityPath: 'things-to-do/experiences/cusco-activities/',
       flight: 1900000, hotel: { 3: 90000, 4: 170000, 5: 400000 }, food: 45000, tours: 90000, transport: 15000,
       tip: '해발 3,400m라 첫날은 가볍게 걷고, 마추픽추 입장권과 기차표는 미리 예약해 두세요.'
@@ -699,24 +719,28 @@
     /* ── 오세아니아 (4) ── */
     sydney: {
       region: 'oceania', name: '시드니', flag: '🇦🇺', slug: 'sydney', cityId: 501, optionName: '시드니', iata: 'SYD', dcity: 'sel',
+      hotelAd: 'D22937938', flightAd: 'D22937966',
       activityPath: 'things-to-do/experiences/sydney-activities/',
       flight: 1350000, hotel: { 3: 200000, 4: 330000, 5: 680000 }, food: 85000, tours: 80000, transport: 18000,
       tip: '오페라하우스·하버브리지는 도보로, 블루마운틴은 하루를 통째로 잡고 오전 일찍 출발하세요.'
     },
     melbourne: {
       region: 'oceania', name: '멜버른', flag: '🇦🇺', slug: 'melbourne', cityId: 358, optionName: '멜버른', iata: 'MEL', dcity: 'sel',
+      hotelAd: 'D22937987', flightAd: 'D22937994',
       activityPath: 'things-to-do/experiences/melbourne-activities/',
       flight: 1300000, hotel: { 3: 180000, 4: 300000, 5: 620000 }, food: 80000, tours: 70000, transport: 16000,
       tip: '시내는 무료 트램 구역으로 돌고, 그레이트오션로드 당일투어는 하루를 비워 두세요.'
     },
     auckland: {
       region: 'oceania', name: '오클랜드', flag: '🇳🇿', slug: 'auckland', cityId: 678, optionName: '오클랜드', iata: 'AKL', dcity: 'sel',
+      hotelAd: 'D22938022', flightAd: 'D22938043',
       activityPath: 'things-to-do/experiences/auckland-activities/',
       flight: 1300000, hotel: { 3: 170000, 4: 280000, 5: 580000 }, food: 75000, tours: 75000, transport: 16000,
       tip: '시내는 도보권이고, 와이헤케섬과 호비튼은 예약제라 날짜를 먼저 정해 두세요.'
     },
     guam: {
       region: 'oceania', name: '괌', flag: '🇬🇺', slug: 'guam', cityId: 753, optionName: '괌', iata: 'GUM', dcity: 'sel',
+      hotelAd: 'D22938057', flightAd: 'D22938078',
       activityPath: 'things-to-do/experiences/guam-activities/',
       flight: 900000, hotel: { 3: 180000, 4: 300000, 5: 600000 }, food: 70000, tours: 80000, transport: 15000,
       tip: '투몬은 도보·셔틀로 충분하고, 렌터카를 빌리면 남부 해안과 별빛투어를 같은 날 묶을 수 있어요.'
