@@ -1,0 +1,1024 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#E85D3D">
+<meta name="color-scheme" content="light">
+<title>2027 황금연휴·연차 플래너 | 연차 N일로 최장 M일 휴가 · 공휴일 캘린더 · 연차 발생일 계산</title>
+<meta name="description" content="2027년(정미년) 우주항공청 월력요항 기준 공휴일·대체공휴일을 반영한 황금연휴·연차 플래너. 연차 1~4일 필터, 보유 연차 추천 조합, 12개월 캘린더에 내 연차 찍기, 근로기준법 연차 발생일 계산기.">
+<style>
+  :root{
+    --bg:#FFF7F1;
+    --card:#FFFFFF;
+    --ink:#2B1B14;
+    --muted:#8B7266;
+    --coral:#E85D3D;
+    --coral-d:#B23F27;
+    --coral-50:#FFF0E9;
+    --coral-100:#FFD9C9;
+    --amber:#B45309;
+    --amber-50:#FFF6E3;
+    --line:#F2E2D8;
+    --line-2:#E9D3C5;
+    --red:#D23B2E;
+    --red-50:#FFECE8;
+    --blue:#2F5FA8;
+    --blue-50:#EDF3FB;
+    --radius:16px;
+    --shadow:0 6px 18px rgba(110,52,26,.07);
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  html{color-scheme:light;-webkit-text-size-adjust:100%}
+  [hidden], .off{display:none !important}
+  body{
+    background:var(--bg);
+    color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic","Segoe UI",sans-serif;
+    font-size:14px;
+    line-height:1.5;
+    -webkit-font-smoothing:antialiased;
+    word-break:keep-all;
+    overflow-wrap:anywhere;
+  }
+  button{font:inherit;color:inherit}
+  a{color:inherit}
+  input{font:inherit;color:inherit}
+  .app{max-width:860px;margin:0 auto;padding:12px 10px calc(26px + env(safe-area-inset-bottom));min-height:100dvh}
+
+  /* ── 헤더 ────────────────────────────────────────────── */
+  .hero{padding:2px 2px 0}
+  .hero-badge{
+    display:inline-block;
+    background:var(--coral-50);color:var(--coral-d);
+    border:1px solid var(--coral-100);
+    font-size:11px;font-weight:800;letter-spacing:-.01em;
+    padding:3px 9px;border-radius:999px;line-height:1.4;
+  }
+  .hero h1{margin:8px 0 3px;font-size:19px;line-height:1.3;letter-spacing:-.03em;font-weight:800}
+  .hero h1 span{color:var(--coral)}
+  .hero-sub{margin:0;color:var(--muted);font-size:12.5px;letter-spacing:-.01em;line-height:1.5}
+
+  /* ── 탭 ──────────────────────────────────────────────── */
+  .tabs{
+    display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;
+    margin-top:10px;padding:4px;
+    background:#FFE7DA;border:1px solid var(--coral-100);border-radius:14px;
+  }
+  .tab{
+    appearance:none;-webkit-appearance:none;
+    min-height:44px;min-width:0;padding:0 2px;
+    border:none;border-radius:10px;background:transparent;
+    font-size:13px;font-weight:800;letter-spacing:-.02em;color:#8A4A31;
+    cursor:pointer;white-space:nowrap;
+    transition:background-color .15s,color .15s,box-shadow .15s;
+  }
+  .tab:active{transform:scale(.99)}
+  .tab[aria-selected="true"]{background:#fff;color:var(--coral-d);box-shadow:0 2px 6px rgba(110,52,26,.12)}
+  .panel{display:flex;flex-direction:column;gap:10px;margin-top:10px}
+  .box{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:12px;box-shadow:var(--shadow);min-width:0}
+
+  /* ── 탭1: 보유 연차 + 추천 ─────────────────────────────── */
+  .brow{display:flex;align-items:center;justify-content:space-between;gap:8px}
+  .blabel{font-size:13px;font-weight:800;letter-spacing:-.01em}
+  .binput{display:flex;align-items:center;gap:4px}
+  .binput input{
+    width:68px;height:40px;border:1.5px solid var(--coral-100);border-radius:10px;
+    background:#FFFDFB;text-align:center;font-size:18px;font-weight:800;color:var(--coral-d);
+    padding:0 4px;-moz-appearance:textfield;appearance:textfield;
+  }
+  .binput input::-webkit-outer-spin-button,.binput input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+  .binput span{font-size:13px;font-weight:700;color:var(--muted)}
+  .qrow{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;margin-top:8px}
+  .qbtn{height:34px;border-radius:9px;border:1px solid var(--line-2);background:#FFFCFA;font-size:12px;font-weight:700;color:#6B5145;padding:0 2px;white-space:nowrap;cursor:pointer}
+  .qbtn[aria-pressed="true"]{background:var(--coral);border-color:var(--coral);color:#fff}
+
+  .rec{margin-top:10px;padding:10px;border-radius:12px;background:var(--coral-50);border:1px solid var(--coral-100)}
+  .rec-head{font-size:14px;font-weight:800;letter-spacing:-.02em;line-height:1.4}
+  .rec-head b{color:var(--coral-d)}
+  .rec-head #recTotal{color:var(--coral-d)}
+  .rec-sub{font-size:11.5px;color:#7A5A4B;margin-top:2px;line-height:1.45;font-weight:600}
+  .rec-list{list-style:none;margin:8px 0 0;padding:0;display:flex;flex-direction:column;gap:4px}
+  .rec-list li{display:flex;flex-wrap:wrap;align-items:baseline;gap:1px 6px;background:#fff;border:1px solid var(--coral-100);border-radius:9px;padding:5px 8px;font-size:12px;min-width:0;line-height:1.45}
+  .rec-list .rld{font-weight:800}
+  .rec-list .rn{color:var(--coral-d);font-weight:800}
+  .rec-list .rq{color:var(--muted);font-size:11px;font-weight:700}
+  .rec-list li.rec-zero{background:#FFF9F5}
+
+  /* ── 필터 칩 ─────────────────────────────────────────── */
+  .chips{display:flex;flex-wrap:wrap;gap:5px}
+  .chip{height:36px;padding:0 10px;border-radius:999px;border:1px solid var(--line-2);background:#fff;font-size:12px;font-weight:800;color:#6B5145;cursor:pointer;white-space:nowrap}
+  .chip[aria-pressed="true"]{background:var(--coral);border-color:var(--coral);color:#fff}
+  .legend{display:flex;flex-wrap:wrap;gap:3px 10px;font-size:11px;color:var(--muted);margin-top:7px;font-weight:600}
+  .legend span{display:inline-flex;align-items:center;gap:3px;white-space:nowrap}
+  .lg{display:inline-block;width:10px;height:10px;border-radius:3px}
+  .lg-leave{background:var(--coral)}
+  .lg-hol{background:#FFC9C1}
+  .lg-sub{background:#FFD98A}
+  .lg-wk{background:#CFDDF2}
+  .list-cap{margin:7px 0 0;font-size:11.5px;color:#7A5A4B;font-weight:700;line-height:1.45}
+
+  /* ── 연휴 카드 ────────────────────────────────────────── */
+  .cards{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
+  .plan{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:11px 11px 10px;box-shadow:var(--shadow);min-width:0}
+  .prow{display:flex;align-items:center;justify-content:space-between;gap:6px}
+  .mk{font-size:11px;font-weight:800;color:#8B5A2B;background:var(--amber-50);border:1px solid #F0D8A8;border-radius:999px;padding:2px 8px;white-space:nowrap;line-height:1.4}
+  .rk{font-size:11px;font-weight:800;color:#fff;background:var(--coral);border-radius:999px;padding:2px 8px;white-space:nowrap;line-height:1.4}
+  .pill{font-size:11px;font-weight:800;color:var(--coral-d);background:var(--coral-50);border:1px solid var(--coral-100);border-radius:999px;padding:2px 8px;white-space:nowrap;line-height:1.4}
+  .ptitle{margin:6px 0 0;font-size:16px;font-weight:800;letter-spacing:-.02em;display:flex;align-items:baseline;flex-wrap:wrap;gap:0 6px;line-height:1.35}
+  .pd{color:var(--coral-d);font-size:19px;font-weight:800}
+  .prange{margin:1px 0 0;font-size:12.5px;color:var(--muted);font-weight:700}
+
+  .strip{display:grid;grid-template-columns:repeat(auto-fill,minmax(19px,1fr));gap:2px;margin-top:7px}
+  .sd{display:flex;flex-direction:column;align-items:center;justify-content:center;border-radius:6px;padding:2px 0;min-width:0;line-height:1.2}
+  .sd em{font-style:normal;font-size:8.5px;font-weight:700;letter-spacing:-.02em}
+  .sd b{font-size:10.5px;font-weight:800}
+  .sd.hol,.sd.sun{background:var(--red-50);color:#B3261E}
+  .sd.sub{background:#FFE9C4;color:#8A5200}
+  .sd.sat{background:var(--blue-50);color:var(--blue)}
+  .sd.lv{background:var(--coral);color:#fff}
+
+  .pline{display:flex;gap:6px;margin:6px 0 0;font-size:12px;line-height:1.45;min-width:0}
+  .pk{flex:0 0 40px;color:var(--muted);font-weight:800;font-size:11px;letter-spacing:-.02em;line-height:1.6}
+  .pv{flex:1 1 auto;min-width:0;font-weight:600;color:#4A342A}
+  .go{display:block;margin-top:9px;padding:9px 10px;border-radius:10px;background:var(--coral-50);border:1px solid #FFD0BD;color:var(--coral-d);font-size:12.5px;font-weight:800;text-align:center;text-decoration:none;letter-spacing:-.01em;line-height:1.4}
+  .go:active{transform:scale(.99)}
+
+  /* ── 탭2: 캘린더 ─────────────────────────────────────── */
+  .calhead{display:flex;align-items:center;justify-content:space-between;gap:8px}
+  .navbtn{width:40px;height:40px;border-radius:10px;border:1px solid var(--line-2);background:#FFFCFA;font-size:14px;font-weight:800;color:var(--coral-d);cursor:pointer;padding:0}
+  .calmonth{display:flex;align-items:baseline;gap:5px}
+  .calmonth b{font-size:18px;font-weight:800;letter-spacing:-.02em}
+  .calmonth span{font-size:12px;color:var(--muted);font-weight:700}
+  .mchips{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:3px;margin-top:8px}
+  .mchip{height:32px;border-radius:8px;border:1px solid var(--line);background:#FFFCFA;font-size:11px;font-weight:800;color:#6B5145;padding:0;cursor:pointer}
+  .mchip.on{background:var(--coral);border-color:var(--coral);color:#fff}
+  .mchip.has{box-shadow:inset 0 -3px 0 #F6C28B}
+  .calgrid{margin-top:8px}
+  .wdrow{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px}
+  .wd{text-align:center;font-size:11px;font-weight:800;color:var(--muted);padding:2px 0}
+  .wd.w0{color:var(--red)}
+  .wd.w6{color:var(--blue)}
+  .days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px;margin-top:2px}
+  .cell{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;min-height:46px;padding:4px 1px 2px;border-radius:8px;border:1px solid transparent;background:#FFF9F5;font-weight:700;color:#3B2A20;cursor:pointer;min-width:0;line-height:1.2}
+  .cell.empty{background:transparent;cursor:default}
+  .cell .dn{font-size:13px;font-weight:800}
+  .cell .dtag{font-size:8px;font-weight:800;letter-spacing:-.04em;margin-top:2px;white-space:nowrap;line-height:1.2}
+  .cell.sat{background:var(--blue-50);color:var(--blue)}
+  .cell.sun{background:#FFF3F0;color:var(--red)}
+  .cell.hol{background:#FFDCD6;color:#A3211A}
+  .cell.sub{background:#FFE9C4;color:#8A5200}
+  .cell.mine{background:var(--coral);color:#fff}
+  .cell:focus-visible{outline:2px solid var(--coral-d);outline-offset:1px}
+  .calhols{margin-top:8px;font-size:11.5px;color:#6B5145;font-weight:600;line-height:1.5;background:#FFF8F3;border:1px solid var(--line);border-radius:10px;padding:7px 8px}
+  .hint{margin:7px 0 0;font-size:11px;color:var(--muted);line-height:1.5}
+  .hint b{color:var(--coral-d)}
+  .statgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+  .stat{background:#FFF8F3;border:1px solid var(--line);border-radius:10px;padding:7px 4px;text-align:center;min-width:0}
+  .stat span{display:block;font-size:10.5px;color:var(--muted);font-weight:700;letter-spacing:-.02em;line-height:1.35}
+  .stat b{display:block;font-size:15px;font-weight:800;color:var(--coral-d);margin-top:1px;line-height:1.3}
+  .stat b.warn{color:#B3261E}
+  .longest{margin-top:8px;font-size:12px;line-height:1.5;background:#FFF8F3;border:1px solid var(--line);border-radius:10px;padding:7px 8px;font-weight:600}
+  .longest b{color:var(--coral-d);font-weight:800}
+  .calmsg{margin-top:8px;font-size:11.5px;color:#2E6B5E;font-weight:700;line-height:1.45}
+  .calactions{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+  .ghost{min-height:38px;padding:0 12px;border-radius:10px;border:1px solid var(--line-2);background:#FFFCFA;font-size:12px;font-weight:800;color:#6B5145;cursor:pointer;white-space:nowrap}
+  .ghost.primary{background:var(--coral);border-color:var(--coral);color:#fff}
+
+  /* ── 탭3: 연차 계산기 ──────────────────────────────────── */
+  .frow{display:flex;align-items:center;gap:8px;margin-top:8px;flex-wrap:wrap}
+  .frow:first-child{margin-top:0}
+  .frow .blabel{flex:0 0 auto}
+  .frow input[type="date"]{height:40px;border:1.5px solid var(--coral-100);border-radius:10px;background:#FFFDFB;padding:0 8px;font-size:13px;font-weight:700;color:var(--ink);min-width:0;flex:1 1 130px}
+  .mini{height:34px;padding:0 10px;border-radius:9px;border:1px solid var(--line-2);background:#FFFCFA;font-size:12px;font-weight:800;color:#6B5145;cursor:pointer;white-space:nowrap}
+  .lres{margin-top:10px;padding:12px 10px;border-radius:12px;background:var(--coral-50);border:1px solid var(--coral-100);text-align:center}
+  .lres-cap{display:block;font-size:12px;font-weight:800;color:#7A5A4B;line-height:1.45}
+  .lres-days{display:flex;align-items:baseline;justify-content:center;gap:4px;margin-top:2px}
+  .lres-days b{font-size:34px;font-weight:800;color:var(--coral-d);line-height:1.15}
+  .lres-days span{font-size:13px;font-weight:800;color:var(--coral-d)}
+  .lbreak{list-style:none;margin:8px 0 0;padding:0;display:flex;flex-direction:column;gap:3px;text-align:left}
+  .lbreak li{font-size:12px;background:#fff;border:1px solid var(--coral-100);border-radius:8px;padding:5px 8px;font-weight:700;line-height:1.45}
+  .lnext{margin:8px 0 0;font-size:11.5px;color:#7A5A4B;line-height:1.5;font-weight:600}
+  .lerr{margin-top:10px;font-size:12px;font-weight:800;color:#B3261E;background:#FFECE8;border:1px solid #FFC9C1;border-radius:10px;padding:8px 10px}
+  .fh{margin:0 0 6px;font-size:13px;font-weight:800;letter-spacing:-.01em;line-height:1.4}
+  .ltable{width:100%;border-collapse:collapse;font-size:12px}
+  .ltable th,.ltable td{padding:6px 4px;border-bottom:1px solid var(--line);text-align:center;line-height:1.4}
+  .ltable th{font-size:11px;color:var(--muted);font-weight:800}
+  .ltable td{font-weight:700}
+  .ltable td:first-child{font-weight:800;color:#4A342A}
+  .ltable tr.cur td{background:var(--coral-50);color:var(--coral-d)}
+  .note{margin:8px 0 0;font-size:11px;color:var(--muted);line-height:1.5}
+
+  /* ── 공통 안내 ────────────────────────────────────────── */
+  .foot{margin-top:12px;padding:12px;border-radius:var(--radius);background:#FFFCF9;border:1px solid var(--line)}
+  .factlist{margin:0;padding-left:16px;display:flex;flex-direction:column;gap:4px}
+  .factlist li{font-size:11.5px;line-height:1.5;color:#5C463B}
+  .factlist b{color:#3B2A20}
+
+  @media (min-width:760px){
+    .app{padding:18px 16px 32px}
+    .hero h1{font-size:25px}
+    .hero-sub{font-size:13.5px}
+    .cards{grid-template-columns:repeat(2,minmax(0,1fr))}
+  }
+</style>
+</head>
+<body>
+<div class="app" id="app">
+
+  <header class="hero">
+    <span class="hero-badge">2027 정미년 · 우주항공청 월력요항 반영</span>
+    <h1>📅 2027 황금연휴 <span>연차 플래너</span></h1>
+    <p class="hero-sub">연차 몇 일로 가장 길게 쉴 수 있을까? 황금연휴 찾고, 캘린더에 내 연차를 찍고, 근로기준법 연차 발생일까지 한 번에 계산해요.</p>
+  </header>
+
+  <nav class="tabs" role="tablist" aria-label="2027 황금연휴 연차 플래너">
+    <button type="button" class="tab" id="tabTop" role="tab" aria-selected="true" aria-controls="panelTop" data-tab="top">🔥 황금연휴</button>
+    <button type="button" class="tab" id="tabCal" role="tab" aria-selected="false" aria-controls="panelCal" data-tab="cal" tabindex="-1">📆 캘린더</button>
+    <button type="button" class="tab" id="tabLeave" role="tab" aria-selected="false" aria-controls="panelLeave" data-tab="leave" tabindex="-1">🧮 연차 계산</button>
+  </nav>
+
+  <!-- ═══════════ 탭 1: 황금연휴 TOP ═══════════ -->
+  <section class="panel" id="panelTop" role="tabpanel" aria-labelledby="tabTop">
+    <div class="box budget">
+      <div class="brow">
+        <label class="blabel" for="budget">내 보유 연차</label>
+        <div class="binput">
+          <input id="budget" type="number" inputmode="numeric" min="0" max="40" step="1" value="15" aria-label="보유 연차 일수">
+          <span>일</span>
+        </div>
+      </div>
+      <div class="qrow" id="quickBudget">
+        <button type="button" class="qbtn" data-b="0">0일</button>
+        <button type="button" class="qbtn" data-b="5">5일</button>
+        <button type="button" class="qbtn" data-b="10">10일</button>
+        <button type="button" class="qbtn" data-b="15">15일</button>
+        <button type="button" class="qbtn" data-b="20">20일</button>
+      </div>
+      <div class="rec" id="recBox">
+        <div class="rec-head">연차 <b id="recBudget">15</b>일이면 <span id="recTotal">황금연휴 총 62일</span></div>
+        <div class="rec-sub" id="recSub"></div>
+        <ol class="rec-list" id="recList"></ol>
+      </div>
+    </div>
+
+    <div class="filterbar">
+      <div class="chips" id="planChips" role="group" aria-label="연차 일수 필터">
+        <button type="button" class="chip" data-f="top" aria-pressed="true">★ TOP 10</button>
+        <button type="button" class="chip" data-f="0" aria-pressed="false">연차 0일</button>
+        <button type="button" class="chip" data-f="1" aria-pressed="false">연차 1일</button>
+        <button type="button" class="chip" data-f="2" aria-pressed="false">연차 2일</button>
+        <button type="button" class="chip" data-f="3" aria-pressed="false">연차 3일</button>
+        <button type="button" class="chip" data-f="4" aria-pressed="false">연차 4일</button>
+      </div>
+      <div class="legend">
+        <span><i class="lg lg-leave"></i>내 연차</span>
+        <span><i class="lg lg-hol"></i>공휴일</span>
+        <span><i class="lg lg-sub"></i>대체공휴일</span>
+        <span><i class="lg lg-wk"></i>주말</span>
+      </div>
+      <p class="list-cap" id="listCap">2027 황금연휴 TOP 10 — 총 휴가일 + 연차 가성비 순</p>
+    </div>
+
+    <div class="cards" id="planList"></div>
+  </section>
+
+  <!-- ═══════════ 탭 2: 12개월 캘린더 ═══════════ -->
+  <section class="panel off" id="panelCal" role="tabpanel" aria-labelledby="tabCal">
+    <div class="box">
+      <div class="calhead">
+        <button type="button" class="navbtn" id="calPrev" aria-label="이전 달">◀</button>
+        <div class="calmonth"><b id="calMonthLabel">1월</b><span>2027년</span></div>
+        <button type="button" class="navbtn" id="calNext" aria-label="다음 달">▶</button>
+      </div>
+      <div class="mchips" id="monthChips" role="group" aria-label="월 선택"></div>
+      <div class="calgrid" id="calGrid"></div>
+      <div class="calhols" id="calHolList"></div>
+      <p class="hint">평일 숫자를 누르면 <b>내 연차</b>로 표시돼요. (주말·공휴일은 눌러도 그대로, 자동 저장)</p>
+    </div>
+
+    <div class="box">
+      <div class="statgrid">
+        <div class="stat"><span>이 달 내 연차</span><b id="statMonthLeave">0일</b></div>
+        <div class="stat"><span>2027년 내 연차</span><b id="statYearLeave">0일</b></div>
+        <div class="stat"><span>남은 연차</span><b id="statRemain">15일</b></div>
+      </div>
+      <div class="longest" id="calLongest"></div>
+      <div class="longest" id="calLongestMonth"></div>
+      <div class="calactions">
+        <button type="button" class="ghost primary" id="calApply">추천 조합을 내 연차로 찍기</button>
+        <button type="button" class="ghost" id="calClear">내 연차 모두 지우기</button>
+      </div>
+      <p class="calmsg" id="calMsg"></p>
+    </div>
+  </section>
+
+  <!-- ═══════════ 탭 3: 근로기준법 연차 계산기 ═══════════ -->
+  <section class="panel off" id="panelLeave" role="tabpanel" aria-labelledby="tabLeave">
+    <div class="box">
+      <div class="frow">
+        <label class="blabel" for="hireDate">입사일</label>
+        <input id="hireDate" type="date" value="2023-01-02" min="1990-01-01" max="2035-12-31">
+      </div>
+      <div class="frow">
+        <label class="blabel" for="refDate">기준일</label>
+        <input id="refDate" type="date" value="2026-12-31" min="1990-01-01" max="2035-12-31">
+        <button type="button" class="mini" id="refToday">오늘</button>
+      </div>
+      <div class="lres" id="leaveResult">
+        <span class="lres-cap" id="leaveTenure">근속 3년 11개월</span>
+        <div class="lres-days"><b id="leaveDays">16</b><span>일 발생</span></div>
+        <ul class="lbreak" id="leaveBreak"></ul>
+        <p class="lnext" id="leaveNext"></p>
+      </div>
+      <div class="lerr off" id="leaveErr"></div>
+    </div>
+
+    <div class="box">
+      <h2 class="fh">근속연수별 연차 발생일 (근로기준법 제60조)</h2>
+      <table class="ltable" id="leaveTable">
+        <thead><tr><th scope="col">근속연수</th><th scope="col">발생 연차</th></tr></thead>
+        <tbody>
+          <tr data-y="1"><td>1년</td><td>15일</td></tr>
+          <tr data-y="2"><td>2년</td><td>15일</td></tr>
+          <tr data-y="3"><td>3년</td><td>16일</td></tr>
+          <tr data-y="4"><td>4년</td><td>16일</td></tr>
+          <tr data-y="5"><td>5년</td><td>17일</td></tr>
+          <tr data-y="7"><td>7년</td><td>18일</td></tr>
+          <tr data-y="9"><td>9년</td><td>19일</td></tr>
+          <tr data-y="11"><td>11년</td><td>20일</td></tr>
+          <tr data-y="13"><td>13년</td><td>21일</td></tr>
+          <tr data-y="15"><td>15년</td><td>22일</td></tr>
+          <tr data-y="17"><td>17년</td><td>23일</td></tr>
+          <tr data-y="19"><td>19년</td><td>24일</td></tr>
+          <tr data-y="21"><td>21년 이상</td><td>25일 (최대)</td></tr>
+        </tbody>
+      </table>
+      <p class="note">※ 입사일 기준 계산이에요. 1년 미만 근로자는 1개월 개근마다 1일(최대 11일)이 발생하고, 입사 1주년에 15일이 새로 발생해요. 회계연도(1월 1일) 기준으로 운영하는 회사는 비례 계산·입사 시점별 산정 등 취업규칙에 따라 달라질 수 있어요.</p>
+    </div>
+  </section>
+
+  <footer class="foot">
+    <h2 class="fh">2027년 공휴일 기준 · 출처</h2>
+    <ul class="factlist">
+      <li><b>2027년은 정미년(丁未年) 양(羊)띠 해</b>예요. (2026년 병오년 말띠 → 2027년 정미년 양띠)</li>
+      <li>관공서 공휴일 <b>72일</b>(일요일 포함) · 주 5일제 기업 휴일 <b>119일</b> · 3일 이상 연휴 <b>10번</b> · 평일 공휴일 15일</li>
+      <li>대체공휴일 7일: 2/9(화) · 5/3(월) · 7/19(월) · 8/16(월) · 10/4(월) · 10/11(월) · 12/27(월)</li>
+      <li>노동절(5/1)·제헌절(7/17)은 2026년부터 관공서 공휴일 — 2027년엔 둘 다 토요일이라 5/3·7/19가 대체공휴일이에요.</li>
+      <li>현충일(6/6 일)과 1월 1일은 대체공휴일 대상이 아니에요. 현충일은 일요일이라 따로 쉬는 날이 늘지 않아요.</li>
+      <li>임시공휴일: 2026-12-31 기준 지정된 날 없음 (정부가 국무회의를 거쳐 수시 지정 → 그때그때 달라질 수 있어요)</li>
+      <li>출처: 우주항공청 「2027년 월력요항」(2026-06-29 발표) · 한국천문연구원 천문우주지식정보 2027년 달력자료 · 「관공서의 공휴일에 관한 규정」 제2조·제3조</li>
+      <li>5인 미만 사업장은 공휴일 유급휴일 의무가 없고, 회사 규정·교대 근무에 따라 실제 쉬는 날은 달라질 수 있어요.</li>
+    </ul>
+  </footer>
+</div>
+
+<script>
+/*DATA_START*/
+var META = {"year":2027,"ganji":"정미년(丁未年) · 양(羊)띠","source":"우주항공청 「2027년 월력요항」(2026. 6. 29. 발표)","source2":"한국천문연구원 천문우주지식정보 2027년 달력자료 · 「관공서의 공휴일에 관한 규정」 제2조·제3조","checked":"2026-12-31","provisional":"없음 (2026-12-31 기준, 국무회의 심의로 추후 지정 가능)","longWeekends":10,"budgetDefault":15,"budgetMax":40,"travelUrl":"https://mint-note.tistory.com/41","totalHolidayDays":72,"offDays":119,"subDays":7,"weekdayHolidays":15};
+var HOLIDAYS = [{"d":"2027-01-01","n":"1월 1일(신정)","s":"신정","t":"hol"},{"d":"2027-02-06","n":"설날 연휴(설날 전날)","s":"설연휴","t":"hol"},{"d":"2027-02-07","n":"설날","s":"설날","t":"hol"},{"d":"2027-02-08","n":"설날 연휴(설날 다음 날)","s":"설연휴","t":"hol"},{"d":"2027-02-09","n":"대체공휴일(설날)","s":"대체","t":"sub"},{"d":"2027-03-01","n":"삼일절","s":"삼일절","t":"hol"},{"d":"2027-05-01","n":"노동절","s":"노동절","t":"hol"},{"d":"2027-05-03","n":"대체공휴일(노동절)","s":"대체","t":"sub"},{"d":"2027-05-05","n":"어린이날","s":"어린이날","t":"hol"},{"d":"2027-05-13","n":"부처님오신날","s":"부처님","t":"hol"},{"d":"2027-06-06","n":"현충일","s":"현충일","t":"hol"},{"d":"2027-07-17","n":"제헌절","s":"제헌절","t":"hol"},{"d":"2027-07-19","n":"대체공휴일(제헌절)","s":"대체","t":"sub"},{"d":"2027-08-15","n":"광복절","s":"광복절","t":"hol"},{"d":"2027-08-16","n":"대체공휴일(광복절)","s":"대체","t":"sub"},{"d":"2027-09-14","n":"추석 연휴(추석 전날)","s":"추석연휴","t":"hol"},{"d":"2027-09-15","n":"추석","s":"추석","t":"hol"},{"d":"2027-09-16","n":"추석 연휴(추석 다음 날)","s":"추석연휴","t":"hol"},{"d":"2027-10-03","n":"개천절","s":"개천절","t":"hol"},{"d":"2027-10-04","n":"대체공휴일(개천절)","s":"대체","t":"sub"},{"d":"2027-10-09","n":"한글날","s":"한글날","t":"hol"},{"d":"2027-10-11","n":"대체공휴일(한글날)","s":"대체","t":"sub"},{"d":"2027-12-25","n":"성탄절","s":"성탄절","t":"hol"},{"d":"2027-12-27","n":"대체공휴일(성탄절)","s":"대체","t":"sub"}];
+var PLANS = [{"id":"p01","g":"신정","m":1,"s":"2027-01-01","e":"2027-01-03","days":3,"lv":0,"ld":[],"sc":3.0,"dest":["강원 스키·온천(평창·정선)","일본 삿포로·홋카이도"]},{"id":"p02","g":"신정","m":1,"s":"2027-01-01","e":"2027-01-04","days":4,"lv":1,"ld":["2027-01-04"],"sc":8.0,"dest":["강원 스키·온천(평창·정선)","일본 삿포로·홋카이도"]},{"id":"p03","g":"신정","m":1,"s":"2027-01-01","e":"2027-01-05","days":5,"lv":2,"ld":["2027-01-04","2027-01-05"],"sc":7.5,"dest":["일본 오사카·교토","베트남 다낭"]},{"id":"p04","g":"신정","m":1,"s":"2027-01-01","e":"2027-01-06","days":6,"lv":3,"ld":["2027-01-04","2027-01-05","2027-01-06"],"sc":8.0,"dest":["일본 오사카·교토","베트남 다낭"]},{"id":"p05","g":"신정","m":1,"s":"2027-01-01","e":"2027-01-07","days":7,"lv":4,"ld":["2027-01-04","2027-01-05","2027-01-06","2027-01-07"],"sc":8.75,"dest":["일본 오사카·교토","베트남 다낭"]},{"id":"p06","g":"설날","m":2,"s":"2027-02-04","e":"2027-02-09","days":6,"lv":2,"ld":["2027-02-04","2027-02-05"],"sc":9.0,"dest":["베트남 다낭·호이안","일본 오사카"]},{"id":"p07","g":"설날","m":2,"s":"2027-02-05","e":"2027-02-09","days":5,"lv":1,"ld":["2027-02-05"],"sc":10.0,"dest":["베트남 다낭·호이안","일본 오사카"]},{"id":"p08","g":"설날","m":2,"s":"2027-02-05","e":"2027-02-14","days":10,"lv":4,"ld":["2027-02-05","2027-02-10","2027-02-11","2027-02-12"],"sc":12.5,"dest":["동남아 휴양지(나트랑·세부)","하와이·미국 서부"]},{"id":"p09","g":"설날 연휴","m":2,"s":"2027-02-06","e":"2027-02-09","days":4,"lv":0,"ld":[],"sc":4.0,"dest":["가족여행 — 제주·부산","경주·전주 한옥마을"]},{"id":"p10","g":"설날","m":2,"s":"2027-02-06","e":"2027-02-14","days":9,"lv":3,"ld":["2027-02-10","2027-02-11","2027-02-12"],"sc":12.0,"dest":["동남아 휴양지(나트랑·세부)","하와이·미국 서부"]},{"id":"p11","g":"삼일절","m":3,"s":"2027-02-24","e":"2027-03-01","days":6,"lv":3,"ld":["2027-02-24","2027-02-25","2027-02-26"],"sc":8.0,"dest":["일본 후쿠오카·교토","제주"]},{"id":"p12","g":"삼일절","m":3,"s":"2027-02-25","e":"2027-03-01","days":5,"lv":2,"ld":["2027-02-25","2027-02-26"],"sc":7.5,"dest":["일본 후쿠오카·교토","제주"]},{"id":"p13","g":"삼일절","m":3,"s":"2027-02-26","e":"2027-03-01","days":4,"lv":1,"ld":["2027-02-26"],"sc":8.0,"dest":["여수·통영 봄 바다","부산·경주"]},{"id":"p14","g":"삼일절","m":3,"s":"2027-02-27","e":"2027-03-01","days":3,"lv":0,"ld":[],"sc":3.0,"dest":["여수·통영 봄 바다","부산·경주"]},{"id":"p15","g":"삼일절","m":3,"s":"2027-02-27","e":"2027-03-07","days":9,"lv":4,"ld":["2027-03-02","2027-03-03","2027-03-04","2027-03-05"],"sc":11.25,"dest":["일본 도쿄·오사카","대만 타이베이·가오슝"]},{"id":"p16","g":"노동절·어린이날","m":5,"s":"2027-04-30","e":"2027-05-05","days":6,"lv":2,"ld":["2027-04-30","2027-05-04"],"sc":9.0,"dest":["일본 오키나와·오사카","제주"]},{"id":"p17","g":"노동절·어린이날","m":5,"s":"2027-04-30","e":"2027-05-09","days":10,"lv":4,"ld":["2027-04-30","2027-05-04","2027-05-06","2027-05-07"],"sc":12.5,"dest":["유럽 서유럽 4개국","미국 서부"]},{"id":"p18","g":"노동절","m":5,"s":"2027-05-01","e":"2027-05-03","days":3,"lv":0,"ld":[],"sc":3.0,"dest":["어린이날 가족 — 에버랜드·제주","서울 근교 나들이"]},{"id":"p19","g":"노동절·어린이날","m":5,"s":"2027-05-01","e":"2027-05-05","days":5,"lv":1,"ld":["2027-05-04"],"sc":10.0,"dest":["일본 오키나와·오사카","제주"]},{"id":"p20","g":"노동절·어린이날","m":5,"s":"2027-05-01","e":"2027-05-09","days":9,"lv":3,"ld":["2027-05-04","2027-05-06","2027-05-07"],"sc":12.0,"dest":["유럽 서유럽 4개국","미국 서부"]},{"id":"p21","g":"어린이날","m":5,"s":"2027-05-05","e":"2027-05-05","days":1,"lv":0,"ld":[],"sc":1.0,"dest":["어린이날 가족 — 에버랜드·제주","서울 근교 나들이"]},{"id":"p22","g":"부처님오신날","m":5,"s":"2027-05-08","e":"2027-05-13","days":6,"lv":3,"ld":["2027-05-10","2027-05-11","2027-05-12"],"sc":8.0,"dest":["제주·부산","일본 교토"]},{"id":"p23","g":"부처님오신날","m":5,"s":"2027-05-08","e":"2027-05-16","days":9,"lv":4,"ld":["2027-05-10","2027-05-11","2027-05-12","2027-05-14"],"sc":11.25,"dest":["일본 도쿄·홋카이도","유럽"]},{"id":"p24","g":"부처님오신날","m":5,"s":"2027-05-12","e":"2027-05-16","days":5,"lv":2,"ld":["2027-05-12","2027-05-14"],"sc":7.5,"dest":["제주·부산","일본 교토"]},{"id":"p25","g":"부처님오신날","m":5,"s":"2027-05-13","e":"2027-05-13","days":1,"lv":0,"ld":[],"sc":1.0,"dest":["서울 조계사·템플스테이","강원·충청 봄 산책"]},{"id":"p26","g":"부처님오신날","m":5,"s":"2027-05-13","e":"2027-05-16","days":4,"lv":1,"ld":["2027-05-14"],"sc":8.0,"dest":["서울 조계사·템플스테이","강원·충청 봄 산책"]},{"id":"p27","g":"현충일","m":6,"s":"2027-06-01","e":"2027-06-06","days":6,"lv":4,"ld":["2027-06-01","2027-06-02","2027-06-03","2027-06-04"],"sc":7.5,"dest":["제주","일본 오사카"]},{"id":"p28","g":"현충일","m":6,"s":"2027-06-02","e":"2027-06-06","days":5,"lv":3,"ld":["2027-06-02","2027-06-03","2027-06-04"],"sc":6.67,"dest":["제주","일본 오사카"]},{"id":"p29","g":"현충일","m":6,"s":"2027-06-03","e":"2027-06-06","days":4,"lv":2,"ld":["2027-06-03","2027-06-04"],"sc":6.0,"dest":["강원 동해·속초","전주·군산"]},{"id":"p30","g":"현충일","m":6,"s":"2027-06-04","e":"2027-06-06","days":3,"lv":1,"ld":["2027-06-04"],"sc":6.0,"dest":["강원 동해·속초","전주·군산"]},{"id":"p31","g":"제헌절","m":7,"s":"2027-07-14","e":"2027-07-19","days":6,"lv":3,"ld":["2027-07-14","2027-07-15","2027-07-16"],"sc":8.0,"dest":["제주","일본 오사카·교토"]},{"id":"p32","g":"제헌절","m":7,"s":"2027-07-15","e":"2027-07-19","days":5,"lv":2,"ld":["2027-07-15","2027-07-16"],"sc":7.5,"dest":["제주","일본 오사카·교토"]},{"id":"p33","g":"제헌절","m":7,"s":"2027-07-16","e":"2027-07-19","days":4,"lv":1,"ld":["2027-07-16"],"sc":8.0,"dest":["강원 동해·양양 서핑","가평·청평"]},{"id":"p34","g":"제헌절","m":7,"s":"2027-07-17","e":"2027-07-19","days":3,"lv":0,"ld":[],"sc":3.0,"dest":["강원 동해·양양 서핑","가평·청평"]},{"id":"p35","g":"제헌절","m":7,"s":"2027-07-17","e":"2027-07-25","days":9,"lv":4,"ld":["2027-07-20","2027-07-21","2027-07-22","2027-07-23"],"sc":11.25,"dest":["일본 홋카이도(여름)","베트남 다낭"]},{"id":"p36","g":"광복절","m":8,"s":"2027-08-11","e":"2027-08-16","days":6,"lv":3,"ld":["2027-08-11","2027-08-12","2027-08-13"],"sc":8.0,"dest":["일본 홋카이도(여름)","제주·부산"]},{"id":"p37","g":"광복절","m":8,"s":"2027-08-12","e":"2027-08-16","days":5,"lv":2,"ld":["2027-08-12","2027-08-13"],"sc":7.5,"dest":["일본 홋카이도(여름)","제주·부산"]},{"id":"p38","g":"광복절","m":8,"s":"2027-08-13","e":"2027-08-16","days":4,"lv":1,"ld":["2027-08-13"],"sc":8.0,"dest":["강원 양양·속초","제주"]},{"id":"p39","g":"광복절","m":8,"s":"2027-08-14","e":"2027-08-16","days":3,"lv":0,"ld":[],"sc":3.0,"dest":["강원 양양·속초","제주"]},{"id":"p40","g":"광복절","m":8,"s":"2027-08-14","e":"2027-08-22","days":9,"lv":4,"ld":["2027-08-17","2027-08-18","2027-08-19","2027-08-20"],"sc":11.25,"dest":["북유럽·유럽","미국 서부"]},{"id":"p41","g":"추석","m":9,"s":"2027-09-09","e":"2027-09-19","days":11,"lv":4,"ld":["2027-09-09","2027-09-10","2027-09-13","2027-09-17"],"sc":13.75,"dest":["유럽(이탈리아·스페인)","미국 서부"]},{"id":"p42","g":"추석","m":9,"s":"2027-09-10","e":"2027-09-19","days":10,"lv":3,"ld":["2027-09-10","2027-09-13","2027-09-17"],"sc":13.33,"dest":["유럽(이탈리아·스페인)","미국 서부"]},{"id":"p43","g":"추석","m":9,"s":"2027-09-11","e":"2027-09-16","days":6,"lv":1,"ld":["2027-09-13"],"sc":12.0,"dest":["베트남 다낭·나트랑","일본 오사카"]},{"id":"p44","g":"추석","m":9,"s":"2027-09-11","e":"2027-09-19","days":9,"lv":2,"ld":["2027-09-13","2027-09-17"],"sc":13.5,"dest":["유럽(이탈리아·스페인)","미국 서부"]},{"id":"p45","g":"추석 연휴","m":9,"s":"2027-09-14","e":"2027-09-16","days":3,"lv":0,"ld":[],"sc":3.0,"dest":["국내 — 제주·부산","서울·경주"]},{"id":"p46","g":"개천절","m":10,"s":"2027-09-29","e":"2027-10-04","days":6,"lv":3,"ld":["2027-09-29","2027-09-30","2027-10-01"],"sc":8.0,"dest":["일본 교토·오사카","제주"]},{"id":"p47","g":"개천절","m":10,"s":"2027-09-30","e":"2027-10-04","days":5,"lv":2,"ld":["2027-09-30","2027-10-01"],"sc":7.5,"dest":["일본 교토·오사카","제주"]},{"id":"p48","g":"개천절","m":10,"s":"2027-10-01","e":"2027-10-04","days":4,"lv":1,"ld":["2027-10-01"],"sc":8.0,"dest":["가을 국내 — 설악산·제주","서울 근교"]},{"id":"p49","g":"개천절","m":10,"s":"2027-10-02","e":"2027-10-04","days":3,"lv":0,"ld":[],"sc":3.0,"dest":["가을 국내 — 설악산·제주","서울 근교"]},{"id":"p50","g":"개천절·한글날","m":10,"s":"2027-10-02","e":"2027-10-11","days":10,"lv":4,"ld":["2027-10-05","2027-10-06","2027-10-07","2027-10-08"],"sc":12.5,"dest":["유럽 서유럽 8~10일","미국 서부"]},{"id":"p51","g":"한글날","m":10,"s":"2027-10-06","e":"2027-10-11","days":6,"lv":3,"ld":["2027-10-06","2027-10-07","2027-10-08"],"sc":8.0,"dest":["일본 교토·오사카","제주"]},{"id":"p52","g":"한글날","m":10,"s":"2027-10-07","e":"2027-10-11","days":5,"lv":2,"ld":["2027-10-07","2027-10-08"],"sc":7.5,"dest":["일본 교토·오사카","제주"]},{"id":"p53","g":"한글날","m":10,"s":"2027-10-08","e":"2027-10-11","days":4,"lv":1,"ld":["2027-10-08"],"sc":8.0,"dest":["가을 국내 — 설악산·제주","서울 근교"]},{"id":"p54","g":"한글날","m":10,"s":"2027-10-09","e":"2027-10-11","days":3,"lv":0,"ld":[],"sc":3.0,"dest":["가을 국내 — 설악산·제주","서울 근교"]},{"id":"p55","g":"성탄절","m":12,"s":"2027-12-21","e":"2027-12-27","days":7,"lv":4,"ld":["2027-12-21","2027-12-22","2027-12-23","2027-12-24"],"sc":8.75,"dest":["일본 홋카이도·도쿄","제주"]},{"id":"p56","g":"성탄절","m":12,"s":"2027-12-22","e":"2027-12-27","days":6,"lv":3,"ld":["2027-12-22","2027-12-23","2027-12-24"],"sc":8.0,"dest":["일본 홋카이도·도쿄","제주"]},{"id":"p57","g":"성탄절","m":12,"s":"2027-12-23","e":"2027-12-27","days":5,"lv":2,"ld":["2027-12-23","2027-12-24"],"sc":7.5,"dest":["일본 홋카이도·도쿄","제주"]},{"id":"p58","g":"성탄절","m":12,"s":"2027-12-24","e":"2027-12-27","days":4,"lv":1,"ld":["2027-12-24"],"sc":8.0,"dest":["강원 스키·온천","서울 크리스마스"]},{"id":"p59","g":"성탄절","m":12,"s":"2027-12-25","e":"2027-12-27","days":3,"lv":0,"ld":[],"sc":3.0,"dest":["강원 스키·온천","서울 크리스마스"]}];
+/*DATA_END*/
+</script>
+<script>
+(function(){
+  'use strict';
+
+  var WD = ['일', '월', '화', '수', '목', '금', '토'];
+  var LS_KEY = 'holiday-planner-2027-v1';
+  var YEAR = META.year;
+  var TRAVEL_URL = META.travelUrl;
+  var DAY = 86400000;
+
+  function $(id){ return document.getElementById(id); }
+  function pad(n){ return (n < 10 ? '0' : '') + n; }
+  function isoOf(d){ return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
+  function parseISO(s){ var p = String(s).split('-'); return new Date(+p[0], +p[1] - 1, +p[2]); }
+  function addDays(d, n){ return new Date(d.getFullYear(), d.getMonth(), d.getDate() + n); }
+  function addMonths(d, n){
+    var y = d.getFullYear(), m = d.getMonth() + n, day = d.getDate();
+    var last = new Date(y, m + 1, 0).getDate();
+    return new Date(y, m, Math.min(day, last));
+  }
+  function dowOf(s){ return parseISO(s).getDay(); }
+  function md(s){ var d = parseISO(s); return (d.getMonth() + 1) + '/' + d.getDate(); }
+  function mdw(s){ var d = parseISO(s); return (d.getMonth() + 1) + '/' + d.getDate() + '(' + WD[d.getDay()] + ')'; }
+  function fmtNum(n){ return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
+  function isISO(s){ return typeof s === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(s); }
+
+  /* 2027년 전체 날짜 */
+  var ALL = [];
+  (function(){
+    var d = new Date(YEAR, 0, 1);
+    for (var i = 0; i < 365; i++){ ALL.push(isoOf(addDays(d, i))); }
+  })();
+
+  /* 공휴일 맵 */
+  var HOL = {};
+  (function(){
+    for (var i = 0; i < HOLIDAYS.length; i++){ HOL[HOLIDAYS[i].d] = HOLIDAYS[i]; }
+  })();
+
+  /* 날짜 종류: hol | sub | weekend | work */
+  function baseType(s){
+    var h = HOL[s];
+    if (h) return h.t;
+    var w = dowOf(s);
+    return (w === 0 || w === 6) ? 'weekend' : 'work';
+  }
+
+  /* ── 상태 ─────────────────────────────────────────────── */
+  var state = {
+    tab: 'top',
+    filter: 'top',
+    month: 1,
+    budget: META.budgetDefault,
+    mine: {},
+    hire: '2023-01-02',
+    ref: '2026-12-31',
+    msg: ''
+  };
+
+  function clampBudget(v){
+    if (!isFinite(v)) v = 0;
+    v = Math.floor(v);
+    if (v < 0) v = 0;
+    if (v > META.budgetMax) v = META.budgetMax;
+    return v;
+  }
+
+  function loadState(){
+    try {
+      var raw = window.localStorage.getItem(LS_KEY);
+      if (!raw) return;
+      var o = JSON.parse(raw);
+      if (!o || typeof o !== 'object') return;
+      if (typeof o.budget === 'number') state.budget = clampBudget(o.budget);
+      if (Array.isArray(o.mine)){
+        for (var i = 0; i < o.mine.length; i++){
+          var s = o.mine[i];
+          if (isISO(s) && s.slice(0, 4) === String(YEAR) && baseType(s) === 'work') state.mine[s] = true;
+        }
+      }
+      if (isISO(o.hire)) state.hire = o.hire;
+      if (isISO(o.ref)) state.ref = o.ref;
+    } catch (e) {}
+  }
+  function saveState(){
+    try {
+      window.localStorage.setItem(LS_KEY, JSON.stringify({
+        budget: state.budget,
+        mine: Object.keys(state.mine).sort(),
+        hire: state.hire,
+        ref: state.ref
+      }));
+    } catch (e) {}
+  }
+
+  /* ── 탭 전환 ──────────────────────────────────────────── */
+  var TAB_BTN = { top: 'tabTop', cal: 'tabCal', leave: 'tabLeave' };
+  var TAB_PANEL = { top: 'panelTop', cal: 'panelCal', leave: 'panelLeave' };
+  var TAB_ORDER = ['top', 'cal', 'leave'];
+
+  function setTab(name){
+    if (TAB_ORDER.indexOf(name) < 0) name = 'top';
+    state.tab = name;
+    for (var i = 0; i < TAB_ORDER.length; i++){
+      var t = TAB_ORDER[i];
+      var on = (t === name);
+      var btn = $(TAB_BTN[t]);
+      btn.setAttribute('aria-selected', on ? 'true' : 'false');
+      btn.tabIndex = on ? 0 : -1;
+      $(TAB_PANEL[t]).classList.toggle('off', !on);
+    }
+    if (name === 'cal') renderCal();
+    if (name === 'leave') renderLeave();
+  }
+
+  /* ── 탭1: 추천 조합 (가중 구간 스케줄링 DP) ───────────────── */
+  function recommend(budget){
+    var ps = PLANS.slice().sort(function(a, b){
+      if (a.s !== b.s) return a.s < b.s ? -1 : 1;
+      if (a.e !== b.e) return a.e < b.e ? -1 : 1;
+      return 0;
+    });
+    var n = ps.length;
+    var nxt = [];
+    for (var i = 0; i < n; i++){
+      var k = 0;
+      while (k < n && ps[k].s <= ps[i].e) k++;
+      nxt.push(k);
+    }
+    var memo = {};
+    function f(i, b){
+      if (i >= n) return { v: 0, pick: [] };
+      var key = i + '_' + b;
+      if (memo[key]) return memo[key];
+      var best = f(i + 1, b);
+      var p = ps[i];
+      if (p.lv <= b){
+        var sub = f(nxt[i], b - p.lv);
+        if (p.days + sub.v > best.v){
+          best = { v: p.days + sub.v, pick: [i].concat(sub.pick) };
+        }
+      }
+      memo[key] = best;
+      return best;
+    }
+    var r = f(0, budget);
+    var picks = r.pick.map(function(idx){ return ps[idx]; });
+    var used = 0;
+    for (var j = 0; j < picks.length; j++) used += picks[j].lv;
+    return { total: r.v, used: used, picks: picks, remain: budget - used };
+  }
+
+  var lastRec = null;
+
+  function renderRec(){
+    var b = state.budget;
+    var r = recommend(b);
+    lastRec = r;
+    var nz = [], zp = [], zdays = 0;
+    for (var i = 0; i < r.picks.length; i++){
+      var p = r.picks[i];
+      if (p.lv > 0) nz.push(p); else { zp.push(p); zdays += p.days; }
+    }
+    $('recBudget').textContent = String(b);
+    $('recTotal').textContent = '황금연휴 총 ' + r.total + '일';
+    var sub;
+    if (b === 0){
+      sub = '연차 0일이면 연휴 ' + zp.length + '개로 ' + zdays + '일. 보유 연차를 넣으면 더 길게 쉬는 조합을 찾아드려요.';
+    } else {
+      sub = '연차 ' + r.used + '일 사용 · 남은 ' + (b - r.used) + '일 · 연차 없이 쉬는 연휴 ' + zp.length + '개(' + zdays + '일) 포함';
+    }
+    $('recSub').textContent = sub;
+
+    var html = '';
+    for (var k = 0; k < nz.length; k++){
+      var q = nz[k];
+      html += '<li><span class="rld">' + mdw(q.s) + ' ~ ' + mdw(q.e) + '</span>'
+            + '<span class="rn">' + q.days + '일</span>'
+            + '<span class="rq">' + q.g + ' · 연차 ' + q.lv + '일</span></li>';
+    }
+    html += '<li class="rec-zero"><span class="rld">＋ 연차 없이 쉬는 연휴 ' + zp.length + '개</span><span class="rn">' + zdays + '일</span></li>';
+    $('recList').innerHTML = html;
+
+    var ap = $('calApply');
+    if (ap) ap.textContent = '추천 조합을 내 연차로 찍기 (연차 ' + r.used + '일)';
+
+    /* 퀵 버튼 상태 */
+    var qb = document.querySelectorAll('#quickBudget .qbtn');
+    for (var m = 0; m < qb.length; m++){
+      qb[m].setAttribute('aria-pressed', (+qb[m].getAttribute('data-b') === b) ? 'true' : 'false');
+    }
+  }
+
+  /* ── 탭1: 카드 목록 ───────────────────────────────────── */
+  function planSort(a, b){
+    if (b.sc !== a.sc) return b.sc - a.sc;
+    if (b.days !== a.days) return b.days - a.days;
+    if (a.s !== b.s) return a.s < b.s ? -1 : 1;
+    return 0;
+  }
+  function topPlans(){
+    var arr = [];
+    for (var i = 0; i < PLANS.length; i++){ if (PLANS[i].lv > 0) arr.push(PLANS[i]); }
+    arr.sort(planSort);
+    return arr.slice(0, 10);
+  }
+  function filterPlans(){
+    var f = state.filter;
+    if (f === 'top') return topPlans();
+    var lv = +f;
+    var arr = [];
+    for (var i = 0; i < PLANS.length; i++){ if (PLANS[i].lv === lv) arr.push(PLANS[i]); }
+    if (lv === 0){
+      arr.sort(function(a, b){
+        if (b.days !== a.days) return b.days - a.days;
+        if (a.s !== b.s) return a.s < b.s ? -1 : 1;
+        return 0;
+      });
+    } else {
+      arr.sort(planSort);
+    }
+    return arr;
+  }
+
+  function stripHTML(p){
+    var out = '';
+    var d = parseISO(p.s), e = parseISO(p.e);
+    while (d <= e){
+      var s = isoOf(d);
+      var t = baseType(s);
+      var cls = 'sd ';
+      if (t === 'hol') cls += 'hol';
+      else if (t === 'sub') cls += 'sub';
+      else if (t === 'weekend') cls += (d.getDay() === 0 ? 'sun' : 'sat');
+      else cls += 'lv';
+      var nm = t === 'work' ? '연차' : (HOL[s] ? HOL[s].n : '주말');
+      out += '<span class="' + cls + '" title="' + mdw(s) + ' ' + nm + '"><em>' + WD[d.getDay()] + '</em><b>' + d.getDate() + '</b></span>';
+      d = addDays(d, 1);
+    }
+    return '<div class="strip" aria-hidden="true">' + out + '</div>';
+  }
+
+  function cardHTML(p, rank){
+    var head = rank
+      ? '<span class="rk">TOP ' + rank + '</span>'
+      : '<span class="mk">' + p.m + '월</span>';
+    var lvTxt = p.lv > 0 ? '연차 ' + p.lv + '일' : '연차 0일';
+    var ldTxt;
+    if (p.lv > 0){
+      var parts = [];
+      for (var i = 0; i < p.ld.length; i++) parts.push(mdw(p.ld[i]));
+      ldTxt = parts.join(' · ');
+    } else {
+      ldTxt = '연차 없이 쉬는 날';
+    }
+    var effTxt = p.lv > 0
+      ? '연차 1일당 ' + (p.days / p.lv).toFixed(1) + '일 휴가'
+      : '연차 없이 ' + p.days + '일 휴가';
+    var destTxt = p.dest.join(' · ');
+    return '<article class="plan" data-id="' + p.id + '" data-lv="' + p.lv + '" data-s="' + p.s + '" data-e="' + p.e + '">'
+      + '<div class="prow">' + head + '<span class="pill">' + lvTxt + '</span></div>'
+      + '<h3 class="ptitle"><span class="pg">' + p.g + '</span><span class="pd">' + p.days + '일</span></h3>'
+      + '<p class="prange">' + mdw(p.s) + ' ~ ' + mdw(p.e) + '</p>'
+      + stripHTML(p)
+      + '<p class="pline"><span class="pk">연차</span><span class="pv pld">' + ldTxt + '</span></p>'
+      + '<p class="pline"><span class="pk">효율</span><span class="pv peff">' + effTxt + '</span></p>'
+      + '<p class="pline"><span class="pk">여행지</span><span class="pv pdest">' + destTxt + '</span></p>'
+      + '<a class="go" href="' + TRAVEL_URL + '" target="_blank" rel="noopener">🧳 여행 총예산 계산기로 경비 계산 →</a>'
+      + '</article>';
+  }
+
+  function renderPlans(){
+    var list = filterPlans();
+    var isTop = state.filter === 'top';
+    var html = '';
+    for (var i = 0; i < list.length; i++) html += cardHTML(list[i], isTop ? (i + 1) : 0);
+    $('planList').innerHTML = html;
+
+    var f = state.filter;
+    var cap;
+    if (f === 'top') cap = '2027 황금연휴 TOP 10 — 총 휴가일 + 연차 가성비 순';
+    else if (f === '0') cap = '연차 0일로 쉬는 날 ' + list.length + '개 — 길이 순 (설날 4일이 가장 길어요)';
+    else cap = '연차 ' + f + '일을 쓴 2027년 최적 구간 ' + list.length + '개 — 가성비(총일수 + 총일수/연차) 순';
+    $('listCap').textContent = cap;
+
+    var chips = document.querySelectorAll('#planChips .chip');
+    for (var c = 0; c < chips.length; c++){
+      chips[c].setAttribute('aria-pressed', chips[c].getAttribute('data-f') === f ? 'true' : 'false');
+    }
+  }
+
+  /* ── 탭2: 12개월 캘린더 ──────────────────────────────── */
+  function isRest(s){ return baseType(s) !== 'work' || !!state.mine[s]; }
+
+  function longestRun(fromIdx, toIdx){
+    var best = { len: 0, s: '', e: '' };
+    var runStart = -1;
+    for (var i = fromIdx; i <= toIdx; i++){
+      if (isRest(ALL[i])){
+        if (runStart < 0) runStart = i;
+        var len = i - runStart + 1;
+        if (len > best.len) best = { len: len, s: ALL[runStart], e: ALL[i] };
+      } else {
+        runStart = -1;
+      }
+    }
+    return best;
+  }
+
+  function countMine(monthNum){
+    var c = 0;
+    var keys = Object.keys(state.mine);
+    for (var i = 0; i < keys.length; i++){
+      if (+keys[i].slice(5, 7) === monthNum) c++;
+    }
+    return c;
+  }
+
+  function renderCal(){
+    var m = state.month;
+    $('calMonthLabel').textContent = m + '월';
+
+    /* 월 칩 */
+    var mc = '';
+    for (var k = 1; k <= 12; k++){
+      var has = false;
+      for (var h = 0; h < HOLIDAYS.length; h++){ if (+HOLIDAYS[h].d.slice(5, 7) === k){ has = true; break; } }
+      mc += '<button type="button" class="mchip' + (k === m ? ' on' : '') + (has ? ' has' : '') + '" data-m="' + k + '" aria-pressed="' + (k === m ? 'true' : 'false') + '" aria-label="' + k + '월">' + k + '</button>';
+    }
+    $('monthChips').innerHTML = mc;
+
+    /* 그리드 */
+    var firstDow = new Date(YEAR, m - 1, 1).getDay();
+    var dim = new Date(YEAR, m, 0).getDate();
+    var html = '<div class="wdrow">';
+    for (var w = 0; w < 7; w++) html += '<span class="wd w' + w + '">' + WD[w] + '</span>';
+    html += '</div><div class="days">';
+    for (var e = 0; e < firstDow; e++) html += '<span class="cell empty" aria-hidden="true"></span>';
+    for (var d = 1; d <= dim; d++){
+      var s = YEAR + '-' + pad(m) + '-' + pad(d);
+      var t = baseType(s);
+      var dt = new Date(YEAR, m - 1, d);
+      var wd = dt.getDay();
+      if (t === 'work'){
+        var mine = !!state.mine[s];
+        html += '<button type="button" class="cell ' + (mine ? 'mine' : 'work') + '" data-d="' + s + '" aria-pressed="' + (mine ? 'true' : 'false') + '" aria-label="' + m + '월 ' + d + '일 ' + WD[wd] + '요일' + (mine ? ', 내 연차' : ', 연차로 표시') + '">'
+              + '<span class="dn">' + d + '</span>' + (mine ? '<span class="dtag">연차</span>' : '') + '</button>';
+      } else if (t === 'hol' || t === 'sub'){
+        html += '<span class="cell ' + t + '"><span class="dn">' + d + '</span><span class="dtag">' + HOL[s].s + '</span></span>';
+      } else {
+        html += '<span class="cell ' + (wd === 0 ? 'sun' : 'sat') + '"><span class="dn">' + d + '</span></span>';
+      }
+    }
+    html += '</div>';
+    $('calGrid').innerHTML = html;
+
+    /* 이 달의 공휴일 */
+    var hs = [];
+    for (var q = 0; q < HOLIDAYS.length; q++){
+      var hh = HOLIDAYS[q];
+      if (+hh.d.slice(5, 7) === m) hs.push(mdw(hh.d) + ' ' + hh.n);
+    }
+    $('calHolList').textContent = hs.length ? ('이 달의 공휴일 · ' + hs.join(' · ')) : '이 달에는 공휴일이 없어요.';
+
+    /* 통계 */
+    var ml = countMine(m);
+    var yl = Object.keys(state.mine).length;
+    var remain = state.budget - yl;
+    $('statMonthLeave').textContent = ml + '일';
+    $('statYearLeave').textContent = yl + '일';
+    var remEl = $('statRemain');
+    if (remain < 0){
+      remEl.textContent = '초과 ' + (-remain) + '일';
+      remEl.className = 'warn';
+    } else {
+      remEl.textContent = remain + '일';
+      remEl.className = '';
+    }
+
+    var g = longestRun(0, 364);
+    $('calLongest').innerHTML = '2027년 최장 연속 휴식: <b>' + mdw(g.s) + ' ~ ' + mdw(g.e) + ' · ' + g.len + '일</b> (주말·공휴일·내 연차 포함)';
+
+    var idx0 = -1, idx1 = -1;
+    for (var z = 0; z < ALL.length; z++){
+      if (+ALL[z].slice(5, 7) === m){ if (idx0 < 0) idx0 = z; idx1 = z; }
+    }
+    var gm = longestRun(idx0, idx1);
+    $('calLongestMonth').innerHTML = '이 달 최장 연속 휴식: <b>' + mdw(gm.s) + ' ~ ' + mdw(gm.e) + ' · ' + gm.len + '일</b>';
+
+    $('calMsg').textContent = state.msg;
+    $('calApply').textContent = '추천 조합을 내 연차로 찍기 (연차 ' + (lastRec ? lastRec.used : recommend(state.budget).used) + '일)';
+  }
+
+  function toggleLeave(s){
+    if (baseType(s) !== 'work') return;
+    if (state.mine[s]) delete state.mine[s]; else state.mine[s] = true;
+    state.msg = '';
+    saveState();
+    renderCal();
+    var el = $('calGrid').querySelector('[data-d="' + s + '"]');
+    if (el) { try { el.focus(); } catch (e) {} }
+  }
+
+  function applyRec(){
+    var r = recommend(state.budget);
+    state.mine = {};
+    for (var i = 0; i < r.picks.length; i++){
+      var ld = r.picks[i].ld;
+      for (var j = 0; j < ld.length; j++){ state.mine[ld[j]] = true; }
+    }
+    state.msg = '추천 조합의 연차 ' + r.used + '일을 내 연차로 찍었어요. (자동 저장됨)';
+    saveState();
+    renderCal();
+  }
+
+  function clearMine(){
+    state.mine = {};
+    state.msg = '내 연차를 모두 지웠어요.';
+    saveState();
+    renderCal();
+  }
+
+  /* ── 탭3: 근로기준법 연차 발생일 ────────────────────────── */
+  function calcLeave(hireS, refS){
+    if (!isISO(hireS) || !isISO(refS)) return { err: '입사일과 기준일을 모두 입력해 주세요.' };
+    var hire = parseISO(hireS), ref = parseISO(refS);
+    if (isNaN(hire.getTime()) || isNaN(ref.getTime())) return { err: '날짜를 확인해 주세요.' };
+    if (ref < hire) return { err: '기준일이 입사일보다 빨라요. 기준일을 입사일 이후로 맞춰 주세요.' };
+    var years = 0;
+    while (addMonths(hire, (years + 1) * 12) <= ref) years++;
+    var months = 0;
+    while (addMonths(hire, years * 12 + months + 1) <= ref) months++;
+    var totalMonths = years * 12 + months;
+    var restDays = Math.round((ref - addMonths(hire, totalMonths)) / DAY);
+    var totalDays = Math.round((ref - hire) / DAY);
+    var out = { years: years, months: months, restDays: restDays, totalDays: totalDays, totalMonths: totalMonths };
+
+    if (years < 1){
+      out.rule = 'under1';
+      out.days = Math.min(months, 11);
+      out.anniv = isoOf(addMonths(hire, 12));
+    } else {
+      out.rule = 'over1';
+      out.days = Math.min(25, 15 + Math.floor((years - 1) / 2));
+      out.extra = out.days - 15;
+      out.capped = out.days >= 25;
+      if (!out.capped){
+        var ny = years + 1;
+        while (ny < 80 && Math.min(25, 15 + Math.floor((ny - 1) / 2)) <= out.days) ny++;
+        out.nextYear = ny;
+        out.nextDays = Math.min(25, 15 + Math.floor((ny - 1) / 2));
+        out.nextDate = isoOf(addMonths(hire, ny * 12));
+      }
+    }
+    return out;
+  }
+
+  function renderLeave(){
+    $('hireDate').value = state.hire;
+    $('refDate').value = state.ref;
+    var r = calcLeave(state.hire, state.ref);
+    var errBox = $('leaveErr');
+    var resBox = $('leaveResult');
+    if (r.err){
+      resBox.classList.add('off');
+      errBox.classList.remove('off');
+      errBox.textContent = r.err;
+      $('leaveTenure').textContent = '';
+      $('leaveDays').textContent = '-';
+      $('leaveBreak').innerHTML = '';
+      $('leaveNext').textContent = '';
+      return;
+    }
+    resBox.classList.remove('off');
+    errBox.classList.add('off');
+
+    var ten = '근속 ' + r.years + '년';
+    if (r.years === 0 && r.months === 0) ten = '근속 1개월 미만';
+    else if (r.months > 0) ten += ' ' + r.months + '개월';
+    if (r.restDays > 0) ten += ' ' + r.restDays + '일';
+    ten += ' · ' + state.hire + ' ~ ' + state.ref + ' (총 ' + fmtNum(r.totalDays) + '일)';
+    $('leaveTenure').textContent = ten;
+    $('leaveDays').textContent = String(r.days);
+
+    var brk = '';
+    var nxt = '';
+    if (r.rule === 'under1'){
+      brk = '<li>근로기준법 제60조 제1항 — 1년 미만: 1개월 개근마다 1일 (최대 11일)</li>'
+          + '<li>' + r.months + '개월 개근 시 → ' + r.days + '일</li>';
+      nxt = '입사 1주년 ' + r.anniv + '에 연차 15일이 새로 발생해요.';
+    } else {
+      brk = '<li>1년 이상 기본 연차 15일</li>';
+      if (r.extra > 0){
+        brk += '<li>3년차부터 2년마다 1일 가산 → +' + r.extra + '일</li>';
+      } else {
+        brk += '<li>가산 연차 없음 (3년차부터 2년마다 +1일)</li>';
+      }
+      if (r.capped){
+        nxt = '이미 법정 한도 25일이에요. (최대 25일)';
+      } else {
+        nxt = '다음 가산일: ' + r.nextDate + ' (' + r.nextYear + '년차) → 연차 ' + r.nextDays + '일';
+      }
+    }
+    $('leaveBreak').innerHTML = brk;
+    $('leaveNext').textContent = nxt;
+
+    /* 표 현재 행 강조 */
+    var rows = document.querySelectorAll('#leaveTable tbody tr');
+    for (var i = 0; i < rows.length; i++){
+      var y = +rows[i].getAttribute('data-y');
+      var cur = false;
+      if (r.years >= 1){
+        if (y === 21) cur = r.years >= 21;
+        else cur = (r.years === y) || (r.years === 21 && false);
+        /* 21년 이상 행은 위에서 처리, 대표값이 없는 해(6·8년 등)는 가까운 이전 행 강조 */
+        if (!cur && r.years >= 1 && r.years < 21){
+          var prev = -1;
+          for (var j = 0; j < rows.length; j++){
+            var yy = +rows[j].getAttribute('data-y');
+            if (yy <= r.years && yy !== 21) prev = yy;
+          }
+          cur = (y === prev);
+        }
+      }
+      rows[i].className = cur ? 'cur' : '';
+    }
+  }
+
+  /* ── 이벤트 바인딩 ─────────────────────────────────────── */
+  (function bind(){
+    var tabs = document.querySelectorAll('.tab');
+    for (var i = 0; i < tabs.length; i++){
+      (function(btn){
+        btn.addEventListener('click', function(){ setTab(btn.getAttribute('data-tab')); });
+        btn.addEventListener('keydown', function(ev){
+          var idx = TAB_ORDER.indexOf(state.tab);
+          if (ev.key === 'ArrowRight'){ ev.preventDefault(); var n1 = TAB_ORDER[(idx + 1) % TAB_ORDER.length]; setTab(n1); $(TAB_BTN[n1]).focus(); }
+          else if (ev.key === 'ArrowLeft'){ ev.preventDefault(); var n2 = TAB_ORDER[(idx + TAB_ORDER.length - 1) % TAB_ORDER.length]; setTab(n2); $(TAB_BTN[n2]).focus(); }
+          else if (ev.key === 'Home'){ ev.preventDefault(); setTab(TAB_ORDER[0]); $(TAB_BTN[TAB_ORDER[0]]).focus(); }
+          else if (ev.key === 'End'){ ev.preventDefault(); setTab(TAB_ORDER[TAB_ORDER.length - 1]); $(TAB_BTN[TAB_ORDER[TAB_ORDER.length - 1]]).focus(); }
+        });
+      })(tabs[i]);
+    }
+
+    /* 보유 연차 입력 */
+    $('budget').addEventListener('input', function(){
+      var v = parseInt(this.value, 10);
+      if (isNaN(v)) v = 0;
+      state.budget = clampBudget(v);
+      saveState();
+      renderRec();
+    });
+    $('budget').addEventListener('change', function(){
+      this.value = String(state.budget);
+    });
+
+    var qb = document.querySelectorAll('#quickBudget .qbtn');
+    for (var q = 0; q < qb.length; q++){
+      (function(btn){
+        btn.addEventListener('click', function(){
+          state.budget = clampBudget(parseInt(btn.getAttribute('data-b'), 10));
+          $('budget').value = String(state.budget);
+          saveState();
+          renderRec();
+        });
+      })(qb[q]);
+    }
+
+    /* 연차 필터 칩 */
+    var chips = document.querySelectorAll('#planChips .chip');
+    for (var c = 0; c < chips.length; c++){
+      (function(btn){
+        btn.addEventListener('click', function(){
+          state.filter = btn.getAttribute('data-f');
+          renderPlans();
+        });
+      })(chips[c]);
+    }
+
+    /* 캘린더 */
+    $('calPrev').addEventListener('click', function(){
+      state.month = state.month === 1 ? 12 : state.month - 1;
+      state.msg = '';
+      renderCal();
+    });
+    $('calNext').addEventListener('click', function(){
+      state.month = state.month === 12 ? 1 : state.month + 1;
+      state.msg = '';
+      renderCal();
+    });
+    $('monthChips').addEventListener('click', function(ev){
+      var b = ev.target.closest ? ev.target.closest('button.mchip') : null;
+      if (!b) return;
+      state.month = +b.getAttribute('data-m');
+      state.msg = '';
+      renderCal();
+    });
+    $('calGrid').addEventListener('click', function(ev){
+      var b = ev.target.closest ? ev.target.closest('button.cell') : null;
+      if (!b) return;
+      var s = b.getAttribute('data-d');
+      if (s) toggleLeave(s);
+    });
+    $('calApply').addEventListener('click', applyRec);
+    $('calClear').addEventListener('click', clearMine);
+
+    /* 연차 계산기 */
+    $('hireDate').addEventListener('input', function(){ state.hire = this.value; saveState(); renderLeave(); });
+    $('hireDate').addEventListener('change', function(){ state.hire = this.value; saveState(); renderLeave(); });
+    $('refDate').addEventListener('input', function(){ state.ref = this.value; saveState(); renderLeave(); });
+    $('refDate').addEventListener('change', function(){ state.ref = this.value; saveState(); renderLeave(); });
+    $('refToday').addEventListener('click', function(){
+      state.ref = isoOf(new Date());
+      saveState();
+      renderLeave();
+    });
+  })();
+
+  /* ── 초기화 ───────────────────────────────────────────── */
+  loadState();
+  $('budget').value = String(state.budget);
+  renderRec();
+  renderPlans();
+  setTab('top');
+
+  /* 검증용 훅 (읽기 전용) */
+  window.__hp = {
+    META: META,
+    HOLIDAYS: HOLIDAYS,
+    PLANS: PLANS,
+    ALL: ALL,
+    state: state,
+    baseType: baseType,
+    recommend: recommend,
+    calcLeave: calcLeave,
+    longestRun: longestRun
+  };
+})();
+</script>
+</body>
+</html>
