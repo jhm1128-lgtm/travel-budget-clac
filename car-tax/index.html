@@ -705,7 +705,7 @@
         eduAfter = floor10Div(taxAfter * 3, 100);
         total = taxAfter + eduAfter;
       } else {
-        ded = (m === 6) ? floor10Div(g2 * 5, 100) : floor10Div(g2 * 92 * 5, 184000);
+        ded = (m === 6) ? floor10Div(g2 * 5, 1000) : floor10Div(g2 * 92 * 5, 184000);
         var g2After = g2 - ded;
         var edu1 = floor10Div(g1 * 3, 100);
         var edu2 = floor10Div(g2After * 3, 100);
