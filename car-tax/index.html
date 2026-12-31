@@ -1,0 +1,1123 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1D5FD6">
+<meta name="color-scheme" content="light">
+<title>2027 자동차세·취등록세 계산기</title>
+<meta name="description" content="2027년 기준 자동차세 연납 절세액(1·3·6·9월), 취득세·취등록세(경차·전기차·수소차 감면), 월 유지비와 1km당 비용을 한 화면에서 계산하는 간편 계산기.">
+<style>
+  :root{
+    --bg:#F2F6FB;
+    --card:#FFFFFF;
+    --ink:#14233B;
+    --muted:#56677F;
+    --blue:#1D5FD6;
+    --blue-dark:#123E94;
+    --blue-50:#EAF1FE;
+    --blue-100:#D3E2FD;
+    --mint:#0B8F7C;
+    --mint-50:#E6F6F3;
+    --mint-100:#C9ECE6;
+    --amber:#8A5204;
+    --amber-bg:#FFF7E8;
+    --amber-line:#F2D8A6;
+    --line:#DCE5F1;
+    --soft:#F6F9FD;
+    --radius:16px;
+    --shadow:0 6px 18px rgba(20,45,80,.07);
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  html{color-scheme:light}
+  [hidden]{display:none !important}
+  body{
+    min-height:100dvh;
+    background:var(--bg);
+    color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic","Segoe UI",sans-serif;
+    font-size:15px;
+    line-height:1.5;
+    -webkit-font-smoothing:antialiased;
+    word-break:keep-all;
+    overflow-wrap:anywhere;
+  }
+  button{font:inherit;color:inherit}
+  a{color:var(--blue-dark)}
+  :focus-visible{outline:3px solid rgba(29,95,214,.38);outline-offset:2px}
+
+  .app{max-width:1080px;margin:0 auto;padding:12px 10px calc(26px + env(safe-area-inset-bottom))}
+  @media (min-width:600px){ .app{padding:18px 16px calc(32px + env(safe-area-inset-bottom))} }
+
+  /* 헤더 */
+  .hero{padding:2px 2px 0}
+  .hero-badge{
+    display:inline-flex;align-items:center;gap:6px;
+    background:var(--blue-50);color:var(--blue-dark);
+    border:1px solid var(--blue-100);
+    font-size:11.5px;font-weight:800;letter-spacing:-.01em;
+    padding:4px 10px;border-radius:999px;
+  }
+  .hero h1{
+    margin:10px 0 4px;
+    font-size:clamp(20px,6.4vw,28px);line-height:1.28;letter-spacing:-.03em;font-weight:800;
+  }
+  .hero h1 span{color:var(--blue)}
+  .hero-sub{margin:0;color:var(--muted);font-size:12.5px;letter-spacing:-.01em;line-height:1.55}
+  @media (min-width:600px){ .hero-sub{font-size:13.5px} }
+
+  /* 탭 */
+  .tabs{
+    display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;
+    margin-top:12px;padding:4px;
+    background:var(--blue-50);border:1px solid var(--blue-100);border-radius:14px;
+  }
+  .tab{
+    appearance:none;-webkit-appearance:none;
+    min-height:46px;min-width:0;padding:0 2px;
+    border:none;border-radius:10px;background:transparent;
+    font-size:13px;font-weight:800;letter-spacing:-.02em;color:var(--blue-dark);
+    cursor:pointer;white-space:nowrap;
+    transition:background-color .15s,color .15s,box-shadow .15s;
+  }
+  .tab:active{transform:scale(.99)}
+  .tab[aria-selected="true"]{background:#fff;color:var(--blue);box-shadow:0 2px 6px rgba(20,45,80,.10)}
+  .tab-panel{margin-top:12px}
+
+  /* 레이아웃 */
+  .layout{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
+  .col{display:flex;flex-direction:column;gap:12px;min-width:0}
+  @media (min-width:960px){
+    .layout{grid-template-columns:minmax(0,390px) minmax(0,1fr);align-items:start}
+  }
+  .panel{
+    background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);
+    border:1px solid rgba(29,95,214,.07);padding:12px;min-width:0;
+  }
+  @media (min-width:600px){ .panel{padding:16px} }
+  .panel-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+  .panel-head h2{margin:0;font-size:15px;font-weight:800;letter-spacing:-.02em;display:flex;align-items:center;gap:8px;min-width:0}
+  .step{
+    flex:0 0 auto;width:20px;height:20px;border-radius:50%;
+    background:var(--blue);color:#fff;font-size:11.5px;font-weight:800;
+    display:inline-flex;align-items:center;justify-content:center;
+  }
+
+  /* 입력 */
+  .field{margin-top:12px;min-width:0}
+  .field:first-of-type{margin-top:0}
+  .field-label{display:block;font-size:12.5px;font-weight:800;color:var(--ink);margin-bottom:6px;letter-spacing:-.01em}
+  .help{font-size:11.5px;color:var(--muted);margin:6px 0 0;line-height:1.55}
+  .chips{display:flex;flex-wrap:wrap;gap:6px}
+  .chip{
+    appearance:none;-webkit-appearance:none;
+    flex:1 1 auto;min-height:44px;min-width:0;padding:0 10px;
+    border:1.5px solid var(--line);border-radius:10px;background:#fff;
+    font-size:13px;font-weight:700;color:#33465F;letter-spacing:-.02em;
+    cursor:pointer;white-space:nowrap;
+    transition:background-color .15s,border-color .15s,color .15s;
+  }
+  .chip:active{transform:scale(.99)}
+  .chip[aria-pressed="true"]{
+    background:var(--blue-50);border-color:var(--blue);color:var(--blue-dark);
+    box-shadow:inset 0 0 0 1px var(--blue);
+  }
+  .input-wrap,.select-wrap{position:relative;display:flex;align-items:center;min-width:0}
+  .input-wrap input,.select-wrap select{
+    width:100%;min-width:0;min-height:46px;
+    border:1.5px solid var(--line);border-radius:10px;background:#fff;
+    font-size:16px;font-weight:700;color:var(--ink);
+    padding:0 12px;font-variant-numeric:tabular-nums;
+  }
+  .input-wrap input{padding-right:46px;-moz-appearance:textfield}
+  .input-wrap input::-webkit-outer-spin-button,
+  .input-wrap input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+  .select-wrap select{appearance:none;-webkit-appearance:none;padding-right:34px;cursor:pointer}
+  .select-wrap::after{
+    content:"";position:absolute;right:14px;top:50%;
+    width:8px;height:8px;margin-top:-6px;
+    border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);
+    transform:rotate(45deg);pointer-events:none;
+  }
+  .unit{position:absolute;right:12px;font-size:12px;font-weight:700;color:var(--muted);pointer-events:none;white-space:nowrap}
+
+  /* 결과 */
+  .result-label{margin:0;font-size:12.5px;font-weight:800;color:var(--muted);letter-spacing:-.01em}
+  .result-num{
+    margin:2px 0 0;font-size:clamp(28px,8.6vw,38px);line-height:1.15;
+    font-weight:800;letter-spacing:-.03em;color:var(--blue-dark);
+    font-variant-numeric:tabular-nums;
+  }
+  .result-sub{margin:6px 0 0;font-size:12.5px;color:var(--muted);font-weight:700;line-height:1.5}
+  .stat-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:12px}
+  .stat{background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:8px 10px;min-width:0}
+  .stat-k{font-size:11.5px;font-weight:700;color:var(--muted)}
+  .stat-v{font-size:15px;font-weight:800;margin-top:1px;font-variant-numeric:tabular-nums;white-space:nowrap}
+  .rows{margin-top:10px}
+  .row{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:2px 8px;padding:8px 0;border-bottom:1px dashed var(--line)}
+  .row:last-child{border-bottom:0}
+  .row-k{flex:1 1 120px;min-width:0;font-size:12.5px;font-weight:600;color:var(--muted);line-height:1.45}
+  .row-v{flex:0 0 auto;margin-left:auto;text-align:right;font-size:13.5px;font-weight:800;color:var(--ink);font-variant-numeric:tabular-nums;white-space:nowrap}
+  .row.is-total{border-top:2px solid var(--blue-100);border-bottom:0;margin-top:2px;padding-top:10px}
+  .row.is-total .row-k{color:var(--ink);font-weight:800}
+  .row.is-total .row-v{color:var(--blue-dark);font-size:16px}
+
+  .note{
+    margin-top:12px;padding:10px 12px;border-radius:12px;
+    background:var(--soft);border:1px solid var(--line);
+    font-size:12px;color:#3B4F6B;line-height:1.6;white-space:pre-line;
+  }
+  .note strong{color:var(--ink)}
+  .note.warn{background:var(--amber-bg);border-color:var(--amber-line);color:#6B4203}
+
+  /* 연납 비교 카드 */
+  .cmp-list{display:flex;flex-direction:column;gap:8px;margin-top:8px}
+  .cmp-card{
+    display:block;width:100%;min-height:44px;padding:10px 12px;
+    border:1.5px solid var(--line);border-radius:12px;background:#fff;
+    text-align:left;cursor:pointer;
+    transition:background-color .15s,border-color .15s;
+  }
+  .cmp-card:active{transform:scale(.995)}
+  .cmp-card[aria-pressed="true"]{border-color:var(--blue);background:var(--blue-50);box-shadow:inset 0 0 0 1px var(--blue)}
+  .cmp-head{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap}
+  .cmp-title{font-size:13.5px;font-weight:800;color:var(--ink);letter-spacing:-.01em}
+  .cmp-badge{
+    font-size:10.5px;font-weight:800;color:var(--blue-dark);background:#fff;
+    border:1px solid var(--blue-100);border-radius:999px;padding:1px 8px;white-space:nowrap;
+  }
+  .cmp-period{display:block;margin-top:1px;font-size:11px;color:var(--muted);font-weight:600}
+  .cmp-main{display:block;margin-top:3px;font-size:19px;font-weight:800;color:var(--blue-dark);font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+  .cmp-sub{display:block;margin-top:1px;font-size:11.5px;color:var(--muted);font-weight:700;line-height:1.45}
+  .cmp-base{
+    display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:2px 8px;
+    padding:8px 12px;border-radius:12px;background:var(--soft);border:1px solid var(--line);
+  }
+  .cmp-base .row-k{flex:1 1 auto}
+  .cmp-base .row-v{font-size:15px}
+
+  /* 유지비 막대 */
+  .bar{
+    display:flex;width:100%;height:18px;margin-top:12px;
+    border-radius:999px;overflow:hidden;background:var(--soft);border:1px solid var(--line);
+  }
+  .bar span{display:block;height:100%;min-width:0}
+  .c-tax{background:#1D5FD6}
+  .c-ins{background:#0B8F7C}
+  .c-fuel{background:#D9830B}
+  .c-maint{background:#7C5CD6}
+  .c-park{background:#6B7C93}
+  .legend{margin-top:8px}
+  .legend-row{display:flex;align-items:center;gap:8px;padding:7px 0;border-bottom:1px dashed var(--line);font-size:12.5px;min-width:0}
+  .legend-row:last-child{border-bottom:0}
+  .swatch{flex:0 0 auto;width:10px;height:10px;border-radius:3px}
+  .legend-name{flex:1 1 auto;min-width:0;font-weight:700;color:var(--ink)}
+  .legend-val{flex:0 0 auto;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
+  .legend-pct{flex:0 0 42px;text-align:right;color:var(--muted);font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+
+  /* 기준·출처 */
+  .ref{margin-top:12px}
+  .ref-meta{margin:0 0 8px;font-size:11.5px;color:var(--muted);line-height:1.6}
+  .ref-row{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 8px;padding:8px 0;border-bottom:1px dashed var(--line)}
+  .ref-row:last-of-type{border-bottom:0}
+  .ref-k{flex:1 1 110px;min-width:0;font-size:12.5px;font-weight:800;color:var(--ink)}
+  .ref-v{flex:2 1 160px;min-width:0;font-size:12px;color:#3B4F6B;line-height:1.5}
+  .tag{flex:0 0 auto;font-size:10.5px;font-weight:800;border-radius:999px;padding:1px 7px;white-space:nowrap;border:1px solid}
+  .tag.ok{color:#0B6B5D;background:var(--mint-50);border-color:var(--mint-100)}
+  .tag.warn{color:#7A4A04;background:#FFF3DC;border-color:#F2D8A6}
+  .tag.off{color:#56677F;background:#EEF2F7;border-color:#DCE5F1}
+  .ref-more{margin-top:10px;border-top:1px solid var(--line);padding-top:4px}
+  .ref-more summary{
+    min-height:44px;display:flex;align-items:center;cursor:pointer;
+    font-size:13px;font-weight:800;color:var(--blue-dark);letter-spacing:-.01em;
+  }
+  .ref-more ul{margin:0 0 6px;padding-left:18px;font-size:12px;color:#3B4F6B;line-height:1.65}
+  .ref-more li{margin-bottom:4px}
+  .ref-fine{margin:8px 0 0;font-size:11.5px;color:var(--muted);line-height:1.6}
+  .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="hero">
+    <span class="hero-badge">2027년 기준 · 2026-12-31 확인</span>
+    <h1>2027 <span>자동차세·취등록세</span> 계산기</h1>
+    <p class="hero-sub">자동차세 연납 절세액, 취득세와 예상 등록비용, 월 유지비·1km당 비용을 한 화면에서 계산합니다.</p>
+  </header>
+
+  <div class="tabs" role="tablist" aria-label="계산기 탭">
+    <button type="button" class="tab" role="tab" id="tab-tax" aria-controls="panel-tax" aria-selected="true" data-tab="tax">자동차세</button>
+    <button type="button" class="tab" role="tab" id="tab-acq" aria-controls="panel-acq" aria-selected="false" data-tab="acq" tabindex="-1">취등록세</button>
+    <button type="button" class="tab" role="tab" id="tab-keep" aria-controls="panel-keep" aria-selected="false" data-tab="keep" tabindex="-1">월 유지비</button>
+  </div>
+
+  <!-- ── 탭 1: 자동차세·연납 ───────────────────────────────── -->
+  <section class="tab-panel" id="panel-tax" role="tabpanel" aria-labelledby="tab-tax">
+    <div class="layout">
+      <div class="col">
+        <div class="panel">
+          <div class="panel-head"><h2><span class="step">1</span> 내 차 정보</h2></div>
+
+          <div class="field">
+            <span class="field-label" id="lbl-t1-body">차종</span>
+            <div class="chips" id="t1-body" role="group" aria-labelledby="lbl-t1-body">
+              <button type="button" class="chip" data-body="sedan" aria-pressed="true">일반 승용</button>
+              <button type="button" class="chip" data-body="compact" aria-pressed="false">경차</button>
+              <button type="button" class="chip" data-body="ev" aria-pressed="false">전기차</button>
+            </div>
+          </div>
+
+          <div class="field" id="t1-cc-field">
+            <label class="field-label" for="t1-cc">배기량</label>
+            <div class="input-wrap">
+              <input id="t1-cc" type="number" inputmode="numeric" min="600" max="6000" step="1" value="1998">
+              <span class="unit">cc</span>
+            </div>
+            <p class="help">1,000cc 이하 80원 · 1,600cc 이하 140원 · 1,600cc 초과 200원 (cc당)</p>
+          </div>
+          <div class="field" id="t1-ev-note" hidden>
+            <p class="help">전기차는 배기량과 관계없이 <strong>연 100,000원 정액</strong>(지방교육세 30% 포함 130,000원)이고 차령 경감이 없습니다.</p>
+          </div>
+
+          <div class="field">
+            <label class="field-label" for="t1-year">최초 등록연도</label>
+            <div class="select-wrap">
+              <select id="t1-year" aria-describedby="t1-year-help"></select>
+            </div>
+            <p class="help" id="t1-year-help">2027년 과세연도 기준 차령으로 3년차부터 연 5%, 12년차 이상은 50%까지 경감합니다.</p>
+          </div>
+
+          <div class="field">
+            <span class="field-label" id="lbl-t1-half">등록 시기</span>
+            <div class="chips" id="t1-half" role="group" aria-labelledby="lbl-t1-half">
+              <button type="button" class="chip" data-half="h1" aria-pressed="true">상반기 (1~6월)</button>
+              <button type="button" class="chip" data-half="h2" aria-pressed="false">하반기 (7~12월)</button>
+            </div>
+            <p class="help">하반기 등록 차는 1기분(1~6월) 차령을 1년 적게 봅니다(시행령 §122).</p>
+          </div>
+
+          <div class="field">
+            <span class="field-label" id="lbl-t1-month">연납 시기</span>
+            <div class="chips" id="t1-month" role="group" aria-labelledby="lbl-t1-month">
+              <button type="button" class="chip" data-month="1" aria-pressed="true">1월</button>
+              <button type="button" class="chip" data-month="3" aria-pressed="false">3월</button>
+              <button type="button" class="chip" data-month="6" aria-pressed="false">6월</button>
+              <button type="button" class="chip" data-month="9" aria-pressed="false">9월</button>
+            </div>
+            <p class="help" id="t1-month-help">2027.1.16 ~ 2.1 (1.31 일요일 → 2.1) 기준</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="col">
+        <div class="panel">
+          <p class="result-label" id="t1-hero-label">1월 연납 납부액 (지방교육세 포함)</p>
+          <p class="result-num" id="t1-hero">421,350원</p>
+          <p class="result-sub" id="t1-hero-sub">정기분 441,550원 대비 20,200원 절약 · 공제율 4.58%</p>
+          <div class="stat-grid">
+            <div class="stat">
+              <div class="stat-k">연납 공제액 (자동차세)</div>
+              <div class="stat-v" id="t1-deduct">−15,540원</div>
+            </div>
+            <div class="stat">
+              <div class="stat-k">납부할 지방교육세</div>
+              <div class="stat-v" id="t1-edu">97,230원</div>
+            </div>
+          </div>
+          <div class="rows">
+            <div class="row"><span class="row-k" id="t1-base-k">기본 연세액 (1,998cc × 200원)</span><span class="row-v" id="t1-base">399,600원</span></div>
+            <div class="row"><span class="row-k" id="t1-reduction-k">차령 경감 (5년차 · 15%)</span><span class="row-v" id="t1-reduction">−59,940원</span></div>
+            <div class="row"><span class="row-k">자동차세 연세액</span><span class="row-v" id="t1-annual">339,660원</span></div>
+            <div class="row"><span class="row-k">지방교육세 (30%)</span><span class="row-v" id="t1-edu-row">101,890원</span></div>
+            <div class="row"><span class="row-k" id="t1-normal-k">정기분 합계 (6월·12월 각 약 220,770원)</span><span class="row-v" id="t1-normal">441,550원</span></div>
+          </div>
+          <p class="note" id="t1-note"></p>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head"><h2>연납 시기별 비교</h2></div>
+          <div class="cmp-base">
+            <span class="row-k">정기분으로 나눠 낼 때 (6월·12월)</span>
+            <span class="row-v" id="t1-cmp-normal">441,550원</span>
+          </div>
+          <div class="cmp-list" id="t1-cmp"></div>
+          <p class="help">연납 시기를 누르면 위 계산이 그 시기로 바뀝니다. 6월·9월 연납은 1기분을 정기 납부한 뒤 2기분만 미리 내는 경우입니다.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── 탭 2: 취등록세 ────────────────────────────────────── -->
+  <section class="tab-panel" id="panel-acq" role="tabpanel" aria-labelledby="tab-acq" hidden>
+    <div class="layout">
+      <div class="col">
+        <div class="panel">
+          <div class="panel-head"><h2><span class="step">1</span> 차량 정보</h2></div>
+
+          <div class="field">
+            <span class="field-label" id="lbl-t2-kind">취득 구분</span>
+            <div class="chips" id="t2-kind" role="group" aria-labelledby="lbl-t2-kind">
+              <button type="button" class="chip" data-kind="new" aria-pressed="true">신차</button>
+              <button type="button" class="chip" data-kind="middle" aria-pressed="false">중고차</button>
+            </div>
+          </div>
+
+          <div class="field">
+            <span class="field-label" id="lbl-t2-vat">가격 기준</span>
+            <div class="chips" id="t2-vat" role="group" aria-labelledby="lbl-t2-vat">
+              <button type="button" class="chip" data-vat="incl" aria-pressed="true">부가세 포함</button>
+              <button type="button" class="chip" data-vat="excl" aria-pressed="false">공급가액</button>
+            </div>
+          </div>
+
+          <div class="field">
+            <label class="field-label" for="t2-price" id="t2-price-label">차량 가격</label>
+            <div class="input-wrap">
+              <input id="t2-price" type="number" inputmode="numeric" min="0" step="10000" value="33000000">
+              <span class="unit">원</span>
+            </div>
+            <p class="help" id="t2-price-help">부가세 포함 금액을 입력하면 공급가액(÷1.1)으로 과세표준을 계산합니다.</p>
+          </div>
+
+          <div class="field">
+            <span class="field-label" id="lbl-t2-type">차종</span>
+            <div class="chips" id="t2-type" role="group" aria-labelledby="lbl-t2-type">
+              <button type="button" class="chip" data-type="sedan" aria-pressed="true">일반 승용</button>
+              <button type="button" class="chip" data-type="compact" aria-pressed="false">경차</button>
+              <button type="button" class="chip" data-type="ev" aria-pressed="false">전기차</button>
+              <button type="button" class="chip" data-type="hydrogen" aria-pressed="false">수소차</button>
+              <button type="button" class="chip" data-type="hybrid" aria-pressed="false">하이브리드</button>
+              <button type="button" class="chip" data-type="van" aria-pressed="false">승합·화물</button>
+            </div>
+          </div>
+
+          <div class="field">
+            <span class="field-label" id="lbl-t2-use">용도</span>
+            <div class="chips" id="t2-use" role="group" aria-labelledby="lbl-t2-use">
+              <button type="button" class="chip" data-use="private" aria-pressed="true">자가용 (비영업)</button>
+              <button type="button" class="chip" data-use="biz" aria-pressed="false">영업용</button>
+            </div>
+          </div>
+
+          <div class="field" id="t2-ev-mode-field" hidden>
+            <span class="field-label" id="lbl-t2-ev">전기차 감면 적용 (2027년)</span>
+            <div class="chips" id="t2-ev-mode" role="group" aria-labelledby="lbl-t2-ev">
+              <button type="button" class="chip" data-ev="90" aria-pressed="true">90만 원 (가결안·공포 시)</button>
+              <button type="button" class="chip" data-ev="0" aria-pressed="false">0원 (공포 불발 시)</button>
+            </div>
+            <p class="help">감면 연장안(2029년까지, 2027년 90만 원)은 2026-12-29 국회 가결 후 12-31 기준 공포 전입니다.</p>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head"><h2><span class="step">2</span> 등록 부대비용 (선택)</h2></div>
+          <div class="field">
+            <label class="field-label" for="t2-bond">공채 즉시매도 할인 부담</label>
+            <div class="input-wrap">
+              <input id="t2-bond" type="number" inputmode="numeric" min="0" step="1000" placeholder="모르면 비워두세요">
+              <span class="unit">원</span>
+            </div>
+            <p class="help">도시철도채권·지역개발채권을 사자마자 팔 때의 손실액. 지역·배기량별로 달라 직접 입력합니다. 참고(2026-12): 서울 신규 1,600~2,000cc 미만 12%·2,000cc 이상 20%(1,600cc 미만 면제), 경기 8%·12%, 즉시매도 할인율 6.5% 안팎. 예: 과세표준 3,000만 원·서울 12% → 매입 360만 원 × 6.5% ≈ 234,000원.</p>
+          </div>
+          <div class="field">
+            <label class="field-label" for="t2-fees">번호판·인지·증지 등 부대비</label>
+            <div class="input-wrap">
+              <input id="t2-fees" type="number" inputmode="numeric" min="0" step="1000" value="35000">
+              <span class="unit">원</span>
+            </div>
+            <p class="help">신차 서울 기준 번호판 30,000 + 인지 3,000 + 증지 2,000 = 35,000원(2026-12-21 인상). 중고차 번호 유지 시 인지·증지 약 4,000원.</p>
+          </div>
+          <div class="field">
+            <label class="field-label" for="t2-agency">등록 대행료</label>
+            <div class="input-wrap">
+              <input id="t2-agency" type="number" inputmode="numeric" min="0" step="1000" placeholder="직접 등록이면 0">
+              <span class="unit">원</span>
+            </div>
+            <p class="help">직접 등록하면 0원. 대행사·딜러에 맡기면 업체마다 다릅니다.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="col">
+        <div class="panel">
+          <p class="result-label">납부할 취득세</p>
+          <p class="result-num" id="t2-tax">2,100,000원</p>
+          <p class="result-sub" id="t2-tax-sub">산출 2,100,000원 · 과세표준 대비 7.00%</p>
+          <div class="rows">
+            <div class="row"><span class="row-k">입력한 차량 가격</span><span class="row-v" id="t2-price-row">33,000,000원</span></div>
+            <div class="row"><span class="row-k" id="t2-base-k">과세표준 (부가세 제외 공급가액)</span><span class="row-v" id="t2-base">30,000,000원</span></div>
+            <div class="row"><span class="row-k">적용 세율</span><span class="row-v" id="t2-rate">7% · 일반 승용 · 비영업용</span></div>
+            <div class="row"><span class="row-k">산출 취득세</span><span class="row-v" id="t2-gross">2,100,000원</span></div>
+            <div class="row"><span class="row-k" id="t2-relief-label">감면액 (해당 없음)</span><span class="row-v" id="t2-relief">0원</span></div>
+            <div class="row"><span class="row-k">공채 즉시매도 부담</span><span class="row-v" id="t2-bond-row">0원</span></div>
+            <div class="row"><span class="row-k">번호판·인지·증지 등</span><span class="row-v" id="t2-fees-row">35,000원</span></div>
+            <div class="row"><span class="row-k">등록 대행료</span><span class="row-v" id="t2-agency-row">0원</span></div>
+            <div class="row is-total"><span class="row-k">예상 총 등록비용 (취득세+부대비)</span><span class="row-v" id="t2-total">2,135,000원</span></div>
+          </div>
+          <p class="note" id="t2-note"></p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── 탭 3: 월 유지비 ───────────────────────────────────── -->
+  <section class="tab-panel" id="panel-keep" role="tabpanel" aria-labelledby="tab-keep" hidden>
+    <div class="layout">
+      <div class="col">
+        <div class="panel">
+          <div class="panel-head"><h2><span class="step">1</span> 월·연 비용 입력</h2></div>
+          <div class="field">
+            <label class="field-label" for="t3-km">월 주행거리</label>
+            <div class="input-wrap">
+              <input id="t3-km" type="number" inputmode="numeric" min="0" step="50" value="1000">
+              <span class="unit">km</span>
+            </div>
+          </div>
+          <div class="field">
+            <label class="field-label" for="t3-ins">연 자동차보험료</label>
+            <div class="input-wrap">
+              <input id="t3-ins" type="number" inputmode="numeric" min="0" step="10000" value="700000">
+              <span class="unit">원</span>
+            </div>
+            <p class="help">12로 나눠 월 보험료로 환산합니다.</p>
+          </div>
+          <div class="field">
+            <label class="field-label" for="t3-fuel">월 유류비·충전비</label>
+            <div class="input-wrap">
+              <input id="t3-fuel" type="number" inputmode="numeric" min="0" step="5000" value="100000">
+              <span class="unit">원</span>
+            </div>
+          </div>
+          <div class="field">
+            <label class="field-label" for="t3-maint">월 정비·소모품비</label>
+            <div class="input-wrap">
+              <input id="t3-maint" type="number" inputmode="numeric" min="0" step="5000" value="40000">
+              <span class="unit">원</span>
+            </div>
+            <p class="help">엔진오일·타이어·소모품·수리비 평균.</p>
+          </div>
+          <div class="field">
+            <label class="field-label" for="t3-park">월 주차·세차·통행료</label>
+            <div class="input-wrap">
+              <input id="t3-park" type="number" inputmode="numeric" min="0" step="5000" value="20000">
+              <span class="unit">원</span>
+            </div>
+          </div>
+          <p class="help">자동차세는 탭1에서 입력한 차종·배기량·등록연도 기준으로 자동 반영됩니다.</p>
+        </div>
+      </div>
+
+      <div class="col">
+        <div class="panel">
+          <p class="result-label">월 총 유지비</p>
+          <p class="result-num" id="t3-hero">265,825원</p>
+          <p class="result-sub" id="t3-hero-sub">연 3,189,900원 · 1km당 266원</p>
+
+          <div class="bar" id="t3-bar" aria-hidden="true">
+            <span class="c-tax" id="t3-seg-tax"></span>
+            <span class="c-ins" id="t3-seg-ins"></span>
+            <span class="c-fuel" id="t3-seg-fuel"></span>
+            <span class="c-maint" id="t3-seg-maint"></span>
+            <span class="c-park" id="t3-seg-park"></span>
+          </div>
+          <div class="legend" id="t3-legend"></div>
+
+          <div class="rows">
+            <div class="row"><span class="row-k">월 자동차세 (탭1 연세액 ÷ 12)</span><span class="row-v" id="t3-tax">36,796원</span></div>
+            <div class="row"><span class="row-k">월 보험료 (연 ÷ 12)</span><span class="row-v" id="t3-ins-m">58,333원</span></div>
+            <div class="row"><span class="row-k">월 유류비·충전비</span><span class="row-v" id="t3-fuel-m">100,000원</span></div>
+            <div class="row"><span class="row-k">월 정비·소모품비</span><span class="row-v" id="t3-maint-m">40,000원</span></div>
+            <div class="row"><span class="row-k">월 주차·세차·통행료</span><span class="row-v" id="t3-park-m">20,000원</span></div>
+            <div class="row"><span class="row-k">연 총 유지비</span><span class="row-v" id="t3-annual">3,189,900원</span></div>
+            <div class="row is-total"><span class="row-k">1km당 비용</span><span class="row-v" id="t3-perkm">266원</span></div>
+          </div>
+          <p class="note" id="t3-note"></p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── 기준일 및 참고 안내 ───────────────────────────────── -->
+  <section class="panel ref" aria-labelledby="ref-title">
+    <div class="panel-head"><h2 id="ref-title">기준일 및 참고 안내</h2></div>
+    <p class="ref-meta">기준일 <strong>2026-12-31(KST)</strong> · 근거: 지방세법(2027-01-01 시행 조문) · 지방세법 시행령(대통령령 제37050호) · 지방세특례제한법(현행 및 2026-12-29 국회 가결 대안 2224184) · 조세특례제한법(법률 제22152호)</p>
+
+    <div class="ref-row"><span class="ref-k">자동차세 세율 (비영업 승용)</span><span class="ref-v">1,000cc 이하 80원 · 1,600cc 이하 140원 · 1,600cc 초과 200원 (cc당 연세액)</span><span class="tag ok">확정</span></div>
+    <div class="ref-row"><span class="ref-k">지방교육세</span><span class="ref-v">비영업용 승용 자동차세의 30% (전기차 포함)</span><span class="tag ok">확정</span></div>
+    <div class="ref-row"><span class="ref-k">차령 경감</span><span class="ref-v">3년차부터 매년 5%, 12년차 이상 50% (하반기 등록은 1기분 차령 1년 적게)</span><span class="tag ok">확정</span></div>
+    <div class="ref-row"><span class="ref-k">전기차 자동차세</span><span class="ref-v">연 100,000원 정액 + 지방교육세 30% (차령 경감 없음)</span><span class="tag ok">확정</span></div>
+    <div class="ref-row"><span class="ref-k">연납 공제 이자율</span><span class="ref-v">연 5% (지방세법 시행령 §125⑥, 적용 기한 없음)</span><span class="tag ok">확정</span></div>
+    <div class="ref-row"><span class="ref-k">1월 연납</span><span class="ref-v">1.16~2.1 (1.31 일요일) · 연세액 × 334/365 × 5% ≈ 4.58%</span><span class="tag warn">지자체 안내 확인</span></div>
+    <div class="ref-row"><span class="ref-k">3월 연납</span><span class="ref-v">3.16~3.31 · 연세액 × 275/365 × 5% ≈ 3.77%</span><span class="tag ok">현행 시행령</span></div>
+    <div class="ref-row"><span class="ref-k">6월 연납</span><span class="ref-v">6.16~6.30 · 제2기분 × 5% ≈ 2.50%</span><span class="tag ok">현행 시행령</span></div>
+    <div class="ref-row"><span class="ref-k">9월 연납</span><span class="ref-v">9.16~9.30 · 제2기분 × 92/184 × 5% ≈ 1.25%</span><span class="tag ok">현행 시행령</span></div>
+    <div class="ref-row"><span class="ref-k">취득세율</span><span class="ref-v">비영업 승용 7% · 경차 4% · 승합·화물 5% · 영업용 4% (부가세 제외 가액 기준)</span><span class="tag ok">확정</span></div>
+    <div class="ref-row"><span class="ref-k">경차 취득세 감면</span><span class="ref-v">세율 4% + 취득세 75만 원까지 감면 (2027-12-31까지)</span><span class="tag ok">확정</span></div>
+    <div class="ref-row"><span class="ref-k">전기차 취득세 감면</span><span class="ref-v">2027년 90만 원 (2028~2029년 70만 원, 2029-12-31까지 연장안)</span><span class="tag warn">국회 가결·공포 전</span></div>
+    <div class="ref-row"><span class="ref-k">수소전기차 감면</span><span class="ref-v">취득세 140만 원까지 감면 (2027-12-31까지)</span><span class="tag ok">확정</span></div>
+    <div class="ref-row"><span class="ref-k">하이브리드</span><span class="ref-v">취득세 감면 종료(2024-12-31) · 개별소비세 감면 종료(2026-12-31 반출분까지)</span><span class="tag off">종료</span></div>
+    <div class="ref-row"><span class="ref-k">취득세 부가세목</span><span class="ref-v">비영업용 승용 취득세에는 지방교육세·농어촌특별세가 붙지 않음</span><span class="tag ok">확정</span></div>
+    <div class="ref-row"><span class="ref-k">자동차세 과세기준</span><span class="ref-v">2027년 배기량→차량가격 개편은 확정된 개정 없음</span><span class="tag off">해당 없음</span></div>
+    <div class="ref-row"><span class="ref-k">장기렌터카 세율</span><span class="ref-v">개정안(의안 2224180) 2026-12-29 본회의 표결 불발·계류 → 2027년 자가용 세금 변화 없음</span><span class="tag off">계류</span></div>
+
+    <details class="ref-more">
+      <summary>연납 공제 계산식·출처 자세히 보기</summary>
+      <ul>
+        <li>1월·3월: 연세액 × (납부기한 다음 날부터 12월 31일까지 일수 ÷ 365) × 5% — 2027년 334일(1월) / 275일(3월)</li>
+        <li>6월: 제2기분 세액 × 5% · 9월: 제2기분 세액 × (92 ÷ 184) × 5%</li>
+        <li>공제 후 자동차세의 30%로 지방교육세를 다시 계산하므로 절약액은 공제액의 1.3배</li>
+        <li>공제액·납부액은 10원 미만 절사(지방세기본법 §59). 1월 31일이 일요일이라 지방세기본법 §24에 따라 2월 1일까지이며, 남은 일수를 333일로 보는 해석 여지가 있어 하루치(연세액 40만 원 기준 약 55원) 차이가 날 수 있습니다.</li>
+        <li>연세액(본세)이 10만 원 이하인 차(전기차 등)는 지자체가 6월에 한꺼번에 고지할 수 있고, 이때는 2기분의 5%만 공제합니다.</li>
+        <li>지자체 조례로 자동차세 표준세율의 50%까지 초과해 정할 수 있어 실제 고지액은 다를 수 있습니다.</li>
+        <li>전기차 취득세 감면은 2026-12-29 국회 본회의 가결(재석 231·찬성 231) 후 2026-12-31 기준 공포 전입니다. 12월 31일 안에 공포되지 않으면 2027-01-01 취득분부터 감면이 0원이 됩니다. 취득일은 인도일과 계약서상 잔금지급일 중 빠른 날입니다(시행령 §20③).</li>
+        <li>중고차 취득세는 신고가가 시가표준액보다 낮으면 시가표준액으로 과세합니다(지방세법 §10의5). 취득가액 50만 원 이하는 면세(§17).</li>
+        <li>출처: 국가법령정보센터(law.go.kr) · 위택스(wetax.go.kr) · 자동차365(car365.go.kr) · 행정안전부·지자체 2027년 연납 안내(부산광역시 2026-12-03, 공주시 2026-12-28 등)</li>
+      </ul>
+    </details>
+    <p class="ref-fine">법령 기준 추정 계산이며 실제 고지액·신고액과 10원 단위 또는 지자체 조례에 따라 다를 수 있습니다. 최종 금액은 위택스·관할 시·군·구청·자동차등록사업소에서 확인하세요.</p>
+  </section>
+</div>
+
+<script>
+(function(){
+  'use strict';
+
+  var DEFAULTS = {
+    body: 'sedan', cc: 1998, year: 2023, half: 'h1', month: 1,
+    kind: 'new', vat: 'incl', price: 33000000, type: 'sedan', use: 'private', evMode: '90',
+    bond: 0, fees: 35000, agency: 0,
+    km: 1000, ins: 700000, fuel: 100000, maint: 40000, park: 20000
+  };
+  var ENUMS = {
+    body: ['sedan', 'compact', 'ev'],
+    half: ['h1', 'h2'],
+    kind: ['new', 'middle'],
+    vat: ['incl', 'excl'],
+    type: ['sedan', 'compact', 'ev', 'hydrogen', 'hybrid', 'van'],
+    use: ['private', 'biz'],
+    evMode: ['90', '0']
+  };
+  var ACQ_TYPES = {
+    sedan: { name: '일반 승용', ratePct: 7 },
+    compact: { name: '경차', ratePct: 4 },
+    ev: { name: '전기차', ratePct: 7 },
+    hydrogen: { name: '수소전기차', ratePct: 7 },
+    hybrid: { name: '하이브리드', ratePct: 7 },
+    van: { name: '승합·화물', ratePct: 5 }
+  };
+  var MONTH_META = {
+    1: { label: '1월 연납', period: '2027.1.16 ~ 2.1 (1.31 일요일 → 2.1)', basis: '2.1~12.31 334일' },
+    3: { label: '3월 연납', period: '2027.3.16 ~ 3.31', basis: '4.1~12.31 275일' },
+    6: { label: '6월 연납', period: '2027.6.16 ~ 6.30', basis: '제2기분 전액' },
+    9: { label: '9월 연납', period: '2027.9.16 ~ 9.30', basis: '제2기분 중 92일' }
+  };
+  var KEEP_ITEMS = [
+    { key: 'tax', name: '자동차세', cls: 'c-tax' },
+    { key: 'ins', name: '보험료', cls: 'c-ins' },
+    { key: 'fuel', name: '유류비·충전비', cls: 'c-fuel' },
+    { key: 'maint', name: '정비·소모품', cls: 'c-maint' },
+    { key: 'park', name: '주차·세차·통행료', cls: 'c-park' }
+  ];
+
+  var state = {};
+  for (var k0 in DEFAULTS) state[k0] = DEFAULTS[k0];
+
+  function $(id){ return document.getElementById(id); }
+  function floor10Div(numer, denom){ return Math.floor(numer / denom) * 10; }
+  function fmt(n){
+    var neg = n < 0;
+    var s = Math.round(Math.abs(n)).toLocaleString('ko-KR');
+    return (neg ? '-' : '') + s;
+  }
+  function numOr0(el){
+    var v = parseFloat(el.value);
+    return (isFinite(v) && v > 0) ? v : 0;
+  }
+
+  /* ── 저장 (localStorage, 실패해도 계산은 계속) ── */
+  function loadState(){
+    for (var k in DEFAULTS){
+      var raw = null;
+      try { raw = window.localStorage.getItem('carTax2027.' + k); } catch (e) { raw = null; }
+      if (raw === null || raw === undefined) continue;
+      if (typeof DEFAULTS[k] === 'number'){
+        var n = Number(raw);
+        if (isFinite(n) && n >= 0) state[k] = n;
+      } else {
+        state[k] = raw;
+      }
+    }
+    for (var e in ENUMS){
+      if (ENUMS[e].indexOf(state[e]) < 0) state[e] = DEFAULTS[e];
+    }
+    if ([1, 3, 6, 9].indexOf(state.month) < 0) state.month = 1;
+    state.year = Math.min(2027, Math.max(2000, Math.round(state.year)));
+  }
+  function saveKey(k){
+    try { window.localStorage.setItem('carTax2027.' + k, String(state[k])); } catch (e) {}
+  }
+
+  /* ── 자동차세 계산 ── */
+  function reductionPct(age){
+    if (age < 3) return 0;
+    return (Math.min(age, 12) - 2) * 5;
+  }
+  function computeTax(){
+    var isEv = state.body === 'ev';
+    var rawCc = Math.max(0, Math.floor(state.cc));
+    var cc = state.body === 'compact' ? Math.min(rawCc, 1000) : rawCc;
+    var baseRate = 0, baseAnnual = 0;
+    if (isEv){
+      baseAnnual = 100000;
+    } else {
+      baseRate = cc <= 1000 ? 80 : (cc <= 1600 ? 140 : 200);
+      baseAnnual = cc * baseRate;
+    }
+    var year = Math.min(2027, Math.max(2000, Math.floor(state.year)));
+    var age2 = 2027 - year + 1;
+    var age1 = state.half === 'h1' ? age2 : 2027 - year;
+    var p1 = isEv ? 0 : reductionPct(age1);
+    var p2 = isEv ? 0 : reductionPct(age2);
+    function gibun(age){
+      var halfBase = baseAnnual / 2;
+      if (isEv) return Math.floor(halfBase);
+      var p = reductionPct(age);
+      if (p === 0) return Math.floor(halfBase);
+      var n = Math.min(age, 12);
+      return Math.floor(halfBase - (halfBase * 5 * (n - 2)) / 100);
+    }
+    var g1 = gibun(age1), g2 = gibun(age2);
+    var annualTax = g1 + g2;
+    var eduAnnual = floor10Div(annualTax * 3, 100);
+    var normalTotal = annualTax + eduAnnual;
+    var res = {
+      isEv: isEv, rawCc: rawCc, cc: cc, baseRate: baseRate, baseAnnual: baseAnnual,
+      year: year, age1: age1, age2: age2, p1: p1, p2: p2, g1: g1, g2: g2,
+      annualTax: annualTax, eduAnnual: eduAnnual, normalTotal: normalTotal, months: {}
+    };
+    [1, 3, 6, 9].forEach(function(m){
+      var ded, taxAfter, eduAfter, total;
+      if (m === 1 || m === 3){
+        var days = m === 1 ? 334 : 275;
+        ded = floor10Div(annualTax * days * 5, 365000);
+        taxAfter = annualTax - ded;
+        eduAfter = floor10Div(taxAfter * 3, 100);
+        total = taxAfter + eduAfter;
+      } else {
+        ded = (m === 6) ? floor10Div(g2 * 5, 100) : floor10Div(g2 * 92 * 5, 184000);
+        var g2After = g2 - ded;
+        var edu1 = floor10Div(g1 * 3, 100);
+        var edu2 = floor10Div(g2After * 3, 100);
+        taxAfter = annualTax - ded;
+        eduAfter = edu1 + edu2;
+        total = g1 + edu1 + g2After + edu2;
+      }
+      res.months[m] = {
+        ded: ded, taxAfter: taxAfter, eduAfter: eduAfter, total: total,
+        saving: normalTotal - total, eff: annualTax > 0 ? ded / annualTax : 0
+      };
+    });
+    return res;
+  }
+
+  /* ── 취득세 계산 ── */
+  function computeAcq(){
+    var price = Math.max(0, Math.round(state.price));
+    var type = ACQ_TYPES[state.type] || ACQ_TYPES.sedan;
+    var ratePct = type.ratePct;
+    if (state.use === 'biz') ratePct = 4;
+    var base, baseLabel, baseShort;
+    if (state.kind === 'new'){
+      if (state.vat === 'incl'){
+        base = Math.floor(price * 10 / 11);
+        baseLabel = '과세표준 (부가세 제외 공급가액)';
+        baseShort = '부가세 포함 가격 ÷ 1.1';
+      } else {
+        base = price;
+        baseLabel = '과세표준 (공급가액)';
+        baseShort = '부가세 제외 공급가액';
+      }
+    } else {
+      base = price;
+      baseLabel = '과세표준 (취득가액)';
+      baseShort = '시가표준액보다 낮으면 시가표준액 기준';
+    }
+    var gross = base <= 500000 ? 0 : Math.floor(base * ratePct / 1000) * 10;
+    var cap = 0, capName = '';
+    if (state.use !== 'biz' && base > 500000){
+      if (state.type === 'compact'){ cap = 750000; capName = '경차 감면 (75만 원까지)'; }
+      else if (state.type === 'ev'){
+        cap = state.evMode === '90' ? 900000 : 0;
+        capName = state.evMode === '90' ? '전기차 감면 (2027년 90만 원)' : '전기차 감면 (공포 불발 시 0원)';
+      }
+      else if (state.type === 'hydrogen'){ cap = 1400000; capName = '수소전기차 감면 (140만 원까지)'; }
+    }
+    var relief = cap > 0 ? Math.min(gross, cap) : 0;
+    var tax = gross - relief;
+    var bond = Math.max(0, Math.round(state.bond || 0));
+    var fees = Math.max(0, Math.round(state.fees || 0));
+    var agency = Math.max(0, Math.round(state.agency || 0));
+    return {
+      price: price, base: base, baseLabel: baseLabel, baseShort: baseShort, ratePct: ratePct,
+      gross: gross, cap: cap, capName: capName, relief: relief, tax: tax,
+      bond: bond, fees: fees, agency: agency, total: tax + bond + fees + agency,
+      typeName: type.name, effRate: base > 0 ? tax / base : 0
+    };
+  }
+
+  /* ── 비교 카드·범례 DOM (한 번만 생성) ── */
+  var cmpRefs = [];
+  var legendRefs = [];
+  function buildDynamic(){
+    var wrap = $('t1-cmp');
+    [1, 3, 6, 9].forEach(function(mm){
+      var b = document.createElement('button');
+      b.type = 'button'; b.className = 'cmp-card'; b.setAttribute('data-month', String(mm)); b.setAttribute('aria-pressed', 'false');
+      var head = document.createElement('span'); head.className = 'cmp-head';
+      var title = document.createElement('span'); title.className = 'cmp-title';
+      var badge = document.createElement('span'); badge.className = 'cmp-badge';
+      head.appendChild(title); head.appendChild(badge);
+      var period = document.createElement('span'); period.className = 'cmp-period';
+      var main = document.createElement('span'); main.className = 'cmp-main';
+      var sub = document.createElement('span'); sub.className = 'cmp-sub';
+      b.appendChild(head); b.appendChild(period); b.appendChild(main); b.appendChild(sub);
+      wrap.appendChild(b);
+      cmpRefs.push({ month: mm, btn: b, title: title, badge: badge, period: period, main: main, sub: sub });
+    });
+    var lg = $('t3-legend');
+    KEEP_ITEMS.forEach(function(it){
+      var row = document.createElement('div'); row.className = 'legend-row';
+      var sw = document.createElement('span'); sw.className = 'swatch ' + it.cls;
+      var nm = document.createElement('span'); nm.className = 'legend-name'; nm.textContent = it.name;
+      var val = document.createElement('span'); val.className = 'legend-val';
+      var pct = document.createElement('span'); pct.className = 'legend-pct';
+      row.appendChild(sw); row.appendChild(nm); row.appendChild(val); row.appendChild(pct);
+      lg.appendChild(row);
+      legendRefs.push({ key: it.key, val: val, pct: pct });
+    });
+  }
+
+  /* ── 렌더: 탭1 ── */
+  function renderTax(t){
+    $('t1-cc-field').hidden = t.isEv;
+    $('t1-ev-note').hidden = !t.isEv;
+
+    var meta = MONTH_META[state.month];
+    $('t1-month-help').textContent = meta.period + ' · ' + meta.basis + ' 기준';
+
+    $('t1-base-k').textContent = t.isEv ? '기본 연세액 (전기차 정액 100,000원)'
+      : '기본 연세액 (' + fmt(t.cc) + 'cc × ' + t.baseRate + '원)';
+    $('t1-base').textContent = fmt(t.baseAnnual) + '원';
+
+    if (t.isEv){
+      $('t1-reduction-k').textContent = '차령 경감 (전기차 해당 없음)';
+      $('t1-reduction').textContent = '0원';
+    } else if (t.p1 === t.p2){
+      $('t1-reduction-k').textContent = '차령 경감 (' + t.age2 + '년차' + (t.p2 > 0 ? ' · ' + t.p2 + '%' : ' · 3년차부터') + ')';
+      $('t1-reduction').textContent = t.p2 > 0 ? fmt(-(t.baseAnnual - t.annualTax)) + '원' : '0원';
+    } else {
+      $('t1-reduction-k').textContent = '차령 경감 (1기 ' + t.age1 + '년차 ' + t.p1 + '% · 2기 ' + t.age2 + '년차 ' + t.p2 + '%)';
+      $('t1-reduction').textContent = fmt(-(t.baseAnnual - t.annualTax)) + '원';
+    }
+    $('t1-annual').textContent = fmt(t.annualTax) + '원';
+    $('t1-edu-row').textContent = fmt(t.eduAnnual) + '원';
+    var halfEach = floor10Div(t.normalTotal, 20);
+    $('t1-normal-k').textContent = '정기분 합계 (6월·12월 각 약 ' + fmt(halfEach) + '원)';
+    $('t1-normal').textContent = fmt(t.normalTotal) + '원';
+    $('t1-cmp-normal').textContent = fmt(t.normalTotal) + '원';
+
+    var m = t.months[state.month];
+    $('t1-hero-label').textContent = meta.label + ' 납부액 (지방교육세 포함)';
+    $('t1-hero').textContent = fmt(m.total) + '원';
+    $('t1-hero-sub').textContent = '정기분 ' + fmt(t.normalTotal) + '원 대비 ' + fmt(m.saving) + '원 절약 · 공제율 ' + (m.eff * 100).toFixed(2) + '%';
+    $('t1-deduct').textContent = (m.ded > 0 ? '-' : '') + fmt(m.ded) + '원';
+    $('t1-edu').textContent = fmt(m.eduAfter) + '원';
+
+    var notes = [];
+    if (t.isEv){
+      notes.push('전기차는 연 100,000원 정액(지방교육세 30% 포함)이고 차령 경감이 없습니다. 연세액(본세)이 10만 원 이하라 지자체가 6월에 한꺼번에 고지할 수 있으며, 이때는 2기분의 5%만 공제됩니다.');
+    }
+    if (state.body === 'compact' && t.rawCc > 1000){
+      notes.push('경차는 1,000cc 이하 기준이라 1,000cc로 계산했습니다.');
+    }
+    if (!t.isEv && t.p1 !== t.p2){
+      notes.push('하반기(7~12월) 등록 차는 1기분 차령을 1년 적게 계산합니다(시행령 §122).');
+    }
+    if (state.month === 1){
+      notes.push('2027년 1월 31일은 일요일이라 기한이 2월 1일(월)까지입니다. 공제액·납부액은 10원 미만 절사하며, 공제 후 자동차세의 30%로 지방교육세도 함께 줄어듭니다.');
+    } else if (state.month === 3){
+      notes.push('3월 연납은 4월 1일부터 12월 31일까지 275일분에 5%를 적용합니다. 공제액·납부액은 10원 미만 절사합니다.');
+    } else if (state.month === 6){
+      notes.push('6월 연납은 1기분(1~6월분)을 정기 납부한 뒤 제2기분(7~12월분)만 미리 내며, 제2기분의 5%를 공제합니다.');
+    } else {
+      notes.push('9월 연납은 1기분을 정기 납부한 뒤 제2기분 중 10~12월분(92일)에만 5%를 적용합니다.');
+    }
+    notes.push('지자체 조례·끝수 처리에 따라 실제 고지서 금액은 10원 안팎 다를 수 있습니다.');
+    $('t1-note').textContent = notes.join('\n');
+
+    cmpRefs.forEach(function(r){
+      var d = t.months[r.month];
+      var mm = MONTH_META[r.month];
+      var selected = state.month === r.month;
+      r.title.textContent = mm.label;
+      var badgeText = r.month === 1 ? (selected ? '선택됨 · 최대 절세' : '최대 절세') : (selected ? '선택됨' : '');
+      r.badge.textContent = badgeText;
+      r.badge.hidden = !badgeText;
+      r.period.textContent = mm.period;
+      r.main.textContent = fmt(d.total) + '원';
+      r.sub.textContent = '공제 ' + fmt(d.ded) + '원 · 절약 ' + fmt(d.saving) + '원 (' + (d.eff * 100).toFixed(2) + '%)';
+      r.btn.setAttribute('aria-pressed', selected ? 'true' : 'false');
+    });
+  }
+
+  /* ── 렌더: 탭2 ── */
+  function renderAcq(){
+    var a = computeAcq();
+    var isNew = state.kind === 'new';
+    $('t2-vat').parentElement.hidden = !isNew;
+    $('t2-price-label').textContent = isNew ? '차량 가격' : '취득가액 (신고가)';
+    $('t2-price-help').textContent = isNew
+      ? (state.vat === 'incl' ? '부가세 포함 금액을 입력하면 공급가액(÷1.1)으로 과세표준을 계산합니다.' : '견적서의 공급가액(부가세 제외)을 입력하세요.')
+      : '매매계약서의 취득가액. 신고가가 시가표준액보다 낮으면 시가표준액으로 과세됩니다.';
+    $('t2-ev-mode-field').hidden = !(state.type === 'ev' && state.use !== 'biz');
+
+    $('t2-price-row').textContent = fmt(a.price) + '원';
+    $('t2-base-k').textContent = a.baseLabel;
+    $('t2-base').textContent = fmt(a.base) + '원';
+    $('t2-rate').textContent = a.ratePct + '% · ' + a.typeName + (state.use === 'biz' ? ' · 영업용' : ' · 비영업용');
+    $('t2-gross').textContent = fmt(a.gross) + '원';
+    $('t2-relief-label').textContent = a.capName || '감면액 (해당 없음)';
+    $('t2-relief').textContent = (a.relief > 0 ? '-' : '') + fmt(a.relief) + '원';
+    $('t2-bond-row').textContent = fmt(a.bond) + '원';
+    $('t2-fees-row').textContent = fmt(a.fees) + '원';
+    $('t2-agency-row').textContent = fmt(a.agency) + '원';
+    $('t2-total').textContent = fmt(a.total) + '원';
+
+    $('t2-tax').textContent = fmt(a.tax) + '원';
+    var sub = '산출 ' + fmt(a.gross) + '원';
+    if (a.relief > 0) sub += ' − 감면 ' + fmt(a.relief) + '원';
+    sub += ' · 과세표준 대비 ' + (a.effRate * 100).toFixed(2) + '%';
+    $('t2-tax-sub').textContent = sub;
+
+    var notes = [];
+    if (state.use === 'biz'){
+      notes.push('영업용은 취득세율 4%이며 경차·전기차·수소차 감면은 적용되지 않습니다.');
+    } else if (state.type === 'compact'){
+      notes.push('경차(배기량 1,000cc 미만, 길이 3.6m·너비 1.6m·높이 2.0m 이하)는 세율 4%에 취득세 75만 원까지 감면(2027-12-31까지)됩니다. 취득 후 1년 안에 영업용으로 쓰면 감면액을 추징합니다.');
+    } else if (state.type === 'ev'){
+      notes.push(state.evMode === '90'
+        ? '2027년 전기차 취득세 감면 한도는 90만 원입니다. 2029년까지 연장안이 2026-12-29 국회 본회의를 통과했지만 2026-12-31 기준 공포 전이라, 12월 31일까지 공포되지 않으면 2027-01-01 취득분부터 감면은 0원이 됩니다. 취득일은 인도일과 계약서상 잔금지급일 중 빠른 날입니다.'
+        : '전기차 감면 0원(공포 불발 가정)으로 계산했습니다. 공포되면 2027년 취득분은 90만 원까지 감면됩니다.');
+    } else if (state.type === 'hydrogen'){
+      notes.push('수소전기차는 취득세 140만 원까지 감면됩니다(2027-12-31까지). 수소 화물차는 2028-12-31까지 취득세의 50% 경감입니다.');
+    } else if (state.type === 'hybrid'){
+      notes.push('하이브리드 자동차는 취득세 감면이 없습니다(2024-12-31 종료). 2027년부터는 개별소비세 감면(최대 70만 원)도 종료됐습니다.');
+    } else if (state.type === 'van'){
+      notes.push('승합·화물차(비영업용)는 5%입니다. 경형 승합·화물은 세율 4%에 취득세 전액 면제(2027-12-31까지)이므로 해당되면 관할 등록기관에서 확인하세요.');
+    }
+    if (state.kind === 'middle'){
+      notes.push('중고차 취득세는 신고한 거래가가 시가표준액보다 낮으면 시가표준액을 기준으로 매깁니다(지방세법 §10의5).');
+    }
+    if (a.base > 0 && a.base <= 500000){
+      notes.push('취득가액이 50만 원 이하라 취득세가 면세(0원)입니다(지방세법 §17).');
+    }
+    notes.push('취득세 신고·납부는 취득일부터 60일 이내(등록 신청 전까지)이며, 비영업용 승용 취득세에는 지방교육세·농어촌특별세가 붙지 않습니다.');
+    notes.push('공채(도시철도·지역개발채권)와 번호판·대행료는 지역·업체마다 달라 직접 입력한 값이며, 예상 총 등록비용에 포함했습니다.');
+    $('t2-note').textContent = notes.join('\n');
+  }
+
+  /* ── 렌더: 탭3 ── */
+  function renderKeep(taxRes){
+    var km = Math.max(0, state.km);
+    var vals = {
+      tax: taxRes.normalTotal / 12,
+      ins: Math.max(0, state.ins) / 12,
+      fuel: Math.max(0, state.fuel),
+      maint: Math.max(0, state.maint),
+      park: Math.max(0, state.park)
+    };
+    var totalM = vals.tax + vals.ins + vals.fuel + vals.maint + vals.park;
+    var totalY = totalM * 12;
+    var perKm = km > 0 ? totalM / km : null;
+
+    $('t3-hero').textContent = fmt(totalM) + '원';
+    var sub = '연 ' + fmt(totalY) + '원 · ';
+    if (perKm === null) sub += '1km당 — (월 주행거리를 입력하세요)';
+    else sub += '1km당 ' + Math.round(perKm).toLocaleString('ko-KR') + '원';
+    $('t3-hero-sub').textContent = sub;
+
+    KEEP_ITEMS.forEach(function(it, i){
+      var v = vals[it.key];
+      var pct = totalM > 0 ? (v / totalM) * 100 : 0;
+      var seg = $('t3-seg-' + it.key);
+      seg.style.width = pct.toFixed(3) + '%';
+      legendRefs[i].val.textContent = fmt(v) + '원';
+      legendRefs[i].pct.textContent = pct.toFixed(1) + '%';
+    });
+
+    $('t3-tax').textContent = fmt(vals.tax) + '원';
+    $('t3-ins-m').textContent = fmt(vals.ins) + '원';
+    $('t3-fuel-m').textContent = fmt(vals.fuel) + '원';
+    $('t3-maint-m').textContent = fmt(vals.maint) + '원';
+    $('t3-park-m').textContent = fmt(vals.park) + '원';
+    $('t3-annual').textContent = fmt(totalY) + '원';
+    $('t3-perkm').textContent = perKm === null ? '—' : Math.round(perKm).toLocaleString('ko-KR') + '원';
+
+    var jan = taxRes.months[1];
+    var notes = [];
+    notes.push('자동차세는 탭1의 차종·배기량·등록연도 기준 정기분 연세액(지방교육세 포함) ' + fmt(taxRes.normalTotal) + '원을 12로 나눈 값입니다. 1월 연납 시 연 ' + fmt(jan.saving) + '원을 아낄 수 있습니다.');
+    if (perKm === null) notes.push('월 주행거리를 입력하면 1km당 비용이 계산됩니다.');
+    else notes.push('1km당 비용 = 월 총 유지비 ÷ 월 주행거리. 보험료·유류비·정비비는 입력한 금액 기준의 추정치입니다.');
+    $('t3-note').textContent = notes.join('\n');
+  }
+
+  /* ── 칩 상태·이벤트 ── */
+  function setPressed(sel, attr, val){
+    var btns = document.querySelectorAll(sel + ' button[data-' + attr + ']');
+    for (var i = 0; i < btns.length; i++){
+      btns[i].setAttribute('aria-pressed', btns[i].getAttribute('data-' + attr) === val ? 'true' : 'false');
+    }
+  }
+  function syncChips(){
+    setPressed('#t1-body', 'body', state.body);
+    setPressed('#t1-half', 'half', state.half);
+    setPressed('#t1-month', 'month', String(state.month));
+    setPressed('#t2-kind', 'kind', state.kind);
+    setPressed('#t2-vat', 'vat', state.vat);
+    setPressed('#t2-type', 'type', state.type);
+    setPressed('#t2-use', 'use', state.use);
+    setPressed('#t2-ev-mode', 'ev', state.evMode);
+  }
+  function bindChips(containerId, attr, onPick){
+    var c = $(containerId);
+    c.addEventListener('click', function(ev){
+      var tgt = ev.target;
+      var btn = null;
+      while (tgt && tgt !== c){
+        if (tgt.getAttribute && tgt.getAttribute('data-' + attr) !== null){ btn = tgt; break; }
+        tgt = tgt.parentNode;
+      }
+      if (!btn) return;
+      onPick(btn.getAttribute('data-' + attr));
+    });
+  }
+  function bindNumber(id, key, optional){
+    var el = $(id);
+    el.addEventListener('input', function(){
+      if (optional && el.value === ''){ state[key] = 0; saveKey(key); recalc(); return; }
+      var v = parseFloat(el.value);
+      if (!isFinite(v) || v < 0) v = 0;
+      state[key] = v;
+      saveKey(key);
+      recalc();
+    });
+  }
+
+  function recalc(){
+    var t = computeTax();
+    renderTax(t);
+    renderAcq();
+    renderKeep(t);
+  }
+
+  function selectTab(name, focus){
+    var tabs = Array.prototype.slice.call(document.querySelectorAll('.tab'));
+    tabs.forEach(function(tb){
+      var on = tb.getAttribute('data-tab') === name;
+      tb.setAttribute('aria-selected', on ? 'true' : 'false');
+      tb.tabIndex = on ? 0 : -1;
+      var panel = $(tb.getAttribute('aria-controls'));
+      if (panel) panel.hidden = !on;
+      if (on && focus) tb.focus();
+    });
+  }
+
+  function init(){
+    loadState();
+    buildDynamic();
+
+    var yearSel = $('t1-year');
+    for (var y = 2000; y <= 2027; y++){
+      var o = document.createElement('option');
+      o.value = String(y); o.textContent = y + '년';
+      yearSel.appendChild(o);
+    }
+    $('t1-cc').value = String(state.cc);
+    $('t1-year').value = String(state.year);
+    $('t2-price').value = String(state.price);
+    $('t2-bond').value = state.bond ? String(state.bond) : '';
+    $('t2-fees').value = String(state.fees);
+    $('t2-agency').value = state.agency ? String(state.agency) : '';
+    $('t3-km').value = String(state.km);
+    $('t3-ins').value = String(state.ins);
+    $('t3-fuel').value = String(state.fuel);
+    $('t3-maint').value = String(state.maint);
+    $('t3-park').value = String(state.park);
+
+    bindChips('t1-body', 'body', function(v){ state.body = v; saveKey('body'); syncChips(); recalc(); });
+    bindChips('t1-half', 'half', function(v){ state.half = v; saveKey('half'); syncChips(); recalc(); });
+    bindChips('t1-month', 'month', function(v){ state.month = parseInt(v, 10); saveKey('month'); syncChips(); recalc(); });
+    bindChips('t1-cmp', 'month', function(v){ state.month = parseInt(v, 10); saveKey('month'); syncChips(); recalc(); });
+
+    bindChips('t2-kind', 'kind', function(v){
+      if (state.kind === v) return;
+      var wasDefaultFees = (state.fees === 35000 || state.fees === 4000 || state.fees === 0);
+      state.kind = v; saveKey('kind');
+      if (wasDefaultFees){
+        state.fees = (v === 'new') ? 35000 : 4000;
+        saveKey('fees');
+        $('t2-fees').value = String(state.fees);
+      }
+      syncChips(); recalc();
+    });
+    bindChips('t2-vat', 'vat', function(v){ state.vat = v; saveKey('vat'); syncChips(); recalc(); });
+    bindChips('t2-type', 'type', function(v){ state.type = v; saveKey('type'); syncChips(); recalc(); });
+    bindChips('t2-use', 'use', function(v){ state.use = v; saveKey('use'); syncChips(); recalc(); });
+    bindChips('t2-ev-mode', 'ev', function(v){ state.evMode = v; saveKey('evMode'); syncChips(); recalc(); });
+
+    $('t1-cc').addEventListener('input', function(){
+      var v = parseFloat($('t1-cc').value);
+      state.cc = (isFinite(v) && v >= 0) ? v : 0;
+      saveKey('cc'); recalc();
+    });
+    $('t1-year').addEventListener('change', function(){
+      state.year = parseInt($('t1-year').value, 10) || 2023;
+      saveKey('year'); recalc();
+    });
+    bindNumber('t2-price', 'price', false);
+    bindNumber('t2-bond', 'bond', true);
+    bindNumber('t2-fees', 'fees', false);
+    bindNumber('t2-agency', 'agency', true);
+    bindNumber('t3-km', 'km', false);
+    bindNumber('t3-ins', 'ins', false);
+    bindNumber('t3-fuel', 'fuel', false);
+    bindNumber('t3-maint', 'maint', false);
+    bindNumber('t3-park', 'park', false);
+
+    var tabs = Array.prototype.slice.call(document.querySelectorAll('.tab'));
+    tabs.forEach(function(tb, i){
+      tb.addEventListener('click', function(){ selectTab(tb.getAttribute('data-tab')); });
+      tb.addEventListener('keydown', function(e){
+        var key = e.key;
+        if (key !== 'ArrowRight' && key !== 'ArrowLeft' && key !== 'Home' && key !== 'End') return;
+        e.preventDefault();
+        var ni = i;
+        if (key === 'ArrowRight') ni = (i + 1) % tabs.length;
+        else if (key === 'ArrowLeft') ni = (i + tabs.length - 1) % tabs.length;
+        else if (key === 'Home') ni = 0;
+        else ni = tabs.length - 1;
+        selectTab(tabs[ni].getAttribute('data-tab'), true);
+      });
+    });
+
+    syncChips();
+    recalc();
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+  else init();
+})();
+</script>
+</body>
+</html>
