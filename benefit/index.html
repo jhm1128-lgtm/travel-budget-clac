@@ -1,0 +1,1067 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0EA47E">
+<meta name="color-scheme" content="light">
+<title>2027 실업급여·기초연금 계산기 | 구직급여 1일액·소정급여일수·기초연금 수령액</title>
+<meta name="description" content="2027년 이직 기준 실업급여(구직급여) 1일 하한 68,480원·상한 70,568원과 소정급여일수, 기초연금 소득인정액·선정기준액·수령액을 계산해요. 2027년 확정 기준과 고시 전·국회 계류 항목을 구분해 표시합니다.">
+<style>
+  :root{
+    --bg:#F1F7F6;
+    --card:#FFFFFF;
+    --ink:#12262B;
+    --muted:#5A737C;
+    --mint:#0EA47E;
+    --mint-d:#087359;
+    --slate:#36525E;
+    --slate-50:#EEF3F6;
+    --slate-100:#D9E4EA;
+    --mint-50:#E7F6F0;
+    --mint-100:#C6ECE0;
+    --mint-200:#95DBC5;
+    --line:#D9EBE7;
+    --line-2:#C0E0D9;
+    --amber:#8A5A00;
+    --amber-50:#FFF6DC;
+    --radius:16px;
+    --shadow:0 6px 18px rgba(9,86,66,.07);
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  html{color-scheme:light;-webkit-text-size-adjust:100%}
+  [hidden]{display:none !important}
+  body{
+    background:var(--bg);
+    color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic","Segoe UI",sans-serif;
+    font-size:14px;
+    line-height:1.5;
+    -webkit-font-smoothing:antialiased;
+    word-break:keep-all;
+    overflow-wrap:anywhere;
+  }
+  button{font:inherit;color:inherit}
+  input{font:inherit;color:inherit}
+  .app{max-width:860px;margin:0 auto;padding:12px 10px calc(26px + env(safe-area-inset-bottom));min-height:100dvh}
+
+  /* ── 헤더 ─────────────────────────────────────────── */
+  .hero{padding:2px 2px 0}
+  .hero-badge{
+    display:inline-block;background:var(--mint-50);color:var(--mint-d);
+    border:1px solid var(--mint-100);font-size:11px;font-weight:800;
+    letter-spacing:-.01em;padding:3px 9px;border-radius:999px;line-height:1.4;
+  }
+  .hero h1{margin:8px 0 3px;font-size:19px;line-height:1.3;letter-spacing:-.03em;font-weight:800}
+  .hero h1 span{color:var(--mint)}
+  .hero-sub{margin:0;color:var(--muted);font-size:12.5px;letter-spacing:-.01em;line-height:1.5}
+
+  /* ── 탭 ───────────────────────────────────────────── */
+  .tabs{
+    display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;
+    margin-top:10px;padding:4px;
+    background:#DDF1E9;border:1px solid var(--mint-100);border-radius:14px;
+  }
+  .tab{
+    appearance:none;-webkit-appearance:none;
+    min-height:44px;min-width:0;padding:0 4px;
+    border:none;border-radius:10px;background:transparent;
+    font-size:13px;font-weight:800;letter-spacing:-.02em;color:#2E5E50;
+    cursor:pointer;white-space:nowrap;
+    transition:background-color .15s,color .15s,box-shadow .15s;
+  }
+  .tab:active{transform:scale(.99)}
+  .tab[aria-selected="true"]{background:#fff;color:var(--mint-d);box-shadow:0 2px 6px rgba(9,86,66,.12)}
+
+  .panel{display:flex;flex-direction:column;gap:10px;margin-top:10px}
+  .extra{display:flex;flex-direction:column;gap:10px;margin-top:14px}
+  .box{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:12px;box-shadow:var(--shadow);min-width:0}
+
+  /* ── 입력 그룹 ─────────────────────────────────────── */
+  .grp + .grp{margin-top:12px;padding-top:12px;border-top:1px dashed var(--line)}
+  .glabel{font-size:12.5px;font-weight:800;color:#2F574C;margin-bottom:6px;letter-spacing:-.01em;line-height:1.4}
+  .glabel-note{font-weight:700;color:var(--muted);font-size:11px;margin-left:4px}
+  .gnote{margin:5px 0 0;font-size:10.5px;color:var(--muted);font-weight:600;line-height:1.45}
+
+  .chips{display:flex;flex-wrap:wrap;gap:6px}
+  .chips.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+  .chips.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+  .chips.four{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+  .chips.five{display:grid;grid-template-columns:repeat(5,minmax(0,1fr))}
+  .chip{
+    min-height:44px;min-width:0;padding:4px 5px;
+    border-radius:11px;border:1.5px solid var(--line-2);background:#FBFEFD;
+    font-size:12.5px;font-weight:800;color:#3E665B;
+    cursor:pointer;line-height:1.25;letter-spacing:-.02em;text-align:center;
+    white-space:normal;overflow-wrap:anywhere;
+  }
+  .chips.five .chip{font-size:12px;padding:4px 2px}
+  .chip[aria-pressed="true"]{background:var(--mint);border-color:var(--mint);color:#fff;box-shadow:0 2px 6px rgba(14,164,126,.25)}
+  .chip:active{transform:scale(.99)}
+
+  .inrow{display:flex;align-items:center;gap:6px}
+  .inrow input{
+    width:120px;height:44px;border:1.5px solid var(--line-2);border-radius:11px;
+    background:#FBFEFD;text-align:center;font-size:17px;font-weight:800;color:var(--mint-d);
+    padding:0 6px;appearance:textfield;-moz-appearance:textfield;min-width:0;
+  }
+  .inrow input::-webkit-outer-spin-button,.inrow input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+  .inrow .unit{font-size:13px;font-weight:700;color:var(--muted)}
+  .inrow + .chips{margin-top:7px}
+
+  .frow{display:flex;align-items:center;gap:8px;min-height:44px;min-width:0}
+  .frow + .frow{margin-top:6px}
+  .flabel{flex:1 1 auto;min-width:0;font-size:12.5px;font-weight:800;color:#2F574C;line-height:1.35}
+  .flabel em{display:block;font-style:normal;font-weight:600;font-size:10.5px;color:var(--muted);line-height:1.35;margin-top:1px}
+  .frow input{
+    flex:0 0 88px;width:88px;height:44px;border:1.5px solid var(--line-2);border-radius:11px;
+    background:#FBFEFD;text-align:right;font-size:15px;font-weight:800;color:var(--mint-d);
+    padding:0 7px;appearance:textfield;-moz-appearance:textfield;min-width:0;
+  }
+  .frow input::-webkit-outer-spin-button,.frow input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+  .funit{flex:0 0 30px;font-size:11.5px;font-weight:700;color:var(--muted);white-space:nowrap}
+
+  /* ── 결과 카드 ─────────────────────────────────────── */
+  .res{background:linear-gradient(180deg,#FFFFFF 0%,#F3FBF7 100%)}
+  .pill{
+    display:inline-block;background:var(--mint-50);color:var(--mint-d);
+    border:1px solid var(--mint-100);font-size:11px;font-weight:800;
+    padding:3px 9px;border-radius:999px;line-height:1.45;
+  }
+  .res-label{margin:8px 0 0;font-size:13px;font-weight:800;color:#355F54;letter-spacing:-.01em;line-height:1.4}
+  .big{margin:2px 0 0;font-size:30px;font-weight:800;letter-spacing:-.03em;color:var(--mint-d);line-height:1.25}
+  .res-sub{margin:3px 0 0;font-size:12px;color:var(--muted);font-weight:700;line-height:1.45}
+
+  .ratio-top{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:10px;font-size:11.5px;font-weight:800;color:#355F54}
+  .rbar{height:8px;border-radius:999px;background:#E3F1EC;margin-top:6px}
+  .rfill{height:8px;border-radius:999px;background:var(--mint);width:0%}
+  .rfill.over{background:#D97706}
+
+  .bdown{list-style:none;margin:12px 0 0;padding:0;display:flex;flex-direction:column}
+  .bdown li{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;padding:9px 0;border-top:1px solid var(--line);min-width:0}
+  .bk{display:flex;flex-direction:column;min-width:0;flex:1 1 auto}
+  .bk b{font-size:12.5px;font-weight:800;color:#2F574C;line-height:1.35}
+  .bk em{font-style:normal;font-size:11px;color:var(--muted);font-weight:600;line-height:1.4;margin-top:1px}
+  .bv{flex:0 0 auto;font-size:14px;font-weight:800;color:var(--ink);text-align:right;white-space:nowrap;line-height:1.4}
+  .bdown li.sum{border-top:1.5px solid var(--mint-100);background:var(--mint-50);border-radius:10px;padding:9px 9px;margin-top:2px}
+  .bdown li.sum .bv{color:var(--mint-d);font-size:16px}
+
+  .boxtitle{margin:0;font-size:14px;font-weight:800;letter-spacing:-.02em;color:var(--ink);line-height:1.4}
+  .boxsub{margin:3px 0 0;font-size:11.5px;color:var(--muted);font-weight:600;line-height:1.45}
+  .note{margin:8px 0 0;font-size:11px;color:var(--muted);font-weight:600;line-height:1.5}
+
+  /* ── 표 ────────────────────────────────────────────── */
+  .tbl{width:100%;border-collapse:collapse;table-layout:fixed;margin-top:9px}
+  .tbl th,.tbl td{
+    border:1px solid var(--line);padding:6px 3px;
+    font-size:11px;text-align:center;line-height:1.35;
+    word-break:keep-all;overflow-wrap:anywhere;
+  }
+  .tbl th{background:var(--mint-50);color:#2F574C;font-weight:800}
+  .tbl td{font-weight:700;color:#33564C}
+  .tbl td:first-child{font-weight:800;color:#2F574C;background:#FBFEFD}
+  .tbl td.row-on{background:#F1FAF6}
+  .tbl td.cell-on{background:var(--mint);color:#fff;font-weight:800}
+  .tbl td.cell-on:first-child{background:var(--mint);color:#fff}
+
+  /* ── 배지 ──────────────────────────────────────────── */
+  .badge{display:inline-block;font-size:10px;font-weight:800;padding:1px 6px;border-radius:999px;vertical-align:middle;line-height:1.45;letter-spacing:-.01em}
+  .badge-fix{background:var(--mint-50);color:var(--mint-d);border:1px solid var(--mint-100)}
+  .badge-wait{background:var(--slate-50);color:var(--slate);border:1px solid var(--slate-100)}
+  .badge-est{background:var(--amber-50);color:var(--amber);border:1px solid #F2DCA8}
+
+  /* ── 안내 목록 ─────────────────────────────────────── */
+  .notes{list-style:none;margin:8px 0 0;padding:0;display:flex;flex-direction:column;gap:7px}
+  .notes li{position:relative;padding-left:13px;font-size:11.5px;line-height:1.55;color:#476A60;font-weight:600}
+  .notes li::before{content:"";position:absolute;left:2px;top:6px;width:5px;height:5px;border-radius:50%;background:var(--mint-200)}
+
+  .tl-total{
+    display:flex;justify-content:space-between;align-items:center;gap:8px;
+    margin-top:10px;padding:10px 11px;border-radius:11px;
+    background:var(--mint-50);border:1px solid var(--mint-100);
+  }
+  .tl-total span{font-size:12.5px;font-weight:800;color:#2F574C;min-width:0}
+  .tl-total b{font-size:17px;font-weight:800;color:var(--mint-d);white-space:nowrap}
+
+  /* ── 체크리스트 ────────────────────────────────────── */
+  .chk-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+  .chk-prog{
+    font-size:12px;font-weight:800;color:var(--mint-d);background:var(--mint-50);
+    border:1px solid var(--mint-100);border-radius:999px;padding:3px 9px;white-space:nowrap;line-height:1.4;
+  }
+  .pbar{height:8px;border-radius:999px;background:#E3F1EC;margin-top:10px}
+  .pbar-fill{height:8px;border-radius:999px;background:var(--mint);width:0%}
+  .phase{margin:0 0 8px;font-size:12.5px;font-weight:800;color:var(--mint-d);letter-spacing:-.01em;line-height:1.4}
+  .chk-list{display:flex;flex-direction:column;gap:7px}
+  .check-item{
+    display:flex;align-items:flex-start;gap:9px;width:100%;min-height:44px;text-align:left;
+    padding:9px 10px;border:1.5px solid var(--line);border-radius:12px;background:#FCFEFD;cursor:pointer;
+  }
+  .check-item:active{transform:scale(.995)}
+  .check-item .cbox{
+    flex:0 0 22px;width:22px;height:22px;border-radius:7px;border:2px solid var(--line-2);
+    background:#fff;margin-top:1px;display:flex;align-items:center;justify-content:center;
+  }
+  .check-item[aria-checked="true"]{background:var(--mint-50);border-color:var(--mint-200)}
+  .check-item[aria-checked="true"] .cbox{background:var(--mint);border-color:var(--mint)}
+  .check-item[aria-checked="true"] .cbox::after{
+    content:"";width:10px;height:5px;border-left:2.5px solid #fff;border-bottom:2.5px solid #fff;
+    transform:rotate(-45deg);margin-top:-2px;
+  }
+  .ctxt{display:flex;flex-direction:column;min-width:0;flex:1 1 auto}
+  .ctxt b{font-size:12.5px;font-weight:800;color:#22483E;line-height:1.4}
+  .ctxt em{font-style:normal;font-size:10.5px;color:var(--muted);font-weight:600;line-height:1.4;margin-top:2px}
+  .reset{
+    width:100%;min-height:46px;border-radius:12px;border:1.5px solid var(--line-2);
+    background:#fff;font-size:13px;font-weight:800;color:#3E665B;cursor:pointer;
+  }
+  .chk-list + .reset{margin-top:10px}
+
+  /* ── FAQ ───────────────────────────────────────────── */
+  .faq-list{margin-top:9px;display:flex;flex-direction:column;gap:7px}
+  .faq{border:1px solid var(--line);border-radius:12px;background:#FCFEFD}
+  .faq summary{
+    list-style:none;display:flex;align-items:center;justify-content:space-between;gap:8px;
+    min-height:44px;padding:8px 11px;font-size:12.5px;font-weight:800;color:#22483E;
+    cursor:pointer;line-height:1.4;
+  }
+  .faq summary::-webkit-details-marker{display:none}
+  .faq summary::after{content:"+";flex:0 0 auto;font-size:17px;font-weight:800;color:var(--mint-d);line-height:1}
+  .faq[open] summary::after{content:"–"}
+  .faq-a{margin:0;padding:0 11px 11px;font-size:11.5px;color:#476A60;font-weight:600;line-height:1.6}
+
+  .foot{margin-top:14px;padding:0 4px;font-size:11px;color:#7A9A90;line-height:1.55;text-align:center}
+
+  @media (max-width:360px){
+    .tab{font-size:12px}
+    .big{font-size:26px}
+    .frow input{flex-basis:80px;width:80px}
+    .funit{flex-basis:26px}
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="hero">
+    <span class="hero-badge">2027 제도 반영 · 기준일 2027.01.01</span>
+    <h1>2027 실업급여·기초연금 <span>계산기</span></h1>
+    <p class="hero-sub">이직일 2027년 기준 구직급여 1일액·소정급여일수와, 만 65세 기초연금 자격·수령액을 한 화면에서 계산해요.</p>
+  </header>
+
+  <div class="tabs" role="tablist" aria-label="계산기 선택">
+    <button class="tab" id="tabUnemp" role="tab" aria-selected="true" aria-controls="panelUnemp" tabindex="0" data-tab="unemp">실업급여 계산기</button>
+    <button class="tab" id="tabPension" role="tab" aria-selected="false" aria-controls="panelPension" tabindex="-1" data-tab="pension">기초연금 계산기</button>
+  </div>
+
+  <main>
+    <!-- ══════════ 탭1: 실업급여(구직급여) ══════════ -->
+    <section id="panelUnemp" class="panel" role="tabpanel" aria-labelledby="tabUnemp">
+      <div class="box">
+        <div class="grp">
+          <div class="glabel">이직일 기준 <span class="glabel-note">하한·상한은 이직일 당시 최저임금 기준</span></div>
+          <div class="chips two">
+            <button class="chip" id="y2027" type="button" aria-pressed="true">2027.1.1 이후 이직</button>
+            <button class="chip" id="y2026" type="button" aria-pressed="false">2026.12.31 이전 이직</button>
+          </div>
+          <p class="gnote">2026년 12월 31일 공포된 시행령(제37052호)으로 2027년 상한액이 최저임금에 연동돼요. 2026년 이직자는 종전 상한 68,100원이 그대로 적용돼요.</p>
+        </div>
+
+        <div class="grp">
+          <div class="glabel">이직 전 3개월 월평균임금 <span class="glabel-note">세전</span></div>
+          <div class="inrow">
+            <input id="wageInput" type="number" inputmode="decimal" min="0" max="99999" step="10" value="300" aria-label="이직 전 3개월 월평균임금 (만원)">
+            <span class="unit">만 원</span>
+          </div>
+          <div class="chips four" id="wageChips">
+            <button class="chip" type="button" data-wage="250" aria-pressed="false">250만</button>
+            <button class="chip" type="button" data-wage="300" aria-pressed="true">300만</button>
+            <button class="chip" type="button" data-wage="400" aria-pressed="false">400만</button>
+            <button class="chip" type="button" data-wage="500" aria-pressed="false">500만</button>
+          </div>
+          <p class="gnote">기초일액 = 3개월 임금 총액(월평균 × 3) ÷ 92일. 실제 3개월 총일수는 89~92일이에요.</p>
+        </div>
+
+        <div class="grp">
+          <div class="glabel">1일 소정근로시간</div>
+          <div class="chips five" id="hoursChips">
+            <button class="chip" type="button" data-hours="4" aria-pressed="false">4시간</button>
+            <button class="chip" type="button" data-hours="5" aria-pressed="false">5시간</button>
+            <button class="chip" type="button" data-hours="6" aria-pressed="false">6시간</button>
+            <button class="chip" type="button" data-hours="7" aria-pressed="false">7시간</button>
+            <button class="chip" type="button" data-hours="8" aria-pressed="true">8시간</button>
+          </div>
+          <p class="gnote">하한액은 근무시간에 비례하고(6시간 51,360원·4시간 34,240원), 상한액은 8시간 기준 고정이에요.</p>
+        </div>
+
+        <div class="grp">
+          <div class="glabel">이직일 당시 나이 · 장애</div>
+          <div class="chips two">
+            <button class="chip" id="ageUnder" type="button" aria-pressed="true">50세 미만</button>
+            <button class="chip" id="ageOver" type="button" aria-pressed="false">50세 이상·장애인</button>
+          </div>
+        </div>
+
+        <div class="grp">
+          <div class="glabel">고용보험 가입기간 <span class="glabel-note">피보험기간</span></div>
+          <div class="chips five" id="tenureChips">
+            <button class="chip" type="button" data-tenure="t1" aria-pressed="false">1년 미만</button>
+            <button class="chip" type="button" data-tenure="t2" aria-pressed="false">1~3년</button>
+            <button class="chip" type="button" data-tenure="t3" aria-pressed="true">3~5년</button>
+            <button class="chip" type="button" data-tenure="t4" aria-pressed="false">5~10년</button>
+            <button class="chip" type="button" data-tenure="t5" aria-pressed="false">10년 이상</button>
+          </div>
+          <p class="gnote">'이상~미만' 구간이에요(예: 3~5년 = 3년 이상 5년 미만).</p>
+        </div>
+      </div>
+
+      <div class="box res" aria-live="polite">
+        <span class="pill" id="uPill">2027.1.1 이후 이직 · 2027 기준 · 50세 미만 · 3~5년 미만</span>
+        <h2 class="res-label">1일 구직급여 (세전)</h2>
+        <div class="big" id="uBig">68,480원</div>
+        <div class="res-sub" id="uSub">하한액 적용 · 최저임금 10,700원 × 8시간 × 80%</div>
+        <ul class="bdown">
+          <li><span class="bk"><b id="uR1L">기초일액 (평균임금)</b><em id="uR1E">이직 전 3개월 임금 총액 ÷ 92일</em></span><b class="bv" id="uR1V">97,826원</b></li>
+          <li><span class="bk"><b id="uR2L">평균임금의 60%</b><em id="uR2E">기초일액 × 60%</em></span><b class="bv" id="uR2V">58,696원</b></li>
+          <li><span class="bk"><b id="uR3L">2027년 1일 상한액</b><em id="uR3E">최저임금 × 8시간 × 1.374 × 60% = 70,568원</em></span><b class="bv" id="uR3V">70,568원</b></li>
+          <li><span class="bk"><b id="uR4L">2027년 1일 하한액</b><em id="uR4E">10,700원 × 8시간 × 80% = 68,480원</em></span><b class="bv" id="uR4V">68,480원</b></li>
+          <li class="sum"><span class="bk"><b id="uR5L">소정급여일수</b><em id="uR5E">50세 미만 · 3~5년 미만</em></span><b class="bv" id="uR5V">180일</b></li>
+          <li><span class="bk"><b id="uR6L">월 환산 (30일 기준)</b><em id="uR6E">1일 구직급여 × 30일</em></span><b class="bv" id="uR6V">2,054,400원</b></li>
+          <li class="sum"><span class="bk"><b id="uR7L">총 예상 수급액</b><em id="uR7E">1일 68,480원 × 180일 · 세금·4대보험 공제 전</em></span><b class="bv" id="uR7V">12,326,400원</b></li>
+        </ul>
+        <p class="note" id="uNote">실업 신고일부터 7일 대기기간은 급여가 나오지 않아요. 수급기간은 이직일 다음 날부터 12개월이에요.</p>
+      </div>
+
+      <div class="box">
+        <h2 class="boxtitle">소정급여일수 한눈에 보기</h2>
+        <p class="boxsub">고용보험법 제50조·별표 1 · 이직일 당시 나이와 고용보험 가입기간으로 정해져요.</p>
+        <table class="tbl" id="daysTable">
+          <colgroup><col style="width:34%"><col style="width:33%"><col style="width:33%"></colgroup>
+          <thead><tr><th>가입기간</th><th>50세 미만</th><th>50세 이상·장애인</th></tr></thead>
+          <tbody>
+            <tr><td>1년 미만</td><td data-t="t1" data-a="under">120일</td><td data-t="t1" data-a="over">120일</td></tr>
+            <tr><td>1~3년 미만</td><td data-t="t2" data-a="under">150일</td><td data-t="t2" data-a="over">180일</td></tr>
+            <tr><td>3~5년 미만</td><td data-t="t3" data-a="under">180일</td><td data-t="t3" data-a="over">210일</td></tr>
+            <tr><td>5~10년 미만</td><td data-t="t4" data-a="under">210일</td><td data-t="t4" data-a="over">240일</td></tr>
+            <tr><td>10년 이상</td><td data-t="t5" data-a="under">240일</td><td data-t="t5" data-a="over">270일</td></tr>
+          </tbody>
+        </table>
+        <p class="note">장애인은 이직일 당시 50세 이상과 같은 일수가 적용돼요. 표에서 지금 계산 중인 칸이 진하게 표시돼요.</p>
+      </div>
+
+      <div class="box">
+        <h2 class="boxtitle">조기재취업수당 간이 계산</h2>
+        <p class="boxsub">소정급여일수의 1/2 이상을 남기고 재취업해 12개월 이상 계속 고용되면, 남은 급여일수의 절반을 한 번에 받아요.</p>
+        <div class="frow">
+          <span class="flabel">이미 받은 구직급여 일수<em>실업 신고 후 실제로 지급받은 날</em></span>
+          <input id="usedInput" type="number" inputmode="numeric" min="0" max="270" step="1" value="30" aria-label="이미 받은 구직급여 일수">
+          <span class="funit">일</span>
+        </div>
+        <div class="tl-total"><span>조기재취업수당 예상액</span><b id="earlyBig">5,136,000원</b></div>
+        <p class="note" id="earlyNote"></p>
+        <ul class="notes">
+          <li>실업 신고일부터 14일이 지난 뒤 재취업해야 하고, 재취업한 날의 전날 기준으로 소정급여일수의 1/2 이상이 남아 있어야 해요.</li>
+          <li>12개월 이상 계속 고용(이직일 당시 65세 이상은 6개월 이상 인정)돼야 하며, 최근 2년 안에 조기재취업수당을 받은 적이 있으면 제외돼요.</li>
+          <li>2026년 11월 1일 이후 수급자격 신청자는 월 평균임금 300만 원 이상인 일자리로 재취업하면 조기재취업수당을 받을 수 없어요(고시 제2026-71호).</li>
+          <li>금액 = 구직급여일액 × 미지급일수 × 1/2 (고용보험법 시행령 제85조).</li>
+        </ul>
+      </div>
+
+      <div class="box">
+        <h2 class="boxtitle">2026년 vs 2027년 이직 — 하루 차이</h2>
+        <table class="tbl">
+          <colgroup><col style="width:40%"><col style="width:30%"><col style="width:30%"></colgroup>
+          <thead><tr><th>구분 (1일 8시간)</th><th>2026년 이직</th><th>2027년 이직</th></tr></thead>
+          <tbody>
+            <tr><td>최저임금(시급)</td><td>10,320원</td><td>10,700원</td></tr>
+            <tr><td>1일 하한액</td><td>66,048원</td><td>68,480원</td></tr>
+            <tr><td>1일 상한액</td><td>68,100원</td><td>70,568원</td></tr>
+            <tr><td>30일 환산(하한)</td><td>1,981,440원</td><td>2,054,400원</td></tr>
+            <tr><td>하한 − 상한</td><td>+2,052원</td><td>+2,088원</td></tr>
+          </tbody>
+        </table>
+        <p class="note">이직일(마지막 근무일)이 2026년 12월 31일이면 2027년 1월 1일 퇴사보다 하한이 하루 2,432원, 30일 기준 72,960원 적어요. 하한·상한은 신청일이 아니라 이직일 기준이에요.</p>
+      </div>
+
+      <div class="box">
+        <h2 class="boxtitle">꼭 확인하세요 <span class="badge badge-fix">확정</span></h2>
+        <ul class="notes">
+          <li>2027년 최저임금은 시간급 10,700원(고용노동부고시 제2026-60호, 2026.8.5. 고시·2027.1.1. 시행), 월 환산 2,236,300원이에요.</li>
+          <li>2027년 1월 1일 이후 이직자: 하한 68,480원 = 10,700원 × 8시간 × 80%, 상한 70,568원 = (10,700원 × 8시간 × 1.374) × 60%의 원 미만 버림값이에요(시행령 제37052호 제68조, 2026.12.31. 공포·2027.1.1. 시행). 원 단위 처리는 고용센터 확인이 필요해요.</li>
+          <li>기초일액 상한은 117,614.4원(10,700원 × 8시간 × 1.374)이고, 1일 구직급여는 기초일액의 60%를 기준으로 상한·하한 안에서 정해져요.</li>
+          <li>수급 요건: 이직 전 18개월 동안 피보험단위기간 180일 이상 + 권고사직·계약만료·정리해고 등 비자발적 이직. 중대한 귀책사유 해고·정당한 사유 없는 자진퇴사는 제한될 수 있어요.</li>
+          <li>2027년 1월 1일부터 고용보험 가입 기준이 월 보수 80만 원으로 바뀌고(주 15시간 미만도 가입), 실업급여 보험료율은 2.0%(노사 각 1.0%)로 올라요.</li>
+          <li>반복수급자(이직일 기준 직전 5년간 3회 이상 수급)는 실업인정 2주 주기·매회 출석 등 강화된 재취업활동 기준이 적용돼요. 금액 감액(5년 3회 10% 등)은 정부안 의안 2201988이 국회 계류 중이라 아직 시행 전이에요.</li>
+          <li>무급휴일을 빼고 주 6일분만 지급하는 전환(의안 2223756)은 부칙상 2027.4.1. 예정이지만, 2027.1.1. 기준 국회 본회의 표결 전이라 주 7일 지급이 적용돼요.</li>
+          <li>2028년 1월 1일 이후 이직자부터는 기초일액을 '이직 전 1년간 보수'로 계산해요(법률 제21473호).</li>
+          <li>신청·확인처: 고용24 온라인 또는 거주지 관할 고용센터. 사업주에게 이직확인서 발급을 요청하세요(외부 링크는 두지 않았어요).</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- ══════════ 탭2: 기초연금 ══════════ -->
+    <section id="panelPension" class="panel" role="tabpanel" aria-labelledby="tabPension" hidden>
+      <div class="box">
+        <div class="grp">
+          <div class="glabel">가구 유형</div>
+          <div class="chips two">
+            <button class="chip" id="hhSingle" type="button" aria-pressed="true">단독가구</button>
+            <button class="chip" id="hhCouple" type="button" aria-pressed="false">부부가구 (둘 다 수급)</button>
+          </div>
+          <p class="gnote">부부 중 한 명만 65세 이상이면 단독가구 기준을 적용하고, 65세 미만 배우자의 소득·재산은 합산돼요.</p>
+        </div>
+
+        <div class="grp">
+          <div class="glabel">연령</div>
+          <div class="chips two">
+            <button class="chip" id="age65Yes" type="button" aria-pressed="true">만 65세 이상</button>
+            <button class="chip" id="age65No" type="button" aria-pressed="false">만 65세 미만</button>
+          </div>
+        </div>
+
+        <div class="grp">
+          <div class="glabel">거주 지역 <span class="glabel-note">기본재산액 공제</span></div>
+          <div class="chips three" id="regionChips">
+            <button class="chip" type="button" data-region="big" aria-pressed="true">대도시</button>
+            <button class="chip" type="button" data-region="mid" aria-pressed="false">중소도시</button>
+            <button class="chip" type="button" data-region="rural" aria-pressed="false">농어촌</button>
+          </div>
+          <p class="gnote">대도시 1억 3,500만·중소도시 8,500만·농어촌 7,250만 원을 재산에서 먼저 빼요(고시 제2026-156호).</p>
+        </div>
+
+        <div class="grp">
+          <div class="glabel">기준연금액 <span class="glabel-note">2027년 1월 고시 예정</span></div>
+          <div class="chips two">
+            <button class="chip" id="baseA" type="button" aria-pressed="true">349,700원 확정</button>
+            <button class="chip" id="baseB" type="button" aria-pressed="false">359,140원 계산값</button>
+          </div>
+          <p class="gnote">2027년 예산은 1~3월을 2026년과 같은 349,700원으로 편성했어요(확정). 2027년 1월 기준연금액 고시가 나오기 전이라, 2026년 소비자물가 2.7%를 반영한 359,140원(계산값)도 골라 볼 수 있어요.</p>
+        </div>
+
+        <div class="grp">
+          <div class="glabel">소득 <span class="glabel-note">월 기준 · 만 원</span></div>
+          <div class="frow">
+            <span class="flabel" id="earned1Label">월 근로소득 (세전)<em>상시근로소득 · 일용·공공일자리 소득 제외</em></span>
+            <input id="earnedInput" type="number" inputmode="decimal" min="0" max="9999" step="1" value="0" aria-label="월 근로소득 (만원)">
+            <span class="funit">만 원</span>
+          </div>
+          <div class="frow" id="earned2Row" hidden>
+            <span class="flabel">배우자 월 근로소득 (세전)<em>부부 각각 공제 적용</em></span>
+            <input id="earnedInput2" type="number" inputmode="decimal" min="0" max="9999" step="1" value="0" aria-label="배우자 월 근로소득 (만원)">
+            <span class="funit">만 원</span>
+          </div>
+          <div class="frow">
+            <span class="flabel">그 외 소득<em>사업·재산소득, 공적이전소득 등</em></span>
+            <input id="otherInput" type="number" inputmode="decimal" min="0" max="9999" step="1" value="0" aria-label="그 외 월 소득 (만원)">
+            <span class="funit">만 원</span>
+          </div>
+          <div class="frow">
+            <span class="flabel" id="np1Label">국민연금 월 수령액<em>공적이전소득 · 연계감액에도 반영</em></span>
+            <input id="npInput" type="number" inputmode="decimal" min="0" max="9999" step="1" value="0" aria-label="국민연금 월 수령액 (만원)">
+            <span class="funit">만 원</span>
+          </div>
+          <div class="frow" id="np2Row" hidden>
+            <span class="flabel">배우자 국민연금 월 수령액<em>배우자 연계감액에 반영</em></span>
+            <input id="npInput2" type="number" inputmode="decimal" min="0" max="9999" step="1" value="0" aria-label="배우자 국민연금 월 수령액 (만원)">
+            <span class="funit">만 원</span>
+          </div>
+        </div>
+
+        <div class="grp">
+          <div class="glabel">재산 <span class="glabel-note">부부가구는 부부 합산 · 만 원</span></div>
+          <div class="frow">
+            <span class="flabel">일반재산<em>주택·토지·건축물·임차보증금·자동차 등</em></span>
+            <input id="propInput" type="number" inputmode="decimal" min="0" max="999999" step="100" value="30000" aria-label="일반재산 (만원)">
+            <span class="funit">만 원</span>
+          </div>
+          <div class="frow">
+            <span class="flabel">금융재산<em>예금·적금·보험 등 (2,000만 원까지 공제)</em></span>
+            <input id="finInput" type="number" inputmode="decimal" min="0" max="999999" step="100" value="2000" aria-label="금융재산 (만원)">
+            <span class="funit">만 원</span>
+          </div>
+          <div class="frow">
+            <span class="flabel">부채<em>금융기관 대출·임대보증금 등</em></span>
+            <input id="debtInput" type="number" inputmode="decimal" min="0" max="999999" step="100" value="0" aria-label="부채 (만원)">
+            <span class="funit">만 원</span>
+          </div>
+          <p class="gnote" id="assetHint">일반재산 3억 원 · 금융재산 2,000만 원 · 부채 0원</p>
+          <p class="gnote">고급자동차(4,000만 원 이상)·회원권은 월 100%를 소득으로 따로 더해요(이 계산기에서는 제외).</p>
+        </div>
+      </div>
+
+      <div class="box res" aria-live="polite">
+        <span class="pill" id="pPill">단독가구 · 만 65세 이상 · 대도시</span>
+        <h2 class="res-label">월 기초연금 예상액</h2>
+        <div class="big" id="pBig">349,700원</div>
+        <div class="res-sub" id="pSub">소득인정액 550,000원 ≤ 선정기준액 2,470,000원 · 수급 가능</div>
+        <div class="ratio-top"><span id="ratioLabel">선정기준액 대비 소득인정액</span><span id="ratioText">22%</span></div>
+        <div class="rbar"><div class="rfill" id="ratioFill"></div></div>
+        <ul class="bdown">
+          <li><span class="bk"><b>근로소득 평가액</b><em id="pR1E">근로소득 − 월 116만 원, 초과분 30% 추가 공제</em></span><b class="bv" id="pR1V">0원</b></li>
+          <li><span class="bk"><b>그 외 소득</b><em id="pR2E">사업·재산·공적이전 소득</em></span><b class="bv" id="pR2V">0원</b></li>
+          <li><span class="bk"><b>재산의 소득환산액</b><em id="pR3E">(일반재산 − 기본재산 1억 3,500만) × 연 4% ÷ 12</em></span><b class="bv" id="pR3V">550,000원</b></li>
+          <li class="sum"><span class="bk"><b>소득인정액</b><em>소득평가액 + 재산의 소득환산액</em></span><b class="bv" id="pR4V">550,000원</b></li>
+          <li><span class="bk"><b>선정기준액</b><em id="pR5E">단독가구 · 2026 고시(2027년 고시 전)</em></span><b class="bv" id="pR5V">2,470,000원</b></li>
+          <li><span class="bk"><b>기준연금액 (1인)</b><em id="pR6E">2026 고시 제2026-156호 · 2027년 1~3월 예산</em></span><b class="bv" id="pR6V">349,700원</b></li>
+          <li><span class="bk"><b>국민연금 연계감액</b><em id="pR7E">국민연금 월액이 기준연금액의 150% 초과 시</em></span><b class="bv" id="pR7V">0원</b></li>
+          <li id="pR8Row" hidden><span class="bk"><b>부부감액 (각 20%)</b><em>부부 모두 수급 시 각각 20% 감액</em></span><b class="bv" id="pR8V">0원</b></li>
+          <li><span class="bk"><b>소득역전방지 감액</b><em id="pR9E">소득인정액 + 연금이 선정기준액을 넘으면 초과분 감액</em></span><b class="bv" id="pR9V">0원</b></li>
+          <li class="sum"><span class="bk"><b>월 수령액</b><em id="pR10E">단독가구 · 연간 4,196,400원</em></span><b class="bv" id="pR10V">349,700원</b></li>
+        </ul>
+        <p class="note">소득인정액·재산 평가는 복지로 모의계산과 주민센터 조사 결과에 따라 달라질 수 있어요. 2027년 선정기준액·기준연금액 고시와 4월 개정안 처리 결과는 아래 안내를 확인하세요.</p>
+      </div>
+
+      <div class="box">
+        <h2 class="boxtitle">2027년 4월 소득 구간 차등 개편안 <span class="badge badge-wait">국회 계류</span></h2>
+        <p class="boxsub">기초연금법 일부개정법률안 대안(의안 2224166) · 2026.12.7. 복지위·12.21. 법사위 통과, 12.31. 본회의 미의결(임시국회 2027.1.8.까지 계류). 통과 시 2027.4.1. 시행 예정이에요.</p>
+        <table class="tbl">
+          <colgroup><col style="width:28%"><col style="width:24%"><col style="width:22%"><col style="width:26%"></colgroup>
+          <thead><tr><th>소득 구간</th><th>월 지급액</th><th>부부 감액</th><th>부부 합계</th></tr></thead>
+          <tbody>
+            <tr><td>하위 0~30%</td><td>380,000원</td><td>각 10%</td><td>684,000원</td></tr>
+            <tr><td>30~45%</td><td>약 359,000원</td><td>각 10%</td><td>645,820원</td></tr>
+            <tr><td>45~70%</td><td>349,700원</td><td>각 20%</td><td>559,520원</td></tr>
+          </tbody>
+        </table>
+        <p class="note">구간을 가르는 소득인정액 경계는 아직 공표되지 않았어요(정부는 기준중위소득 20%·40% 수준이라고만 설명). 2027년 1~3월은 예산 편성대로 349,700원(단독 최대)이 확정이고, 하위 45% 이하 물가분 소급 예산 1,010억 원이 반영돼 있어요. 위 표는 계산 결과에 반영하지 않았어요.</p>
+      </div>
+
+      <div class="box">
+        <h2 class="boxtitle">꼭 확인하세요 <span class="badge badge-fix">확정</span> <span class="badge badge-wait">고시 전</span></h2>
+        <ul class="notes">
+          <li>2027년 선정기준액은 법정 고시 기한(2026.12.31.)이 지났지만 2027.1.1. 기준 공식 고시가 확인되지 않았어요. 이 계산기는 최신 확정치인 2026년 고시(제2026-156호) 기준 단독 247만 원·부부 395만 2,000원을 써요.</li>
+          <li>2027년 기준연금액은 2027년 1월 고시 예정이에요. 1~3월은 2027년 예산대로 349,700원(확정), 2026년 소비자물가 2.7%를 반영하면 359,140원(계산값)이 돼요.</li>
+          <li>근로소득 공제: 월 116만 원 기본공제 + 초과분 30% 추가공제(2026 고시·2027년 고시 전). 부부는 각각 적용해요. 이자소득은 월 4만 원, 보상금·수당은 월 43만 원까지 소득에서 빠져요.</li>
+          <li>재산의 소득환산액 = (일반재산 − 기본재산액 + 금융재산 − 2,000만 원 − 부채) × 연 4% ÷ 12. 기본재산액은 대도시 1억 3,500만·중소도시 8,500만·농어촌 7,250만 원이에요.</li>
+          <li>부부감액: 부부가 모두 수급권자면 각자의 기초연금액에서 20%를 감액해요(법 제8조①). 2027년 4월 개정안(계류)은 소득 하위 45% 이하 부부만 10%로 낮춰요.</li>
+          <li>국민연금 연계감액: 국민연금 월액(부양가족연금 제외)이 기준연금액의 150% 이하면 전액, 150~200% 구간은 '기준연금액 × 250% − 국민연금 월액'과 최소 보장액 중 큰 금액, 200%를 넘으면 최소 기준연금액의 50%가 보장돼요. 이 계산기는 A급여액·가입기간을 모르므로 간이 추정으로 계산해요.</li>
+          <li>소득역전방지 감액: 소득인정액과 연금액을 합한 금액이 선정기준액을 넘으면 '선정기준액 − 소득인정액'까지만 지급해요(단독 최소 기준연금액의 10%, 부부 최소 기준연금액의 20%).</li>
+          <li>신청: 만 65세 생일이 속한 달의 1개월 전 1일부터 복지로·국민연금공단·주민센터에서 신청해요. 지급일은 매월 25일(토·공휴일이면 전날)이에요.</li>
+          <li>2027.1.21.부터 장애인연금 수급권자가 65세에 도달하면 기초연금 신청으로 간주하고, 2027.4.21.부터 19세 이후 국내 5년 이상 거주 요건과 국외 소득·재산 신고 의무가 시행돼요(법률 제22097호).</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- ══════════ 비교 · 체크리스트 · FAQ ══════════ -->
+    <section class="extra" aria-label="한눈에 비교·체크리스트·자주 묻는 질문">
+      <div class="box">
+        <h2 class="boxtitle">2026년 vs 2027년 한눈에 비교</h2>
+        <table class="tbl">
+          <colgroup><col style="width:34%"><col style="width:30%"><col style="width:36%"></colgroup>
+          <thead><tr><th>항목</th><th>2026년</th><th>2027년</th></tr></thead>
+          <tbody>
+            <tr><td>최저임금(시급)</td><td>10,320원</td><td>10,700원</td></tr>
+            <tr><td>실업급여 하한(8h)</td><td>66,048원</td><td>68,480원</td></tr>
+            <tr><td>실업급여 상한(8h)</td><td>68,100원</td><td>70,568원</td></tr>
+            <tr><td>기준연금액(단독)</td><td>349,700원</td><td>1~3월 349,700원</td></tr>
+            <tr><td>선정기준액(단독)</td><td>247만 원</td><td>고시 전(2026 기준)</td></tr>
+            <tr><td>부부감액</td><td>각 20%</td><td>20% (4월 10%안 계류)</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="box">
+        <div class="chk-head">
+          <h2 class="boxtitle">신청 전 체크리스트</h2>
+          <span class="chk-prog" id="checkProgress">0 / 8 완료</span>
+        </div>
+        <div class="pbar"><div class="pbar-fill" id="checkBar"></div></div>
+        <p class="boxsub">체크한 내용은 이 기기에만 저장돼요.</p>
+      </div>
+
+      <div class="box">
+        <h3 class="phase">실업급여 (구직급여)</h3>
+        <div class="chk-list">
+          <button class="check-item" type="button" role="checkbox" aria-checked="false" data-check="unemp-180">
+            <span class="cbox" aria-hidden="true"></span>
+            <span class="ctxt"><b>이직 전 18개월 중 피보험단위기간 180일 이상 확인</b><em>계약만료·권고사직 등 비자발적 이직이어야 해요</em></span>
+          </button>
+          <button class="check-item" type="button" role="checkbox" aria-checked="false" data-check="unemp-doc">
+            <span class="cbox" aria-hidden="true"></span>
+            <span class="ctxt"><b>사업주에게 이직확인서 발급 요청하기</b><em>이직 후 지체 없이 실업 신고 · 고용24 또는 고용센터</em></span>
+          </button>
+          <button class="check-item" type="button" role="checkbox" aria-checked="false" data-check="unemp-apply">
+            <span class="cbox" aria-hidden="true"></span>
+            <span class="ctxt"><b>고용24에서 수급자격 인정 신청하기</b><em>신고일부터 7일 대기 · 이후 4주에 1회 실업인정</em></span>
+          </button>
+          <button class="check-item" type="button" role="checkbox" aria-checked="false" data-check="unemp-early">
+            <span class="cbox" aria-hidden="true"></span>
+            <span class="ctxt"><b>재취업 시 조기재취업수당 조건 확인하기</b><em>소정급여일수 1/2 이상 남기고 12개월 이상 고용</em></span>
+          </button>
+        </div>
+      </div>
+
+      <div class="box">
+        <h3 class="phase">기초연금</h3>
+        <div class="chk-list">
+          <button class="check-item" type="button" role="checkbox" aria-checked="false" data-check="pen-age">
+            <span class="cbox" aria-hidden="true"></span>
+            <span class="ctxt"><b>만 65세 생일 속한 달 1개월 전 1일부터 신청 가능</b><em>예: 1962년 3월생은 2027년 2월 1일부터 신청</em></span>
+          </button>
+          <button class="check-item" type="button" role="checkbox" aria-checked="false" data-check="pen-doc">
+            <span class="cbox" aria-hidden="true"></span>
+            <span class="ctxt"><b>소득·재산 신고서와 금융정보 제공 동의서 준비</b><em>복지로·국민연금공단·주민센터에서 신청</em></span>
+          </button>
+          <button class="check-item" type="button" role="checkbox" aria-checked="false" data-check="pen-check">
+            <span class="cbox" aria-hidden="true"></span>
+            <span class="ctxt"><b>소득인정액·국민연금 수령액 미리 확인하기</b><em>국민연금공단에서 예상연금 확인 · 복지로 모의계산</em></span>
+          </button>
+          <button class="check-item" type="button" role="checkbox" aria-checked="false" data-check="pen-auto">
+            <span class="cbox" aria-hidden="true"></span>
+            <span class="ctxt"><b>장애인연금 수급권자는 65세 도달 시 자동 신청 간주</b><em>2027.1.21. 시행 · 국내 5년 거주 요건은 2027.4.21. 시행</em></span>
+          </button>
+        </div>
+        <button class="reset" id="checkReset" type="button">체크리스트 초기화</button>
+      </div>
+
+      <div class="box">
+        <h2 class="boxtitle">자주 묻는 질문</h2>
+        <div class="faq-list">
+          <details class="faq">
+            <summary>2026년 12월 31일 퇴사와 2027년 1월 1일 퇴사는 얼마나 다른가요?</summary>
+            <p class="faq-a">하한액이 1일 66,048원에서 68,480원으로 2,432원(30일 기준 72,960원) 차이 나요. 하한·상한은 신청일이 아니라 이직일(마지막 근무일) 당시 최저임금으로 정해져서, 12월 31일 퇴사는 1월 1일에 신청해도 2026년 금액이 적용돼요.</p>
+          </details>
+          <details class="faq">
+            <summary>2027년 실업급여 1일 금액은 얼마인가요?</summary>
+            <p class="faq-a">1일 8시간 기준 68,480원에서 70,568원 사이예요. 2027년에는 하한(68,480원)이 종전 상한(68,100원)보다 높아지는 역전이 생길 뻔했는데, 2026년 12월 31일 공포된 시행령(제37052호)이 상한을 '최저임금 × 8시간 × 1.374의 60%'로 올려 역전을 풀었어요. 실제 금액은 이직 전 3개월 평균임금의 60%를 이 범위 안에 맞춰 정해요.</p>
+          </details>
+          <details class="faq">
+            <summary>주 6일 지급·반복수급 감액은 2027년에 시행되나요?</summary>
+            <p class="faq-a">둘 다 2027년 1월 1일 기준으로는 아직 시행 전이에요. 주 6일 지급(의안 2223756)은 부칙상 2027년 4월 1일 예정으로 국회 본회의 표결을 기다리고 있고, 반복수급 금액 감액(의안 2201988)은 정부안이 계류 중이에요. 지금은 반복수급자에게 강화된 재취업활동 기준(2주 주기·매회 출석)만 적용돼요.</p>
+          </details>
+          <details class="faq">
+            <summary>2027년 기초연금은 얼마인가요?</summary>
+            <p class="faq-a">2027년 1~3월은 예산 편성대로 2026년과 같은 월 349,700원(단독 최대)이 확정이에요. 2027년 기준연금액 고시는 1월에 나오며, 2026년 소비자물가 2.7%를 반영하면 359,140원(계산값)이 돼요. 4월부터 소득 구간별로 380,000원·약 359,000원·349,700원으로 나누는 개정안(의안 2224166)이 국회에 계류 중이에요.</p>
+          </details>
+          <details class="faq">
+            <summary>2027년 기초연금 선정기준액은 얼마인가요?</summary>
+            <p class="faq-a">법정 고시 기한은 2026년 12월 31일이었지만 2027년 1월 1일 기준으로 공식 고시가 확인되지 않았어요. 현재 최신 확정치는 2026년 고시(제2026-156호) 기준 단독가구 월 소득인정액 2,470,000원, 부부가구 3,952,000원(단독의 160%)이에요. 이 계산기도 이 값을 써요.</p>
+          </details>
+          <details class="faq">
+            <summary>부부감액 20%는 그대로인가요?</summary>
+            <p class="faq-a">현행 기초연금법 제8조①은 부부가 모두 수급권자일 때 각각 20%를 감액해요(349,700원 → 1인 279,760원·합계 559,520원). 2027년 4월 개정안은 소득 하위 45% 이하 부부만 감액률을 10%로 낮춰 1구간 합계 684,000원이 되지만, 아직 국회 문턱을 넘지 못했어요.</p>
+          </details>
+          <details class="faq">
+            <summary>실업급여와 기초연금은 어디서 신청하나요?</summary>
+            <p class="faq-a">실업급여(구직급여)는 고용24 온라인 또는 거주지 관할 고용센터에서 신청하고, 사업주에게 이직확인서 발급을 요청해요. 기초연금은 만 65세 생일이 속한 달의 1개월 전 1일부터 복지로·국민연금공단·주민센터에서 신청해요. 이 계산기는 외부 링크 없이 참고용 금액만 보여줘요.</p>
+          </details>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="foot">이 계산기는 2027년 1월 1일까지 공개된 법령·고시·예산·보도자료를 바탕으로 한 참고용 추정이에요. 실제 자격과 지급액은 고용센터·주민센터·국민연금공단의 결정에 따라 달라질 수 있어요. 공식 확인처: 고용24 · 복지로 · 국민연금공단 · 고용노동부 · 보건복지부</footer>
+</div>
+
+<script>
+(function(){
+  'use strict';
+
+  var $ = function(id){ return document.getElementById(id); };
+  var $$ = function(sel){ return Array.prototype.slice.call(document.querySelectorAll(sel)); };
+  function clamp(n, lo, hi){ return Math.min(hi, Math.max(lo, n)); }
+
+  function fmt(v){
+    v = Math.round(v);
+    if (v < 0) return '-' + Math.abs(v).toLocaleString('ko-KR') + '원';
+    return v.toLocaleString('ko-KR') + '원';
+  }
+  function fmtMan(v){
+    v = Math.round(v);
+    if (v === 0) return '0원';
+    if (v >= 100000000){
+      var eok = Math.floor(v / 100000000);
+      var man = Math.round((v % 100000000) / 10000);
+      return eok.toLocaleString('ko-KR') + '억' + (man > 0 ? ' ' + man.toLocaleString('ko-KR') + '만' : '') + ' 원';
+    }
+    if (v >= 10000) return Math.round(v / 10000).toLocaleString('ko-KR') + '만 원';
+    return fmt(v);
+  }
+
+  /* ── 2027 확정·발표 기준 상수 ───────────────────────── */
+  var MIN_WAGE_2027 = 10700;   // 고용노동부고시 제2026-60호
+  var MIN_WAGE_2026 = 10320;
+  var CAP_BASE_2027 = 117614.4; // 10,700 × 8 × 1.374 (시행령 제37052호 제68조)
+  var CAP_DAY_2027 = 70568;     // 117,614.4 × 60% = 70,568.64 → 원 미만 버림
+  var CAP_BASE_2026 = 113500;
+  var CAP_DAY_2026 = 68100;
+  var CAP3_MONTH_DAYS = 92;     // 이직 전 3개월 총일수 가정
+
+  var TENURE_LABEL = {t1:'1년 미만', t2:'1~3년 미만', t3:'3~5년 미만', t4:'5~10년 미만', t5:'10년 이상'};
+  var DAYS_UNDER = {t1:120, t2:150, t3:180, t4:210, t5:240};
+  var DAYS_OVER  = {t1:120, t2:180, t3:210, t4:240, t5:270};
+
+  var STD_SINGLE = 2470000;     // 2026년 고시 제2026-156호 (2027년 고시 전)
+  var STD_COUPLE = 3952000;     // 단독 × 160%
+  var BASE_A = 349700;          // 2026년 기준연금액 · 2027년 1~3월 예산
+  var BASE_B = 359140;          // 349,700 × 1.027 (2026년 소비자물가 2.7% 반영 계산값)
+  var EARN_DEDUCT = 1160000;    // 근로소득 기본공제 (2026 고시)
+  var ASSET_RATE = 0.04;        // 재산의 소득환산율 연 4%
+  var FIN_EXEMPT = 20000000;    // 금융재산 공제
+  var BASIC_ASSET = {big:135000000, mid:85000000, rural:72500000};
+  var REGION_LABEL = {big:'대도시', mid:'중소도시', rural:'농어촌'};
+
+  var S = {
+    uYear: '2027', wage: 300, hours: 8, age: 'under', tenure: 't3', used: 30,
+    hh: 'single', age65: 'yes', region: 'big', base: 'a',
+    earned: 0, earned2: 0, other: 0, np: 0, np2: 0,
+    prop: 30000, fin: 2000, debt: 0
+  };
+
+  /* ── 탭1: 실업급여 ─────────────────────────────────── */
+  function unempDays(){
+    return S.age === 'over' ? DAYS_OVER[S.tenure] : DAYS_UNDER[S.tenure];
+  }
+  function syncUnempPressed(){
+    $('y2027').setAttribute('aria-pressed', S.uYear === '2027' ? 'true' : 'false');
+    $('y2026').setAttribute('aria-pressed', S.uYear === '2026' ? 'true' : 'false');
+    $$('#wageChips .chip').forEach(function(b){ b.setAttribute('aria-pressed', parseFloat(b.getAttribute('data-wage')) === S.wage ? 'true' : 'false'); });
+    $$('#hoursChips .chip').forEach(function(b){ b.setAttribute('aria-pressed', parseInt(b.getAttribute('data-hours'), 10) === S.hours ? 'true' : 'false'); });
+    $('ageUnder').setAttribute('aria-pressed', S.age === 'under' ? 'true' : 'false');
+    $('ageOver').setAttribute('aria-pressed', S.age === 'over' ? 'true' : 'false');
+    $$('#tenureChips .chip').forEach(function(b){ b.setAttribute('aria-pressed', b.getAttribute('data-tenure') === S.tenure ? 'true' : 'false'); });
+  }
+
+  function renderUnemp(){
+    var is27 = S.uYear === '2027';
+    var minW = is27 ? MIN_WAGE_2027 : MIN_WAGE_2026;
+    var cap = is27 ? CAP_DAY_2027 : CAP_DAY_2026;
+    var capBase = is27 ? CAP_BASE_2027 : CAP_BASE_2026;
+    var hours = S.hours;
+    var floor = Math.round(minW * hours * 0.8);
+
+    var wageMan = clamp(S.wage, 0, 99999);
+    var total3 = Math.round(wageMan * 30000); // 만원 → 원(3개월 합계)
+    var base = Math.round(total3 / CAP3_MONTH_DAYS);
+    var raw = Math.round(base * 0.6);
+    var daily, flag;
+    if (raw >= cap){ daily = cap; flag = 'cap'; }
+    else if (raw <= floor){ daily = floor; flag = 'floor'; }
+    else { daily = raw; flag = 'mid'; }
+
+    var days = unempDays();
+    var monthly = daily * 30;
+    var total = daily * days;
+
+    $('uPill').textContent = (is27 ? '2027.1.1 이후 이직 · 2027 기준' : '2026.12.31 이전 이직 · 2026 기준')
+      + ' · ' + (S.age === 'over' ? '50세 이상·장애인' : '50세 미만') + ' · ' + TENURE_LABEL[S.tenure];
+    $('uBig').textContent = fmt(daily);
+    $('uSub').textContent = flag === 'floor'
+      ? '하한액 적용 · 최저임금 ' + fmt(minW) + ' × ' + hours + '시간 × 80%'
+      : (flag === 'cap'
+        ? '상한액 적용 · 기초일액 상한 ' + (is27 ? '117,614.4원' : '113,500원') + ' × 60%'
+        : '평균임금 60% 적용 · 상한·하한 사이');
+
+    $('uR1L').textContent = '기초일액 (평균임금)';
+    $('uR1E').textContent = '이직 전 3개월 임금 총액 ' + fmt(total3) + ' ÷ ' + CAP3_MONTH_DAYS + '일';
+    $('uR1V').textContent = fmt(base);
+    $('uR2L').textContent = '평균임금의 60%';
+    $('uR2E').textContent = '기초일액 × 60%' + (flag === 'cap' ? ' (상한 적용 전)' : '');
+    $('uR2V').textContent = fmt(raw);
+    $('uR3L').textContent = (is27 ? '2027년' : '2026년') + ' 1일 상한액';
+    $('uR3E').textContent = is27
+      ? '최저임금 10,700원 × 8시간 × 1.374 × 60% = 70,568원'
+      : '기초일액 상한 113,500원 × 60% = 68,100원';
+    $('uR3V').textContent = fmt(cap);
+    $('uR4L').textContent = (is27 ? '2027년' : '2026년') + ' 1일 하한액';
+    $('uR4E').textContent = fmt(minW) + ' × ' + hours + '시간 × 80% = ' + fmt(floor);
+    $('uR4V').textContent = fmt(floor);
+    $('uR5E').textContent = (S.age === 'over' ? '50세 이상·장애인' : '50세 미만') + ' · ' + TENURE_LABEL[S.tenure];
+    $('uR5V').textContent = days + '일';
+    $('uR6V').textContent = fmt(monthly);
+    $('uR7E').textContent = '1일 ' + fmt(daily) + ' × ' + days + '일 · 세금·4대보험 공제 전';
+    $('uR7V').textContent = fmt(total);
+
+    $$('#daysTable td[data-t]').forEach(function(td){
+      var rowOn = td.getAttribute('data-t') === S.tenure;
+      var cellOn = rowOn && td.getAttribute('data-a') === S.age;
+      td.classList.toggle('row-on', rowOn && !cellOn);
+      td.classList.toggle('cell-on', cellOn);
+    });
+
+    // 조기재취업수당
+    var used = clamp(Math.round(S.used), 0, days);
+    var remaining = days - used;
+    var earlyOk = remaining > 0 && remaining * 2 >= days;
+    var early = earlyOk ? Math.floor(daily * remaining / 2) : 0;
+    $('earlyBig').textContent = fmt(early);
+    $('earlyNote').textContent = earlyOk
+      ? '잔여 ' + remaining + '일(소정급여일수 ' + days + '일의 1/2 이상) → 1일 ' + fmt(daily) + ' × ' + remaining + '일 × 1/2 = ' + fmt(early) + ' (12개월 이상 계속 고용 시)'
+      : '잔여 ' + remaining + '일이 소정급여일수(' + days + '일)의 1/2에 못 미쳐 대상이 아니에요. 이미 받은 일수가 ' + Math.floor(days / 2) + '일 이하일 때 재취업해야 해요.';
+
+    syncUnempPressed();
+  }
+
+  /* ── 탭2: 기초연금 ─────────────────────────────────── */
+  function syncPensionPressed(){
+    $('hhSingle').setAttribute('aria-pressed', S.hh === 'single' ? 'true' : 'false');
+    $('hhCouple').setAttribute('aria-pressed', S.hh === 'couple' ? 'true' : 'false');
+    $('age65Yes').setAttribute('aria-pressed', S.age65 === 'yes' ? 'true' : 'false');
+    $('age65No').setAttribute('aria-pressed', S.age65 === 'no' ? 'true' : 'false');
+    $$('#regionChips .chip').forEach(function(b){ b.setAttribute('aria-pressed', b.getAttribute('data-region') === S.region ? 'true' : 'false'); });
+    $('baseA').setAttribute('aria-pressed', S.base === 'a' ? 'true' : 'false');
+    $('baseB').setAttribute('aria-pressed', S.base === 'b' ? 'true' : 'false');
+  }
+
+  function npReduced(base, np){
+    if (np <= base * 1.5) return base;
+    if (np <= base * 2) return Math.max(2.5 * base - np, base * 0.5);
+    return base * 0.5;
+  }
+
+  function renderPension(){
+    var base = S.base === 'a' ? BASE_A : BASE_B;
+    var single = S.hh === 'single';
+    $('earned2Row').hidden = single;
+    $('np2Row').hidden = single;
+    $('earned1Label').innerHTML = single
+      ? '월 근로소득 (세전)<em>상시근로소득 · 일용·공공일자리 소득 제외</em>'
+      : '본인 월 근로소득 (세전)<em>상시근로소득 · 부부 각각 공제</em>';
+    $('np1Label').innerHTML = single
+      ? '국민연금 월 수령액<em>공적이전소득 · 연계감액에도 반영</em>'
+      : '본인 국민연금 월 수령액<em>공적이전소득 · 본인 연계감액에 반영</em>';
+
+    var earned1 = Math.round(clamp(S.earned, 0, 9999) * 10000);
+    var earned2 = single ? 0 : Math.round(clamp(S.earned2, 0, 9999) * 10000);
+    var other = Math.round(clamp(S.other, 0, 9999) * 10000);
+    var np1 = Math.round(clamp(S.np, 0, 9999) * 10000);
+    var np2 = single ? 0 : Math.round(clamp(S.np2, 0, 9999) * 10000);
+    var prop = Math.round(clamp(S.prop, 0, 999999) * 10000);
+    var fin = Math.round(clamp(S.fin, 0, 999999) * 10000);
+    var debt = Math.round(clamp(S.debt, 0, 999999) * 10000);
+
+    var basicAsset = BASIC_ASSET[S.region];
+    var earnedEval = Math.round(Math.max(0, earned1 - EARN_DEDUCT) * 0.7 + Math.max(0, earned2 - EARN_DEDUCT) * 0.7);
+    var otherEval = other + np1 + np2;
+    var incomeEval = earnedEval + otherEval;
+    var propNet = Math.max(0, (prop - basicAsset) + Math.max(0, fin - FIN_EXEMPT) - debt);
+    var propMonth = Math.round(propNet * ASSET_RATE / 12);
+    var recognize = incomeEval + propMonth;
+    var standard = single ? STD_SINGLE : STD_COUPLE;
+    var ageOk = S.age65 === 'yes';
+    var eligible = ageOk && recognize <= standard;
+
+    var r1 = Math.round(npReduced(base, np1));
+    var r2 = single ? 0 : Math.round(npReduced(base, np2));
+    var c1 = Math.round(r1 * 0.8);
+    var c2 = single ? 0 : Math.round(r2 * 0.8);
+    var afterCouple = single ? r1 : c1 + c2;
+    var npCutAmt = single ? (base - r1) : (2 * base - (r1 + r2));
+    var coupleCutAmt = single ? 0 : (r1 + r2 - afterCouple);
+    var pay = 0, antiCut = 0;
+    if (eligible){
+      if (recognize + afterCouple > standard){
+        var allowed = standard - recognize;
+        var minPay = single ? base * 0.10 : base * 0.20;
+        pay = Math.round(Math.min(afterCouple, Math.max(allowed, minPay)));
+        antiCut = afterCouple - pay;
+      } else {
+        pay = afterCouple;
+      }
+    }
+    var p1 = pay, p2 = 0;
+    if (!single){
+      if (pay > 0 && afterCouple > 0){
+        p1 = Math.round(pay * c1 / afterCouple);
+        p2 = pay - p1;
+      } else { p1 = 0; p2 = 0; }
+    }
+
+    function cutTxt(v){ return v > 0 ? '-' + fmt(v) : '0원'; }
+
+    $('pPill').textContent = (single ? '단독가구' : '부부가구') + ' · ' + (ageOk ? '만 65세 이상' : '만 65세 미만') + ' · ' + REGION_LABEL[S.region]
+      + (S.base === 'a' ? ' · 349,700원 기준' : ' · 359,140원 기준');
+    $('pBig').textContent = fmt(pay);
+    if (!ageOk){
+      $('pSub').textContent = '만 65세 미만은 기초연금 수급 대상이 아니에요 · 소득인정액 ' + fmt(recognize);
+    } else if (!eligible){
+      $('pSub').textContent = '소득인정액 ' + fmt(recognize) + ' > 선정기준액 ' + fmt(standard) + ' · ' + fmt(recognize - standard) + ' 초과';
+    } else {
+      $('pSub').textContent = '소득인정액 ' + fmt(recognize) + ' ≤ 선정기준액 ' + fmt(standard) + ' · 수급 가능';
+    }
+
+    var pct = Math.round(recognize / standard * 100);
+    $('ratioText').textContent = pct + '%' + (recognize > standard ? ' · 기준 초과' : '');
+    $('ratioFill').style.width = Math.min(100, Math.max(0, pct)) + '%';
+    $('ratioFill').classList.toggle('over', recognize > standard);
+
+    $('pR1V').textContent = fmt(earnedEval);
+    $('pR2V').textContent = fmt(otherEval);
+    $('pR2E').textContent = (np1 + np2) > 0
+      ? '사업·재산·공적이전 소득 (국민연금 ' + fmt(np1 + np2) + ' 포함)'
+      : '사업·재산·공적이전 소득';
+    $('pR3V').textContent = fmt(propMonth);
+    $('pR3E').textContent = '(일반재산 − 기본재산 ' + fmtMan(basicAsset)
+      + (fin > FIN_EXEMPT ? ' + 금융 ' + fmtMan(fin - FIN_EXEMPT) : '')
+      + (debt > 0 ? ' − 부채 ' + fmtMan(debt) : '') + ') × 연 4% ÷ 12';
+    $('pR4V').textContent = fmt(recognize);
+    $('pR5V').textContent = fmt(standard);
+    $('pR5E').textContent = (single ? '단독가구' : '부부가구(단독×160%)') + ' · 2026 고시(2027년 고시 전)';
+    $('pR6V').textContent = fmt(base);
+    $('pR6E').textContent = S.base === 'a'
+      ? '2026 고시 제2026-156호 · 2027년 1~3월 예산 기준'
+      : '물가 2.7% 반영 계산값 · 2027년 1월 고시 예정';
+    $('pR7V').textContent = eligible ? cutTxt(npCutAmt) : '—';
+    $('pR7E').textContent = '국민연금 월액이 기준연금액의 150%(' + fmt(Math.round(base * 1.5)) + ') 초과 시'
+      + (eligible && npCutAmt > 0 ? ' · 간이 추정' : '');
+    $('pR8Row').hidden = single;
+    $('pR8V').textContent = eligible ? cutTxt(coupleCutAmt) : '—';
+    $('pR9V').textContent = eligible ? cutTxt(antiCut) : '—';
+    $('pR9E').textContent = eligible && antiCut > 0
+      ? '선정기준액 − 소득인정액 적용 · 최소 기준연금액의 ' + (single ? '10%' : '20%') + ' 보장'
+      : '소득인정액 + 연금이 선정기준액을 넘으면 초과분 감액';
+    $('pR10V').textContent = fmt(pay);
+    if (!eligible){
+      $('pR10E').textContent = ageOk ? '선정기준액 초과로 수급 불가' : '만 65세 미만은 수급 대상이 아니에요';
+    } else if (single){
+      $('pR10E').textContent = '단독가구 · 연간 ' + fmt(pay * 12);
+    } else {
+      $('pR10E').textContent = '부부 합계 · 1인 ' + fmt(p1) + (p2 !== p1 ? ' / ' + fmt(p2) : '') + ' · 연간 ' + fmt(pay * 12);
+    }
+
+    $('assetHint').textContent = '일반재산 ' + fmtMan(prop) + ' · 금융재산 ' + fmtMan(fin) + ' · 부채 ' + fmtMan(debt) + ' · 기본재산 공제 ' + fmtMan(basicAsset);
+
+    syncPensionPressed();
+  }
+
+  /* ── 체크리스트 ────────────────────────────────────── */
+  var CHECK_KEY = 'benefit-tax-checklist-v1';
+  var checkItems = $$('.check-item');
+  var checkedMap = {};
+  try {
+    var parsedChecks = JSON.parse(localStorage.getItem(CHECK_KEY) || 'null');
+    if (parsedChecks && typeof parsedChecks === 'object') checkedMap = parsedChecks;
+  } catch (e) { checkedMap = {}; }
+
+  function saveChecks(){
+    try { localStorage.setItem(CHECK_KEY, JSON.stringify(checkedMap)); } catch (e) {}
+  }
+  function renderCheck(){
+    var n = 0;
+    checkItems.forEach(function(btn){
+      var id = btn.getAttribute('data-check');
+      var on = checkedMap[id] === true;
+      btn.setAttribute('aria-checked', on ? 'true' : 'false');
+      if (on) n++;
+    });
+    $('checkProgress').textContent = n + ' / ' + checkItems.length + ' 완료';
+    $('checkBar').style.width = (checkItems.length ? Math.round(n / checkItems.length * 100) : 0) + '%';
+  }
+  checkItems.forEach(function(btn){
+    btn.addEventListener('click', function(){
+      var id = btn.getAttribute('data-check');
+      if (checkedMap[id] === true) delete checkedMap[id]; else checkedMap[id] = true;
+      saveChecks(); renderCheck();
+    });
+  });
+  $('checkReset').addEventListener('click', function(){
+    checkedMap = {};
+    saveChecks(); renderCheck();
+  });
+
+  /* ── 탭 전환 ───────────────────────────────────────── */
+  var TABS = ['unemp', 'pension'];
+  var TAB_IDS = {unemp: 'tabUnemp', pension: 'tabPension'};
+  var PANEL_IDS = {unemp: 'panelUnemp', pension: 'panelPension'};
+  function selectTab(name){
+    TABS.forEach(function(t){
+      var on = t === name;
+      $(TAB_IDS[t]).setAttribute('aria-selected', on ? 'true' : 'false');
+      $(TAB_IDS[t]).setAttribute('tabindex', on ? '0' : '-1');
+      $(PANEL_IDS[t]).hidden = !on;
+    });
+  }
+  TABS.forEach(function(t){
+    $(TAB_IDS[t]).addEventListener('click', function(){ selectTab(t); });
+    $(TAB_IDS[t]).addEventListener('keydown', function(e){
+      var idx = TABS.indexOf(t);
+      if (e.key === 'ArrowRight' || e.key === 'ArrowLeft' || e.key === 'Home' || e.key === 'End'){
+        e.preventDefault();
+        var nxt;
+        if (e.key === 'ArrowRight') nxt = (idx + 1) % TABS.length;
+        else if (e.key === 'ArrowLeft') nxt = (idx + TABS.length - 1) % TABS.length;
+        else if (e.key === 'Home') nxt = 0;
+        else nxt = TABS.length - 1;
+        selectTab(TABS[nxt]);
+        $(TAB_IDS[TABS[nxt]]).focus();
+      }
+    });
+  });
+
+  /* ── 입력 이벤트: 실업급여 ─────────────────────────── */
+  $('y2027').addEventListener('click', function(){ S.uYear = '2027'; renderUnemp(); });
+  $('y2026').addEventListener('click', function(){ S.uYear = '2026'; renderUnemp(); });
+  $('wageInput').addEventListener('input', function(){
+    var v = parseFloat(this.value);
+    S.wage = isFinite(v) ? clamp(v, 0, 99999) : 0;
+    renderUnemp();
+  });
+  $('wageInput').addEventListener('blur', function(){ this.value = S.wage; });
+  $$('#wageChips .chip').forEach(function(b){
+    b.addEventListener('click', function(){
+      S.wage = parseFloat(b.getAttribute('data-wage'));
+      $('wageInput').value = S.wage;
+      renderUnemp();
+    });
+  });
+  $$('#hoursChips .chip').forEach(function(b){
+    b.addEventListener('click', function(){
+      S.hours = parseInt(b.getAttribute('data-hours'), 10);
+      renderUnemp();
+    });
+  });
+  $('ageUnder').addEventListener('click', function(){ S.age = 'under'; renderUnemp(); });
+  $('ageOver').addEventListener('click', function(){ S.age = 'over'; renderUnemp(); });
+  $$('#tenureChips .chip').forEach(function(b){
+    b.addEventListener('click', function(){
+      S.tenure = b.getAttribute('data-tenure');
+      renderUnemp();
+    });
+  });
+  $('usedInput').addEventListener('input', function(){
+    var v = parseInt(this.value, 10);
+    S.used = isFinite(v) ? clamp(v, 0, 270) : 0;
+    renderUnemp();
+  });
+  $('usedInput').addEventListener('blur', function(){ this.value = clamp(Math.round(S.used), 0, unempDays()); });
+
+  /* ── 입력 이벤트: 기초연금 ─────────────────────────── */
+  $('hhSingle').addEventListener('click', function(){ S.hh = 'single'; renderPension(); });
+  $('hhCouple').addEventListener('click', function(){ S.hh = 'couple'; renderPension(); });
+  $('age65Yes').addEventListener('click', function(){ S.age65 = 'yes'; renderPension(); });
+  $('age65No').addEventListener('click', function(){ S.age65 = 'no'; renderPension(); });
+  $$('#regionChips .chip').forEach(function(b){
+    b.addEventListener('click', function(){
+      S.region = b.getAttribute('data-region');
+      renderPension();
+    });
+  });
+  $('baseA').addEventListener('click', function(){ S.base = 'a'; renderPension(); });
+  $('baseB').addEventListener('click', function(){ S.base = 'b'; renderPension(); });
+
+  function bindNum(id, key, max){
+    $(id).addEventListener('input', function(){
+      var v = parseFloat(this.value);
+      S[key] = isFinite(v) ? clamp(v, 0, max) : 0;
+      renderPension();
+    });
+    $(id).addEventListener('blur', function(){ this.value = S[key]; });
+  }
+  bindNum('earnedInput', 'earned', 9999);
+  bindNum('earnedInput2', 'earned2', 9999);
+  bindNum('otherInput', 'other', 9999);
+  bindNum('npInput', 'np', 9999);
+  bindNum('npInput2', 'np2', 9999);
+  bindNum('propInput', 'prop', 999999);
+  bindNum('finInput', 'fin', 999999);
+  bindNum('debtInput', 'debt', 999999);
+
+  /* ── 초기화 ────────────────────────────────────────── */
+  renderUnemp();
+  renderPension();
+  renderCheck();
+  selectTab('unemp');
+})();
+</script>
+</body>
+</html>
