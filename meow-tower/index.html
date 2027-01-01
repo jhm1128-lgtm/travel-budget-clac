@@ -83,7 +83,7 @@ button { font-family: inherit; }
 .iconBtn {
   pointer-events: auto; width: 38px; height: 38px; flex: 0 0 38px; border-radius: 50%;
   border: 1.5px solid var(--line); background: rgba(24, 31, 56, .88); color: #fff;
-  font-size: 18px; display: grid; place-items: center; cursor: pointer; padding: 0;
+  font-size: 18px; display: grid; place-items: center; cursor: pointer; padding: 0; position: relative;
 }
 .iconBtn:active { transform: scale(.94); }
 #warnRow { display: flex; flex-wrap: wrap; gap: 4px; min-height: 0; }
@@ -142,6 +142,9 @@ button { font-family: inherit; }
   position: absolute; right: 5px; top: -3px; width: 10px; height: 10px; border-radius: 50%;
   background: #ff4d5e; border: 2px solid #fff;
 }
+.dotGold { background: #ffd166; }
+.dotInline { position: static; display: inline-block; width: 9px; height: 9px; margin-left: 4px; vertical-align: middle; border-width: 1.5px; }
+#btnSettings .dot { right: 1px; top: 1px; }
 .badge {
   position: absolute; right: 6px; top: -5px; min-width: 18px; height: 18px; border-radius: 9px;
   background: #ff4d5e; color: #fff; font-style: normal; font-size: 10.5px; font-weight: 900;
@@ -331,6 +334,9 @@ button { font-family: inherit; }
 .wideBtn.orange { background: linear-gradient(180deg, #ffb84d, #f08a1c); box-shadow: 0 4px 0 #b8640e; color: #3a2200; }
 .wideBtn.purple { background: linear-gradient(180deg, #9b7cff, #6a48e8); box-shadow: 0 4px 0 #4a2fb0; }
 .wideBtn.dark { background: rgba(255, 255, 255, .1); border: 1.5px solid rgba(255, 255, 255, .22); }
+.wideBtn.gold { background: linear-gradient(180deg, #ffd166, #f0a81c); box-shadow: 0 4px 0 #b0730e; color: #3a2200; }
+.wideBtn.ready { animation: glowGold 1.1s infinite alternate; }
+.wideBtn.sm { height: 34px; font-size: 12px; margin-top: 4px; }
 .wideBtn:disabled { filter: grayscale(.75) brightness(.72); cursor: default; box-shadow: none; }
 
 /* ---------------- settings modal ---------------- */
@@ -347,6 +353,50 @@ button { font-family: inherit; }
 .howList li { margin-bottom: 3px; }
 .setFoot { margin-top: 10px; font-size: 11px; color: var(--muted); display: flex; flex-direction: column; gap: 3px; }
 .setFoot a { color: #8fd8ff; text-decoration: none; }
+.segTheme button { padding: 5px 7px; font-size: 11px; }
+
+/* ---------------- v1.1.0: quick actions, stages, update box ---------------- */
+.quickRow { display: flex; gap: 6px; margin: 2px 0 4px; }
+.quickRow .wideBtn { flex: 1 1 0; min-width: 0; margin-top: 0; height: 44px; font-size: 12.5px; padding: 0 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.stageCard { background: rgba(255, 255, 255, .06); border: 1.5px solid rgba(255, 255, 255, .12); border-radius: 14px; padding: 8px 10px 10px; margin-bottom: 8px; }
+.stageCard.done { border-color: rgba(125, 240, 160, .55); background: rgba(88, 208, 108, .12); }
+.stHead { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-bottom: 4px; }
+.stHead b { font-size: 13px; font-weight: 900; }
+.stBadge { font-size: 9.5px; font-weight: 900; color: #2a2000; background: var(--gold); border-radius: 7px; padding: 2px 6px; white-space: nowrap; }
+.stGoal { margin: 5px 0; }
+.stGoalTop { display: flex; justify-content: space-between; gap: 6px; font-size: 11px; font-weight: 800; color: #cfdaee; }
+.stGoalTop b { color: #fff; white-space: nowrap; }
+.stGoal.ok .stGoalTop b { color: #7df0a0; }
+.stReward { display: flex; justify-content: space-between; gap: 6px; font-size: 11px; color: var(--muted); margin-top: 6px; font-weight: 800; }
+.stReward b { color: var(--gold); text-align: right; }
+.stClaim { height: 38px; font-size: 13px; margin-top: 8px; }
+.updBox { background: rgba(255, 255, 255, .06); border: 1.5px solid rgba(255, 255, 255, .12); border-radius: 14px; padding: 9px 10px 8px; margin-bottom: 8px; }
+.updRow { display: flex; align-items: center; gap: 8px; margin-bottom: 7px; }
+.verBadge { font-size: 12px; font-weight: 900; color: #2a2000; background: linear-gradient(180deg, #ffe28a, var(--gold)); border-radius: 8px; padding: 3px 8px; white-space: nowrap; }
+.updState { font-size: 11px; font-weight: 800; color: var(--muted); }
+.updBtn { height: 40px; font-size: 13.5px; margin-top: 0; }
+.updHint { font-size: 10px; color: var(--muted); line-height: 1.35; margin-top: 6px; }
+.updTitleBig { font-size: 16.5px; font-weight: 900; text-align: center; margin: 2px 0 4px; }
+.updVers { display: flex; align-items: center; justify-content: center; gap: 8px; margin: 6px 0 4px; }
+.updVer { font-size: 15px; font-weight: 900; border-radius: 10px; padding: 4px 10px; }
+.updVer.old { background: rgba(255, 255, 255, .12); color: #c7d3e8; }
+.updVer.new { background: linear-gradient(180deg, #8ff0a0, #3fbf62); color: #0d3318; }
+.updArrow { font-size: 16px; font-weight: 900; color: var(--gold); }
+.updMeta { font-size: 10.5px; color: var(--muted); text-align: center; margin-bottom: 4px; }
+.updNotesTitle { font-size: 11px; font-weight: 900; color: var(--gold); margin: 8px 2px 4px; letter-spacing: .2px; }
+.updNotes { margin: 0 0 6px; padding-left: 16px; font-size: 11.5px; line-height: 1.42; color: #d5e0f2; }
+.updNotes li { margin-bottom: 3px; }
+
+/* ---------------- v1.1.0: tower theme chrome ---------------- */
+body[data-theme="sakura"] { --gold: #ffb3d1; }
+body[data-theme="sakura"] #dock { background: rgba(74, 30, 56, .95); border-top-color: rgba(255, 179, 209, .25); }
+body[data-theme="sakura"] .chip, body[data-theme="sakura"] .iconBtn, body[data-theme="sakura"] .aBtn, body[data-theme="sakura"] .sBtn { background: rgba(74, 34, 60, .88); }
+body[data-theme="neon"] { --gold: #7df9ff; --line: rgba(125, 249, 255, .25); }
+body[data-theme="neon"] #app { background: radial-gradient(circle at 22% 18%, #2a1f5e 0%, #120f33 55%, #07061a 100%); }
+body[data-theme="neon"] #dock { background: rgba(12, 10, 38, .96); border-top-color: rgba(125, 249, 255, .3); }
+body[data-theme="neon"] .chip, body[data-theme="neon"] .iconBtn, body[data-theme="neon"] .aBtn, body[data-theme="neon"] .sBtn { background: rgba(16, 14, 44, .9); border-color: rgba(125, 249, 255, .28); }
+body[data-theme="neon"] .dBtn.open { color: #7df9ff; }
+body[data-theme="sakura"] .dBtn.open { color: #ffb3d1; }
 
 /* ---------------- offline / renew modal ---------------- */
 .bigNum { font-size: 26px; font-weight: 900; color: var(--gold); text-align: center; margin: 6px 0 2px; }
@@ -377,6 +427,7 @@ body.cover #stage { width: 100vw; height: 100dvh; max-width: none; box-shadow: n
 @keyframes toastIn { from { transform: translateY(-8px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
 @keyframes pulse { from { filter: brightness(1); } to { filter: brightness(1.12); } }
 @keyframes glow { from { box-shadow: 0 0 0 rgba(180, 150, 255, 0); } to { box-shadow: 0 0 14px rgba(180, 150, 255, .8); } }
+@keyframes glowGold { from { box-shadow: 0 4px 0 rgba(0, 0, 0, .2), 0 0 0 rgba(255, 220, 120, 0); } to { box-shadow: 0 4px 0 rgba(0, 0, 0, .2), 0 0 15px rgba(255, 220, 120, .95); } }
 
 /* small screens fine-tuning */
 @media (max-width: 340px) {
@@ -388,6 +439,8 @@ body.cover #stage { width: 100vw; height: 100dvh; max-width: none; box-shadow: n
   #actionBar { bottom: calc(61px + env(safe-area-inset-bottom)); }
   .dBtn b { font-size: 9.5px; }
   .sBtn { width: 32px; height: 32px; }
+  .quickRow .wideBtn { font-size: 11px; height: 42px; padding: 0 2px; }
+  .segTheme button { padding: 5px 5px; font-size: 10.5px; }
 }
 @media (max-height: 640px) {
   #toasts { top: 88px; }
@@ -426,7 +479,7 @@ body.cover #stage { width: 100vw; height: 100dvh; max-width: none; box-shadow: n
         <div class="chip catnipChip" id="catnipChip" data-i18n-title="hud.catnipTip">
           <span class="ci">🐾</span><b id="hudCatnip">0</b>
         </div>
-        <button id="btnSettings" class="iconBtn" type="button" aria-label="Settings" data-i18n-title="btn.settings">⚙️</button>
+        <button id="btnSettings" class="iconBtn" type="button" aria-label="Settings" data-i18n-title="btn.settings">⚙️<i class="dot hidden" id="setDot"></i></button>
       </div>
       <div id="warnRow">
         <div class="warnChip wWater hidden" id="warnWater"></div>
@@ -457,7 +510,7 @@ body.cover #stage { width: 100vw; height: 100dvh; max-width: none; box-shadow: n
 
     <nav id="dock" aria-label="menu">
       <button class="dBtn" id="tabBuild" type="button"><span class="dIco">🔨</span><b data-i18n="dock.build">Build</b></button>
-      <button class="dBtn" id="tabOverview" type="button"><span class="dIco">📊</span><b data-i18n="dock.overview">Tower</b><i class="badge hidden" id="ovBadge">0</i></button>
+      <button class="dBtn" id="tabOverview" type="button"><span class="dIco">📊</span><b data-i18n="dock.overview">Tower</b><i class="badge hidden" id="ovBadge">0</i><i class="dot dotGold hidden" id="ovDot"></i></button>
       <button class="dBtn" id="tabTech" type="button"><span class="dIco">🧪</span><b data-i18n="dock.tech">Research</b></button>
       <button class="dBtn" id="tabDaily" type="button"><span class="dIco">📅</span><b data-i18n="dock.daily">Daily</b><i class="dot hidden" id="dailyDot"></i></button>
     </nav>
@@ -507,12 +560,14 @@ body.cover #stage { width: 100vw; height: 100dvh; max-width: none; box-shadow: n
   'use strict';
   var D = {};
 
-  D.VERSION = '1.0.0';
+  D.VERSION = '1.1.0';
+  D.APP_VERSION = '1.1.0';
+  D.RELEASED_AT = '2027-01-01';
   D.MAX_LEVEL = 10;
-  D.ABOVE_FLOORS = 10;
+  D.ABOVE_FLOORS = 12;
   D.UNDER_MAX = 12;
   D.COLS = 5;
-  D.START_COINS = 150;
+  D.START_COINS = 220;
   D.BASE_WATER = 8;
   D.BASE_POWER = 8;
   D.UTIL_PER_LV = 25;
@@ -523,7 +578,7 @@ body.cover #stage { width: 100vw; height: 100dvh; max-width: none; box-shadow: n
   D.OFFLINE_MIN = 60;
   D.OFFLINE_RATE = 0.5;
   D.CATNIP_BONUS = 0.15;
-  D.RENEW_DIV = 200000;
+  D.RENEW_DIV = 260000;
   D.AD_SEC = 3.4;
   D.OWNER_EMAIL = 'stockbasic78@gmail.com';
   D.SAVE_KEY = 'mtt.save.v1';
@@ -542,31 +597,33 @@ body.cover #stage { width: 100vw; height: 100dvh; max-width: none; box-shadow: n
     ROOM_H: 48,
     SLAB: 7,
     PITCH: 55,          // ROOM_H + SLAB
-    ABOVE: 10,
+    ABOVE: 12,
     SIDEWALK_H: 12,
     GROUND_BOT: 34,
     U_Y0: 47,           // B1 interior top
     UNDER_MAX: 12,
-    WORLD_TOP: -585,
+    WORLD_TOP: -705,
     WORLD_BOT: 752,
     STREET_X: 182       // street zone starts here
   };
 
-  /* ---------- Above-ground optional room types ---------- */
+  /* ---------- Above-ground optional room types (v1.1.0 balance) ---------- */
   D.ROOM_TYPES = [
-    { id: 'studio', w: 2, h: 1, cost: 100, time: 10, income: 45, cap: 1, water: 1, power: 1, unlock: 0, breed: 'cheese' },
-    { id: 'cafe', w: 2, h: 1, cost: 500, time: 25, income: 200, cap: 3, water: 3, power: 2, unlock: 2, breed: 'calico' },
-    { id: 'bakery', w: 3, h: 1, cost: 2800, time: 45, income: 900, cap: 3, water: 5, power: 4, unlock: 4, breed: 'tuxedo' },
-    { id: 'spa', w: 3, h: 1, cost: 12000, time: 90, income: 3900, cap: 4, water: 9, power: 6, unlock: 7, breed: 'russian' },
-    { id: 'workshop', w: 3, h: 1, cost: 52000, time: 150, income: 16500, cap: 4, water: 8, power: 11, unlock: 10, breed: 'black' },
-    { id: 'garden', w: 5, h: 1, cost: 200000, time: 180, income: 68000, cap: 6, water: 12, power: 8, unlock: 13, breed: 'cream' }
+    { id: 'studio', w: 2, h: 1, cost: 70, time: 5, income: 80, cap: 1, water: 1, power: 1, unlock: 0, breed: 'cheese' },
+    { id: 'cafe', w: 2, h: 1, cost: 280, time: 15, income: 300, cap: 3, water: 3, power: 2, unlock: 1, breed: 'calico' },
+    { id: 'bakery', w: 3, h: 1, cost: 2000, time: 36, income: 1100, cap: 3, water: 5, power: 4, unlock: 3, breed: 'tuxedo' },
+    { id: 'spa', w: 3, h: 1, cost: 8500, time: 70, income: 4300, cap: 4, water: 9, power: 6, unlock: 6, breed: 'russian' },
+    { id: 'workshop', w: 3, h: 1, cost: 40000, time: 120, income: 17000, cap: 4, water: 8, power: 11, unlock: 9, breed: 'black' },
+    { id: 'garden', w: 5, h: 1, cost: 160000, time: 160, income: 70000, cap: 6, water: 12, power: 8, unlock: 12, breed: 'cream' },
+    { id: 'penthouse', w: 3, h: 1, cost: 600000, time: 190, income: 280000, cap: 5, water: 10, power: 12, unlock: 0, stage: 2, breed: 'white' },
+    { id: 'skygarden', w: 5, h: 1, cost: 2300000, time: 230, income: 1150000, cap: 8, water: 14, power: 12, unlock: 0, stage: 3, breed: 'golden' }
   ];
 
   /* ---------- Underground facility types (multi-tile / multi-floor) ---------- */
   D.UNDER_TYPES = [
-    { id: 'parking', w: 5, h: 2, cost: 4000, time: 120, income: 300, cap: 6, water: 0, power: 2, unlock: 0 },
-    { id: 'water', w: 2, h: 1, cost: 700, time: 15, income: 0, cap: 0, water: 0, power: 0, unlock: 0 },
-    { id: 'power', w: 2, h: 1, cost: 700, time: 15, income: 0, cap: 0, water: 0, power: 0, unlock: 0 }
+    { id: 'parking', w: 5, h: 2, cost: 1500, time: 60, income: 420, cap: 6, water: 0, power: 2, unlock: 0 },
+    { id: 'water', w: 2, h: 1, cost: 380, time: 12, income: 0, cap: 0, water: 0, power: 0, unlock: 0 },
+    { id: 'power', w: 2, h: 1, cost: 380, time: 12, income: 0, cap: 0, water: 0, power: 0, unlock: 0 }
   ];
 
   D.DEF = {};
@@ -582,6 +639,8 @@ body.cover #stage { width: 100vw; height: 100dvh; max-width: none; box-shadow: n
     spa: { en: 'Cat Spa', ko: '캣 스파', en_d: 'Bubble baths and fluffy towels for zen cats.', ko_d: '거품 목욕으로 힐링하는 고양이들.' },
     workshop: { en: 'Toy Workshop', ko: '장난감 공방', en_d: 'Cats crafting yarn balls, mice & rockets.', ko_d: '털실 공, 생쥐, 로켓을 만드는 장인 고양이들.' },
     garden: { en: 'Rooftop Garden', ko: '루프탑 정원', en_d: 'Wide sky terrace with pond, trees & 6 cats.', ko_d: '연못과 나무, 6마리 고양이가 뛰노는 하늘 정원.' },
+    penthouse: { en: 'Sky Penthouse', ko: '스카이 펜트하우스', en_d: 'Glass-wall luxury suite with a chandelier and 5 fancy cats.', ko_d: '샹들리에가 반짝이는 통유리 럭셔리 스위트, 5마리 고양이.' },
+    skygarden: { en: 'Sky Garden', ko: '하늘정원', en_d: 'Floating garden above the clouds — fountain, blossoms & 8 cats.', ko_d: '구름 위 하늘정원 — 분수와 꽃나무, 8마리 고양이.' },
     parking: { en: 'Parking Lot', ko: '지하 주차장', en_d: '5 wide, 2 floors. Cute taxis & vans bring tips.', ko_d: '5칸 폭, 2층 규모. 앙증맞은 택시·밴이 추가 수익을 가져와요.' },
     water: { en: 'Water Room', ko: '급수 설비실', en_d: 'Adds +25 water capacity per level.', ko_d: '레벨당 수용력 💧+25를 제공해요.' },
     power: { en: 'Power Room', ko: '전력 설비실', en_d: 'Adds +25 power capacity per level.', ko_d: '레벨당 수용력 ⚡+25를 제공해요.' }
@@ -599,7 +658,72 @@ body.cover #stage { width: 100vw; height: 100dvh; max-width: none; box-shadow: n
     return def.income * D.lvMul(b.lv);
   };
   D.utilAmount = function (b) { return D.UTIL_PER_LV * b.lv; };
-  D.digCost = function (dug) { return Math.round(500 * Math.pow(1.85, Math.max(0, dug - 1))); };
+  D.digCost = function (dug) { return Math.round(320 * Math.pow(1.82, Math.max(0, dug - 1))); };
+
+  /* ---------- Tower themes (skins) ---------- */
+  D.THEMES = [
+    { id: 'cozy', icon: '🏡', en: 'Cozy', ko: '코지', en_f: 'Cozy Classic', ko_f: '기본 코지' },
+    { id: 'sakura', icon: '🌸', en: 'Sakura', ko: '벚꽃', en_f: 'Sakura Breeze', ko_f: '벚꽃 브리즈' },
+    { id: 'neon', icon: '🌃', en: 'Neon', ko: '네온', en_f: 'Night Neon', ko_f: '야간 네온' }
+  ];
+  D.THEME_DEF = {};
+  D.THEMES.forEach(function (t) { D.THEME_DEF[t.id] = t; });
+  D.themeName = function (id) { var tm = D.THEME_DEF[id] || D.THEMES[0]; return D.lang === 'ko' ? tm.ko_f : tm.en_f; };
+
+  /* ---------- Stage milestones (no reset — progress carries on) ---------- */
+  D.STAGES = [
+    {
+      id: 1, en: 'Neighborhood Kitty Villa', ko: '동네 냥이 빌라',
+      goals: [
+        { id: 'g1_rooms', type: 'rooms', target: 3, icon: '🏠' },
+        { id: 'g1_rate', type: 'perMin', target: 300, icon: '💰' },
+        { id: 'g1_floor', type: 'floor', target: 3, icon: '🏢' }
+      ],
+      reward: { coins: 1200, gems: 2 }
+    },
+    {
+      id: 2, en: 'Downtown Cat Tower', ko: '다운타운 캣 타워',
+      goals: [
+        { id: 'g2_rooms', type: 'rooms', target: 6, icon: '🏠' },
+        { id: 'g2_parking', type: 'parking', target: 1, icon: '🅿️' },
+        { id: 'g2_rate', type: 'perMin', target: 3500, icon: '💰' }
+      ],
+      reward: { coins: 15000, gems: 3, unlock: ['penthouse'] }
+    },
+    {
+      id: 3, en: 'Sky Palace', ko: '스카이 팰리스',
+      goals: [
+        { id: 'g3_floor', type: 'floor', target: 10, icon: '🏙️' },
+        { id: 'g3_metro', type: 'metro', target: 1, icon: '🚇' },
+        { id: 'g3_rate', type: 'perMin', target: 45000, icon: '💎' }
+      ],
+      reward: { coins: 300000, gems: 5, catnip: 1, unlock: ['skygarden'] }
+    }
+  ];
+  D.STAGE_DEF = {};
+  D.STAGES.forEach(function (s) { D.STAGE_DEF[s.id] = s; });
+  D.TYPE_STAGE = {};
+  D.STAGES.forEach(function (s) { (s.reward.unlock || []).forEach(function (tid) { D.TYPE_STAGE[tid] = s.id; }); });
+
+  /* ---------- What's new (v1.1.0) ---------- */
+  D.NOTES = {
+    en: [
+      'Update check in ⚙️ Settings with one-tap update (save kept)',
+      '3 tower themes: Cozy · Sakura · Neon',
+      'New floors 11–12: Sky Penthouse & Sky Garden',
+      'Stage milestones: Kitty Villa → Downtown Tower → Sky Palace',
+      'Collect All & One-Tap Upgrade quick actions',
+      'Smoother early game, tense late game · night window glow, stars & moon, cat speech bubbles'
+    ],
+    ko: [
+      '⚙️ 설정에 업데이트 확인·원탭 업데이트 추가 (세이브 유지)',
+      '타워 테마 3종: 코지 · 벚꽃 · 네온',
+      '11~12층 확장: 스카이 펜트하우스 · 하늘정원',
+      '스테이지 마일스톤: 동네 냥이 빌라 → 다운타운 캣 타워 → 스카이 팰리스',
+      '전체 수금 · 원탭 업그레이드 편의 기능',
+      '초반 템포 개선 & 중후반 긴장감 · 야간 창문 글로우, 별·달빛, 고양이 말풍선'
+    ]
+  };
 
   /* ---------- Daily quests ---------- */
   D.QUESTS = [
@@ -1087,6 +1211,127 @@ body.cover #stage { width: 100vw; height: 100dvh; max-width: none; box-shadow: n
     'dig.title': '지하 {n}층 굴착', 'pop.digSection': '지하 굴착'
   });
 
+  Object.assign(D.STR.en, {
+    'set.theme': 'Tower theme',
+    'set.versionBadge': 'Version',
+    'upd.title': 'Update',
+    'upd.check': 'Check for Update',
+    'upd.checking': 'Checking…',
+    'upd.hint': 'Checks version.json on GitHub Pages. In portals or offline you can still reload the latest build — your save is kept.',
+    'upd.availableTitle': 'Update available!',
+    'upd.current': 'Current',
+    'upd.latest': 'Latest',
+    'upd.now': 'Update Now (save kept)',
+    'upd.later': 'Later',
+    'upd.upToDateTitle': 'You are up to date',
+    'upd.upToDateBody': 'v{v} is the latest version.',
+    'upd.failTitle': 'Update check unavailable',
+    'upd.failBody': 'Offline or portal build — the automatic check is not available here. You are on v{v}. If a newer build is out, reload to get it. Your save is kept.',
+    'upd.reload': 'Reload latest (save kept)',
+    'upd.whatsNew': "What's new in v{w}",
+    'upd.currentNotes': "What's new in v{v}",
+    'upd.notes': 'Release notes',
+    'upd.noNotes': 'No release notes supplied.',
+    'toast.upToDate': 'You are on the latest version (v{v})',
+    'toast.updAvailable': 'New version v{v} is available!',
+    'toast.updFail': 'Could not check for updates — you can reload the latest build',
+    'toast.updReload': 'Reloading the latest build — save kept!',
+    'ov.quick': 'Quick actions',
+    'quick.collect': 'Collect All ({n})',
+    'quick.collectNone': 'Collect All',
+    'quick.upgrade': 'One-Tap Upgrade',
+    'quick.collectHint': 'Claims check-in, quests, stage rewards & offline cash in one tap.',
+    'quick.upgradeHint': 'Upgrades the cheapest room you can afford right now.',
+    'quick.gotCoins': 'Collect All: +{v}',
+    'toast.quickNone': 'Nothing to collect right now',
+    'toast.quickUpNone': 'No room can be upgraded right now',
+    'stage.title': 'Stage {n} / {t}',
+    'stage.goals': 'Stage goals',
+    'stage.name1': 'Neighborhood Kitty Villa',
+    'stage.name2': 'Downtown Cat Tower',
+    'stage.name3': 'Sky Palace',
+    'stage.reward': 'Reward',
+    'stage.claim': 'Claim reward',
+    'stage.claimed': 'Cleared',
+    'stage.allDone': 'All stages cleared! Your tower is a legend. 🏆',
+    'stage.unlock': 'Unlocks {name}',
+    'stage.locked': 'Complete the previous stage first',
+    'stage.next': 'Next stage',
+    'stage.current': 'Current stage',
+    'stage.catnip': '+{n} 🐾',
+    'goal.rooms': 'Build {n} rooms',
+    'goal.perMin': 'Reach {n}/min',
+    'goal.floor': 'Complete floor {n}',
+    'goal.parking': 'Build {n} parking lot',
+    'goal.metro': 'Build {n} Cat Metro',
+    'goal.dug': 'Dig B{n}',
+    'toast.stageClaim': 'Stage cleared: {name}! +{v}',
+    'toast.stageUnlock': '{name} unlocked!',
+    'toast.themeSet': 'Theme: {name}',
+    'build.lockedStage': 'Unlocks at stage {n}',
+    'build.needStage': 'Reach stage {n} first'
+  });
+  Object.assign(D.STR.ko, {
+    'set.theme': '타워 테마',
+    'set.versionBadge': '버전',
+    'upd.title': '업데이트',
+    'upd.check': '업데이트 확인',
+    'upd.checking': '확인 중…',
+    'upd.hint': 'GitHub Pages의 version.json을 확인해요. 포털·오프라인에서는 최신판을 다시 불러올 수 있고 세이브는 유지돼요.',
+    'upd.availableTitle': '새 버전이 나왔어요!',
+    'upd.current': '현재 버전',
+    'upd.latest': '최신 버전',
+    'upd.now': '지금 업데이트 (세이브 유지)',
+    'upd.later': '나중에',
+    'upd.upToDateTitle': '최신 버전이에요',
+    'upd.upToDateBody': 'v{v}이(가) 최신 버전이에요.',
+    'upd.failTitle': '업데이트를 확인할 수 없어요',
+    'upd.failBody': '오프라인·포털 환경에서는 자동 확인을 쓸 수 없어요. 현재 v{v}이에요. 최신판이 나왔다면 다시 불러와 주세요. 세이브는 그대로 유지돼요.',
+    'upd.reload': '최신판 다시 불러오기 (세이브 유지)',
+    'upd.whatsNew': 'v{w} 변경점',
+    'upd.currentNotes': 'v{v} 변경점',
+    'upd.notes': '변경점 요약',
+    'upd.noNotes': '변경점 정보가 없어요.',
+    'toast.upToDate': '최신 버전이에요 (v{v})',
+    'toast.updAvailable': '새 버전 v{v}이(가) 나왔어요!',
+    'toast.updFail': '업데이트를 확인하지 못했어요 — 최신판을 다시 불러올 수 있어요',
+    'toast.updReload': '최신판을 다시 불러왔어요 — 세이브 유지!',
+    'ov.quick': '빠른 작업',
+    'quick.collect': '전체 수금 ({n})',
+    'quick.collectNone': '전체 수금',
+    'quick.upgrade': '원탭 업그레이드',
+    'quick.collectHint': '출석·퀘스트·스테이지 보상·오프라인 수익을 한 번에 받아요.',
+    'quick.upgradeHint': '지금 코인으로 업그레이드할 수 있는 가장 저렴한 방을 바로 올려요.',
+    'quick.gotCoins': '전체 수금: +{v}',
+    'toast.quickNone': '지금 받을 수 있는 게 없어요',
+    'toast.quickUpNone': '업그레이드할 방이 없어요',
+    'stage.title': '스테이지 {n} / {t}',
+    'stage.goals': '스테이지 목표',
+    'stage.name1': '동네 냥이 빌라',
+    'stage.name2': '다운타운 캣 타워',
+    'stage.name3': '스카이 팰리스',
+    'stage.reward': '보상',
+    'stage.claim': '보상 받기',
+    'stage.claimed': '완료',
+    'stage.allDone': '모든 스테이지 완료! 전설의 타워가 되었어요 🏆',
+    'stage.unlock': '{name} 해금',
+    'stage.locked': '이전 스테이지를 먼저 완료하세요',
+    'stage.next': '다음 스테이지',
+    'stage.current': '현재 스테이지',
+    'stage.catnip': '+{n} 🐾',
+    'goal.rooms': '방 {n}개 건설',
+    'goal.perMin': '분당 수익 {n} 달성',
+    'goal.floor': '{n}층 완성',
+    'goal.parking': '주차장 {n}개 건설',
+    'goal.metro': '지하철역 {n}개 건설',
+    'goal.dug': '지하 {n}층 굴착',
+    'toast.stageClaim': '스테이지 완료: {name}! +{v}',
+    'toast.stageUnlock': '{name} 해금!',
+    'toast.themeSet': '테마: {name}',
+    'build.lockedStage': '스테이지 {n}에서 해금',
+    'build.needStage': '스테이지 {n}을(를) 먼저 달성하세요'
+  });
+
   window.MTT_DATA = D;
 })();
 </script>
@@ -1223,18 +1468,18 @@ body.cover #stage { width: 100vw; height: 100dvh; max-width: none; box-shadow: n
 
   /* ---------- static definitions for special buildings ---------- */
   D.DEF.lobby = { id: 'lobby', w: 2, h: 1, cost: 0, time: 0, income: 0, cap: 0, water: 0, power: 0, unlock: 0, fixed: true };
-  D.DEF.metro = { id: 'metro', w: 5, h: 1, cost: 2500, time: 45, income: 450, cap: 0, water: 2, power: 4, unlock: 0, minFloor: 3 };
+  D.DEF.metro = { id: 'metro', w: 5, h: 1, cost: 2200, time: 40, income: 480, cap: 0, water: 2, power: 4, unlock: 0, minFloor: 3 };
   D.NAMES.metro = { en: 'Cat Metro Station', ko: '고양이 지하철역', en_d: 'Benches, gates & a cute cat train dropping off passengers with tips.', ko_d: '벤치, 개찰구, 그리고 손님 고양이를 태우고 오는 귀여운 열차!' };
   D.UNDER_TYPES.push(D.DEF.metro);
 
   /* ---------- research / tech ---------- */
   D.TECHS = [
-    { id: 'income', icon: '💰', max: 10, base: 400, mult: 2.2, val: 0.10 },
-    { id: 'build', icon: '🔨', max: 5, base: 300, mult: 2.4, val: 0.08 },
-    { id: 'tips', icon: '🚕', max: 5, base: 500, mult: 2.3, val: 0.20 },
-    { id: 'power', icon: '⚡', max: 5, base: 800, mult: 2.5, val: 0.08 },
-    { id: 'offline', icon: '🌙', max: 5, base: 600, mult: 2.3, val: 0.06 },
-    { id: 'rush', icon: '🌟', max: 3, base: 900, mult: 2.6, val: 4 }
+    { id: 'income', icon: '💰', max: 10, base: 600, mult: 2.3, val: 0.10 },
+    { id: 'build', icon: '🔨', max: 5, base: 420, mult: 2.5, val: 0.08 },
+    { id: 'tips', icon: '🚕', max: 5, base: 700, mult: 2.4, val: 0.20 },
+    { id: 'power', icon: '⚡', max: 5, base: 1000, mult: 2.6, val: 0.08 },
+    { id: 'offline', icon: '🌙', max: 5, base: 800, mult: 2.45, val: 0.06 },
+    { id: 'rush', icon: '🌟', max: 3, base: 1400, mult: 2.7, val: 4 }
   ];
   D.TECH_DEF = {};
   D.TECHS.forEach(function (t) { D.TECH_DEF[t.id] = t; });
@@ -1266,8 +1511,9 @@ body.cover #stage { width: 100vw; height: 100dvh; max-width: none; box-shadow: n
       rushLeft: 0, rushCd: 0,
       att: { day: 0, lastDate: '' },
       mis: { date: '', list: [], allDone: false },
-      stats: { builds: 0, upgrades: 0, cars: 0, customers: 0, digs: 0, ads: 0, demolished: 0 },
+      stats: { builds: 0, upgrades: 0, cars: 0, customers: 0, digs: 0, ads: 0, demolished: 0, collects: 0, oneTaps: 0, stages: 0 },
       lang: 'en', sfx: true, bgm: true,
+      theme: 'cozy', milestones: [],
       lastSeen: Date.now()
     };
     s.buildings.push({ id: s.nextId++, kind: 'above', type: 'lobby', col: 0, floor: 1, w: 2, h: 1, lv: 1, state: 'ready', rem: 0, dur: 0 });
@@ -1310,6 +1556,14 @@ body.cover #stage { width: 100vw; height: 100dvh; max-width: none; box-shadow: n
     out.lang = s.lang === 'ko' ? 'ko' : 'en';
     out.sfx = s.sfx !== false;
     out.bgm = s.bgm !== false;
+    out.theme = D.THEME_DEF[s.theme] ? s.theme : 'cozy';
+    out.milestones = [];
+    if (Array.isArray(s.milestones)) {
+      s.milestones.forEach(function (m) {
+        var id = Math.floor(+m || 0);
+        if (D.STAGE_DEF[id] && out.milestones.indexOf(id) < 0) out.milestones.push(id);
+      });
+    }
     out.lastSeen = isFinite(s.lastSeen) ? +s.lastSeen : Date.now();
     if (s.tech) for (var k in out.tech) if (isFinite(s.tech[k])) out.tech[k] = clamp(Math.floor(s.tech[k]), 0, D.TECH_DEF[k].max);
     if (s.att) { out.att.day = clamp(Math.floor(+s.att.day || 0), 0, D.ATT_DAYS); out.att.lastDate = typeof s.att.lastDate === 'string' ? s.att.lastDate : ''; }
@@ -1484,6 +1738,7 @@ body.cover #stage { width: 100vw; height: 100dvh; max-width: none; box-shadow: n
   };
   E.typeUnlocked = function (def) {
     if (def.id === 'lobby' || def.id === 'metro') return true;
+    if (def.stage) return E.stageClaimed(def.stage);
     if (D.UNDER_TYPES.indexOf(def) >= 0) return true;
     return E.aboveCount() >= (def.unlock || 0);
   };
@@ -1567,6 +1822,122 @@ body.cover #stage { width: 100vw; height: 100dvh; max-width: none; box-shadow: n
   E.residents = function () {
     var n = 0; E.S.buildings.forEach(function (b) { var d = D.DEF[b.type]; if (b.state === 'ready' && d.cap) n += d.cap; });
     return n;
+  };
+
+  /* ============================ STAGES / MILESTONES ============================ */
+  E.aboveReadyCount = function () {
+    var n = 0; E.S.buildings.forEach(function (b) { if (b.kind === 'above' && b.type !== 'lobby' && b.state === 'ready') n++; });
+    return n;
+  };
+  E.topReadyFloor = function () {
+    var top = 1; E.S.buildings.forEach(function (b) { if (b.kind === 'above' && b.state === 'ready' && b.floor > top) top = b.floor; });
+    return top;
+  };
+  E.countReadyType = function (type) {
+    var n = 0; E.S.buildings.forEach(function (b) { if (b.type === type && b.state === 'ready') n++; });
+    return n;
+  };
+  E.goalValue = function (type) {
+    if (type === 'rooms') return E.aboveReadyCount();
+    if (type === 'perMin') return Math.round(E.perMinBase());
+    if (type === 'floor') return E.topReadyFloor();
+    if (type === 'parking') return E.countReadyType('parking');
+    if (type === 'metro') return E.countReadyType('metro');
+    if (type === 'dug') return E.S.dug;
+    return 0;
+  };
+  E.stageClaimed = function (id) { return E.S.milestones.indexOf(id) >= 0; };
+  E.stageState = function () {
+    var res = [], prevDone = true;
+    for (var i = 0; i < D.STAGES.length; i++) {
+      var st = D.STAGES[i];
+      var goals = st.goals.map(function (g) {
+        var cur = E.goalValue(g.type);
+        return { def: g, cur: cur, done: cur >= g.target };
+      });
+      var cleared = goals.every(function (g) { return g.done; });
+      var claimed = E.stageClaimed(st.id);
+      res.push({ id: st.id, def: st, goals: goals, cleared: cleared, claimed: claimed, active: prevDone || claimed });
+      prevDone = prevDone && (cleared || claimed);
+    }
+    return res;
+  };
+  E.claimableStages = function () {
+    return E.stageState().filter(function (s) { return s.active && s.cleared && !s.claimed; }).map(function (s) { return s.id; });
+  };
+  E.claimStage = function (id, quiet) {
+    var S = E.S, st = null, arr = E.stageState();
+    for (var i = 0; i < arr.length; i++) if (arr[i].id === id) st = arr[i];
+    if (!st) return { ok: false, err: 'missing' };
+    if (st.claimed) return { ok: false, err: 'claimed' };
+    if (!st.active) return { ok: false, err: 'locked' };
+    if (!st.cleared) return { ok: false, err: 'notdone' };
+    S.milestones.push(id);
+    var rw = st.def.reward || {};
+    var coins = rw.coins || 0, gems = rw.gems || 0, catnip = rw.catnip || 0;
+    S.coins += coins; S.totalEarned += coins; S.lifetimeEarned += coins;
+    S.gems += gems; S.catnip += catnip;
+    S.stats.stages = (S.stats.stages || 0) + 1;
+    if (!quiet) emit('stageClaim', { id: id, stage: st.def, coins: coins, gems: gems, catnip: catnip, unlock: rw.unlock || [] });
+    E.save();
+    return { ok: true, id: id, coins: coins, gems: gems, catnip: catnip, unlock: rw.unlock || [] };
+  };
+
+  /* ============================ QUICK ACTIONS ============================ */
+  E.collectibles = function () {
+    var S = E.S, out = { att: false, quests: [], stages: [], offline: 0, count: 0 };
+    if (!S) return out;
+    if (E.attInfo().canClaim) { out.att = true; out.count++; }
+    S.mis.list.forEach(function (q) { if (!q.claimed && q.prog >= D.QUEST_DEF[q.id].target) { out.quests.push(q.id); out.count++; } });
+    E.claimableStages().forEach(function (id) { out.stages.push(id); out.count++; });
+    if (E.RT && E.RT.offline && E.RT.offline.amount >= 1) { out.offline = E.RT.offline.amount; out.count++; }
+    return out;
+  };
+  E.collectAll = function () {
+    var col = E.collectibles();
+    if (!col.count) return { ok: false, err: 'none' };
+    var gained = { coins: 0, gems: 0, catnip: 0, att: 0, quests: 0, stages: 0, offline: 0 };
+    if (col.att) {
+      var r1 = E.claimAttendance(true);
+      if (r1.ok) { gained.coins += r1.coins; gained.gems += r1.gems; gained.catnip += r1.catnip; gained.att++; }
+    }
+    col.quests.forEach(function (id) {
+      var r2 = E.claimQuest(id, true);
+      if (r2.ok) { gained.coins += r2.coins + (r2.bonus || 0); gained.gems += r2.gem || 0; gained.quests++; }
+    });
+    col.stages.forEach(function (id) {
+      var r3 = E.claimStage(id, true);
+      if (r3.ok) { gained.coins += r3.coins; gained.gems += r3.gems; gained.catnip += r3.catnip; gained.stages++; }
+    });
+    if (col.offline) {
+      var r4 = E.collectOffline(1);
+      if (r4.ok) { gained.coins += r4.amount; gained.offline = r4.amount; }
+    }
+    E.S.stats.collects = (E.S.stats.collects || 0) + 1;
+    emit('collectAll', { gained: gained });
+    E.save();
+    return { ok: true, gained: gained };
+  };
+  E.upgradeCandidate = function () {
+    var S = E.S, best = null, bestCost = Infinity;
+    if (!S) return null;
+    S.buildings.forEach(function (b) {
+      if (b.state !== 'ready' || b.type === 'lobby' || b.lv >= D.MAX_LEVEL) return;
+      var c = D.upgradeCost(b);
+      if (!isFinite(c) || c > S.coins) return;
+      if (c < bestCost || (c === bestCost && best && (b.floor < best.floor || (b.floor === best.floor && b.col < best.col)))) { best = b; bestCost = c; }
+    });
+    return best;
+  };
+  E.oneTapUpgrade = function () {
+    var b = E.upgradeCandidate();
+    if (!b) {
+      var anyUp = E.S.buildings.some(function (x) { return x.state === 'ready' && x.type !== 'lobby' && x.lv < D.MAX_LEVEL; });
+      return { ok: false, err: anyUp ? 'coins' : 'max' };
+    }
+    var r = E.upgrade(b.id);
+    if (r.ok) E.S.stats.oneTaps = (E.S.stats.oneTaps || 0) + 1;
+    return r;
   };
 
   /* ============================ PLACEMENT ============================ */
@@ -1772,7 +2143,7 @@ body.cover #stage { width: 100vw; height: 100dvh; max-width: none; box-shadow: n
     var streak = S.att.lastDate === today || S.att.lastDate === D.yesterdayKey() ? S.att.day : 0;
     return { canClaim: !claimedToday, nextDay: nextDay, claimedToday: claimedToday, cycleDone: cycleDone, streak: streak };
   };
-  E.claimAttendance = function () {
+  E.claimAttendance = function (quiet) {
     var S = E.S, info = E.attInfo();
     if (!info.canClaim) return { ok: false, err: 'claimed' };
     var today = D.dateKey();
@@ -1787,7 +2158,7 @@ body.cover #stage { width: 100vw; height: 100dvh; max-width: none; box-shadow: n
     if (day === 30) gems = 2;
     S.coins += r.coins; S.totalEarned += r.coins; S.lifetimeEarned += r.coins;
     S.catnip += r.catnip; S.gems += gems;
-    emit('attClaim', { day: day, coins: r.coins, catnip: r.catnip, gems: gems });
+    if (!quiet) emit('attClaim', { day: day, coins: r.coins, catnip: r.catnip, gems: gems });
     E.save();
     return { ok: true, day: day, coins: r.coins, catnip: r.catnip, gems: gems };
   };
@@ -1821,7 +2192,7 @@ body.cover #stage { width: 100vw; height: 100dvh; max-width: none; box-shadow: n
   };
   E.questReward = function () { return Math.max(150, Math.round(E.perMinBase() * 2)); };
   E.questBonus = function () { return Math.max(400, Math.round(E.perMinBase() * 6)); };
-  E.claimQuest = function (id) {
+  E.claimQuest = function (id, quiet) {
     var S = E.S, list = S.mis.list, it = null;
     for (var i = 0; i < list.length; i++) if (list[i].id === id) it = list[i];
     if (!it) return { ok: false, err: 'missing' };
@@ -1833,7 +2204,7 @@ body.cover #stage { width: 100vw; height: 100dvh; max-width: none; box-shadow: n
     var bonus = 0, gem = 0;
     var all = list.every(function (q) { return q.claimed; });
     if (all && !S.mis.allDone) { S.mis.allDone = true; bonus = E.questBonus(); gem = 1; S.coins += bonus; S.totalEarned += bonus; S.lifetimeEarned += bonus; S.gems += gem; }
-    emit('questClaim', { id: id, coins: rew, bonus: bonus, gem: gem });
+    if (!quiet) emit('questClaim', { id: id, coins: rew, bonus: bonus, gem: gem });
     E.save();
     return { ok: true, coins: rew, bonus: bonus, gem: gem, all: all };
   };
@@ -2098,6 +2469,7 @@ body.cover #stage { width: 100vw; height: 100dvh; max-width: none; box-shadow: n
           S.stats.customers++;
           E.questEvent('cust');
           E.addFx({ type: 'gain', x: G.CORE_X + 8, y: elev.y - 26, txt: '+$' + fmtShort(tip), col: '#7ff0b0', dur: 1.2 });
+          E.addFx({ type: 'vip', x: G.CORE_X + 12, y: elev.y - 34, dur: 1.7 });
           emit('tip', { amount: tip, src: 'lift' });
           elev.rider = null;
         }
@@ -2155,11 +2527,11 @@ body.cover #stage { width: 100vw; height: 100dvh; max-width: none; box-shadow: n
           }
           cat.fxT -= dt;
           if (cat.fxT <= 0) {
-            cat.fxT = rnd(2.4, 5.5);
+            cat.fxT = rnd(2.0, 4.6);
             E.addFx({
-              type: pick(['heart', 'heart', 'note', 'coin']),
+              type: pick(['heart', 'heart', 'note', 'coin', 'spark']),
               x: G.IN_X + ownerR.col * G.COL_W + cat.x + 6,
-              y: E.floorTopY(ownerR.kind, ownerR.floor) + G.ROOM_H - 22, dur: 1.6
+              y: E.floorTopY(ownerR.kind, ownerR.floor) + G.ROOM_H - 22, dur: 1.7
             });
           }
         }
@@ -2214,7 +2586,9 @@ body.cover #stage { width: 100vw; height: 100dvh; max-width: none; box-shadow: n
         caps: sup.caps, usedW: sup.usedW, usedP: sup.usedP, shortW: sup.shortW, shortP: sup.shortP,
         residents: E.residents(), buildings: E.S.buildings.length, dug: E.S.dug, clockMin: E.S.clockMin,
         night: E.isNight(), offline: E.RT.offline ? { amount: E.RT.offline.amount } : null,
-        totalEarned: E.S.totalEarned, aboveCount: E.aboveCount()
+        totalEarned: E.S.totalEarned, aboveCount: E.aboveCount(),
+        theme: E.S.theme, milestones: E.S.milestones.slice(), collect: E.collectibles().count,
+        version: D.VERSION
       };
     },
     addCoins: function (n) { E.S.coins += n; E.S.totalEarned += Math.max(0, n); E.S.lifetimeEarned += Math.max(0, n); },
@@ -2245,6 +2619,11 @@ body.cover #stage { width: 100vw; height: 100dvh; max-width: none; box-shadow: n
       RT.customers.push({ id: RT.nextCustId++, x: 236, q: 0, qx: 197, st: 'walk', t: 0, vtype: 'taxi', flip: true });
     },
     setLang: function (l) { E.S.lang = l; D.setLang(l); },
+    setCoins: function (n) { E.S.coins = Math.max(0, +n || 0); },
+    setTheme: function (t) { if (D.THEME_DEF[t]) E.S.theme = t; return E.S.theme; },
+    collectAll: function () { return E.collectAll(); },
+    oneTapUpgrade: function () { return E.oneTapUpgrade(); },
+    claimStage: function (id) { return E.claimStage(id); },
     markSaved: function () { E.save(); }
   };
 
@@ -2298,9 +2677,42 @@ body.cover #stage { width: 100vw; height: 100dvh; max-width: none; box-shadow: n
   R.overlayA = 0;
   R.lastNight = null;
   R.cover = false;
+  R.theme = 'cozy';
+
+  /* ---------- tower skins (v1.1.0) ---------- */
+  var THEME_ART = {
+    cozy: {
+      skyDay: ['#59b4e6', '#93d5f3', '#d8f2fb'], skyNight: ['#111a3c', '#1c2a5a', '#33417a'],
+      wall: '#f6e7cc', wallLine: '#4a3b52', wallSeam: '#e3d1b2', wallEdge: '#f9efdc',
+      slab: '#e0cdac', slabTop: '#b9a17e', slabBot: '#c9b592', slabShadow: 'rgba(0,0,0,.10)',
+      roof: '#e7d4b4', foundation: '#7d7887', foundationTop: '#93909e',
+      ground: '#e0cdac', groundLine: '#b09a7a', core: '#cfe9f4', coreEdge: '#5d6b7d', coreLine: '#a8c9d8',
+      tint: null, accent: '#ffd166', starTint: '255,246,194', moonGlow: '255,250,220', sunGlow: '255,226,120', ray: '255,246,214'
+    },
+    sakura: {
+      skyDay: ['#7fc4ee', '#b7dff7', '#ffe1ee'], skyNight: ['#2a1b4a', '#4a2a62', '#7a3f78'],
+      wall: '#ffe6ef', wallLine: '#6b3f58', wallSeam: '#f7cfe0', wallEdge: '#fff2f7',
+      slab: '#f8d7e4', slabTop: '#d69cba', slabBot: '#e7bbd0', slabShadow: 'rgba(80,20,50,.10)',
+      roof: '#ffdbe8', foundation: '#8a6f86', foundationTop: '#a58ba0',
+      ground: '#f6d3e0', groundLine: '#c993ad', core: '#ffe3f1', coreEdge: '#8a4a6b', coreLine: '#e6b3cf',
+      tint: 'rgba(255,150,200,0.10)', accent: '#ff9ec7', starTint: '255,233,244', moonGlow: '255,225,240', sunGlow: '255,214,235', ray: '255,225,240'
+    },
+    neon: {
+      skyDay: ['#1b1a4e', '#2b2a6e', '#3b3a8e'], skyNight: ['#08081f', '#0e0c34', '#1d1a55'],
+      wall: '#262a56', wallLine: '#0b0c28', wallSeam: '#3a3f7a', wallEdge: '#353b70',
+      slab: '#20244c', slabTop: '#39f0ff', slabBot: '#151836', slabShadow: 'rgba(0,0,0,.25)',
+      roof: '#2a2f62', foundation: '#2a2d55', foundationTop: '#3d4270',
+      ground: '#252a54', groundLine: '#0e1030', core: '#1c3a5e', coreEdge: '#39f0ff', coreLine: '#2a6a8e',
+      tint: 'rgba(60,40,160,0.26)', accent: '#39f0ff', starTint: '174,246,255', moonGlow: '160,240,255', sunGlow: '120,200,255', ray: '120,220,255'
+    }
+  };
+  R.THEME_ART = THEME_ART;
+  function TH() { return THEME_ART[R.theme] || THEME_ART.cozy; }
+  R.setTheme = function (id) { R.theme = THEME_ART[id] ? id : 'cozy'; R.bgDirty = true; };
   var clouds = [
     { x: 150, y: -430, w: 34, v: 3.2 }, { x: 200, y: -330, w: 26, v: 2.4 },
-    { x: 60, y: -480, w: 28, v: 2.8 }, { x: 20, y: -250, w: 22, v: 2.0 }
+    { x: 60, y: -480, w: 28, v: 2.8 }, { x: 20, y: -250, w: 22, v: 2.0 },
+    { x: 84, y: -598, w: 30, v: 2.6 }, { x: 150, y: -540, w: 24, v: 2.1 }, { x: 8, y: -640, w: 26, v: 2.9 }
   ];
 
   var clamp = function (v, a, b) { return Math.max(a, Math.min(b, v)); };
@@ -2441,12 +2853,22 @@ body.cover #stage { width: 100vw; height: 100dvh; max-width: none; box-shadow: n
   /* ============================ ROOM ART ============================ */
   function windowArt(c, x, y, w, h, night) {
     px(c, x - 1, y - 1, w + 2, h + 2, '#fdf7ea');
-    px(c, x, y, w, h, night ? '#243259' : '#a9e0f5');
     if (night) {
+      // warm lit window at night: amber lamp glow inside + soft spill around the frame
+      px(c, x, y, w, h, '#2f3d68');
+      px(c, x + 1, y + 1, w - 2, h - 2, '#3f4f84');
+      px(c, x + 1, y + Math.floor(h * 0.45), w - 2, h - Math.floor(h * 0.45) - 1, '#8a6438');
+      px(c, x + 2, y + h - 4, w - 4, 2, '#ffd48a');
+      px(c, x + Math.floor(w / 2) - 2, y + 2, 4, 3, '#ffe9b0');
+      px(c, x + Math.floor(w / 2) - 1, y + 1, 2, 1, '#fff6d8');
       px(c, x + 2, y + 2, 1, 1, '#fff6c2'); px(c, x + w - 4, y + 3, 1, 1, '#fff6c2');
-      px(c, x + w - 5, y + 5, 2, 2, '#e8e2a8');
+      c.fillStyle = 'rgba(255,196,110,0.14)'; c.fillRect(x - 3, y - 3, w + 6, h + 6);
     } else {
+      px(c, x, y, w, h, '#a9e0f5');
       px(c, x + 2, y + 2, w - 8, 1, '#d7f2fb'); px(c, x + 2, y + 3, 2, 1, '#ffffff');
+      // sun glint streak
+      px(c, x + Math.floor(w * 0.25), y + 3, 1, Math.max(2, h - 8), 'rgba(255,255,255,.75)');
+      px(c, x + Math.floor(w * 0.25) + 1, y + 4, 1, Math.max(1, h - 10), 'rgba(255,255,255,.45)');
     }
     px(c, x + Math.floor(w / 2), y, 1, h, '#fdf7ea');
     px(c, x, y + Math.floor(h / 2), w, 1, '#fdf7ea');
@@ -2644,6 +3066,90 @@ body.cover #stage { width: 100vw; height: 100dvh; max-width: none; box-shadow: n
     px(c, 0, 40, w, 1, '#6cb85a');
   };
 
+  ROOM_ART.penthouse = function (c, w, night) {
+    // luxury glass suite: deep indigo walls, gold trim, city view
+    var g = c.createLinearGradient(0, 0, 0, 40);
+    g.addColorStop(0, night ? '#1f2247' : '#3c3f74'); g.addColorStop(1, night ? '#33305e' : '#5a568c');
+    c.fillStyle = g; c.fillRect(0, 0, w, 40);
+    // wall panels + gold trim
+    for (var px0 = 4; px0 < w; px0 += 22) px(c, px0, 0, 1, 40, 'rgba(255,215,130,.18)');
+    px(c, 0, 6, w, 1, '#e9c46a'); px(c, 0, 7, w, 1, 'rgba(255,225,150,.35)');
+    px(c, 0, 32, w, 8, '#3b3560'); px(c, 0, 31, w, 1, '#8a7dc0');
+    floorTiles(c, w, 40, '#4a3d63', '#3f3457', 8);
+    // panoramic glass wall (left/center) showing skyline or stars
+    px(c, 6, 10, 42, 20, '#f3e2b8');
+    var vg = c.createLinearGradient(0, 11, 0, 29);
+    vg.addColorStop(0, night ? '#121a44' : '#7fc4ee'); vg.addColorStop(1, night ? '#2c2f6c' : '#cdeefb');
+    c.fillStyle = vg; c.fillRect(7, 11, 40, 18);
+    if (night) {
+      for (var i = 0; i < 16; i++) px(c, 8 + Math.floor(hash2(i, 61) * 38), 12 + Math.floor(hash2(i, 62) * 12), 1, 1, '#fff6c2');
+      px(c, 36, 14, 4, 4, '#f6f1c8');
+    } else {
+      px(c, 12, 13, 10, 3, '#ffffff'); px(c, 30, 15, 12, 3, '#ffffff'); px(c, 40, 12, 5, 5, '#ffe066');
+    }
+    // city silhouette
+    for (var b0 = 0; b0 < 7; b0++) {
+      var bh = 4 + Math.floor(hash2(b0, 63) * 8);
+      px(c, 8 + b0 * 6, 29 - bh, 5, bh, night ? '#1b2350' : '#6fa9cf');
+      if (night) { px(c, 9 + b0 * 6, 30 - bh, 1, 1, '#ffe28a'); px(c, 11 + b0 * 6, 32 - bh, 1, 1, '#ffe28a'); }
+    }
+    px(c, 6, 10, 42, 1, '#f3e2b8'); px(c, 6, 29, 42, 1, '#f3e2b8');
+    for (var m0 = 0; m0 <= 3; m0++) px(c, 6 + m0 * 14, 10, 1, 20, '#f3e2b8');
+    // chandelier
+    px(c, 63, 0, 1, 6, '#e9c46a'); px(c, 56, 6, 15, 2, '#ffd97a'); px(c, 59, 8, 2, 2, '#fff3c4'); px(c, 63, 9, 2, 2, '#fff3c4'); px(c, 66, 8, 2, 2, '#fff3c4');
+    // velvet sofa
+    px(c, 50, 27, 28, 11, '#a8457a'); px(c, 50, 25, 28, 4, '#c5609a'); px(c, 48, 29, 3, 8, '#8c3866'); px(c, 77, 29, 3, 8, '#8c3866');
+    px(c, 54, 23, 8, 4, '#ffe9c4'); px(c, 65, 23, 8, 4, '#ffe9c4');
+    // marble table + champagne
+    px(c, 62, 36, 16, 2, '#f1e7d6'); px(c, 66, 38, 2, 2, '#c9b8a0'); px(c, 72, 38, 2, 2, '#c9b8a0');
+    px(c, 67, 33, 3, 3, '#ffe066'); px(c, 72, 32, 2, 4, '#ffd166');
+    // cat tree + plant
+    px(c, 2, 26, 4, 14, '#d9c3a0'); px(c, 0, 22, 8, 3, '#f3e2b8'); px(c, 1, 34, 6, 2, '#c9a15a');
+    px(c, 82, 33, 6, 7, '#c9a15a'); px(c, 81, 27, 8, 6, '#5fb86a'); px(c, 83, 25, 4, 2, '#7dd388');
+    px(c, w - 1, 0, 1, 40, 'rgba(0,0,0,.12)');
+  };
+
+  ROOM_ART.skygarden = function (c, w, night) {
+    // floating garden above the clouds
+    var g = c.createLinearGradient(0, 0, 0, 40);
+    g.addColorStop(0, night ? '#1b2760' : '#7cc9f0'); g.addColorStop(0.6, night ? '#3d3f86' : '#cdeefb'); g.addColorStop(1, night ? '#6a4b8c' : '#ffe4f0');
+    c.fillStyle = g; c.fillRect(0, 0, w, 40);
+    if (night) {
+      for (var i = 0; i < 34; i++) px(c, Math.floor(hash2(i, 71) * w), Math.floor(hash2(i, 72) * 22), 1, 1, i % 4 === 0 ? '#ffe9c4' : '#fff6c2');
+      px(c, w - 30, 4, 8, 8, '#f6f1c8'); px(c, w - 28, 3, 6, 6, '#252f66');
+      px(c, w - 28, 5, 6, 6, '#f6f1c8');
+    } else {
+      px(c, 22, 5, 18, 4, '#ffffff'); px(c, 26, 3, 10, 2, '#ffffff');
+      px(c, 92, 7, 22, 4, '#ffffff'); px(c, 97, 5, 11, 2, '#ffffff');
+      px(c, w - 30, 4, 11, 11, '#ffe066'); px(c, w - 27, 2, 6, 2, '#ffe066');
+      px(c, 20, 6, 8, 1, '#fff3b0'); px(c, w - 26, 6, 6, 1, '#fff3b0');
+    }
+    // distant cloud sea
+    for (var cl = 0; cl < 5; cl++) {
+      var cx0 = 6 + cl * 31, cy0 = 30 + (cl % 2) * 3;
+      px(c, cx0, cy0, 26, 5, night ? 'rgba(180,190,240,.35)' : 'rgba(255,255,255,.75)');
+      px(c, cx0 + 5, cy0 - 3, 15, 3, night ? 'rgba(180,190,240,.30)' : 'rgba(255,255,255,.7)');
+    }
+    // blossom tree (left)
+    px(c, 22, 18, 4, 22, '#8a5a3c'); px(c, 26, 24, 5, 2, '#8a5a3c');
+    px(c, 10, 8, 26, 12, '#ffb3d1'); px(c, 14, 4, 18, 5, '#ffc9de'); px(c, 6, 12, 8, 7, '#ff9ec7'); px(c, 32, 11, 8, 8, '#ff9ec7');
+    px(c, 16, 10, 4, 3, '#ffd9e8'); px(c, 28, 15, 4, 3, '#e87fa8');
+    for (var pt = 0; pt < 6; pt++) px(c, 8 + pt * 8, 24 + (pt % 3) * 3, 2, 2, '#ffb3d1');
+    // fountain (center-right)
+    px(c, 78, 30, 30, 8, '#dbe9f4'); px(c, 80, 31, 26, 5, '#8fd8ee'); px(c, 86, 22, 3, 9, '#e8f1f7'); px(c, 82, 20, 11, 3, '#f4fbff');
+    px(c, 88, 12, 1, 9, '#bfe8f7'); px(c, 86, 14, 2, 2, '#dff4ff'); px(c, 90, 16, 2, 2, '#dff4ff');
+    px(c, 81, 32, 20, 1, '#c8f0fb');
+    // lanterns + benches
+    px(c, 56, 20, 2, 20, '#6b7a8a'); px(c, 53, 17, 8, 4, night ? '#ffe066' : '#fff3c4');
+    px(c, 118, 20, 2, 20, '#6b7a8a'); px(c, 115, 17, 8, 4, night ? '#ffe066' : '#fff3c4');
+    px(c, 46, 32, 22, 3, '#c98a5a'); px(c, 46, 35, 22, 2, '#a8693f'); px(c, 48, 37, 2, 3, '#8a5432'); px(c, 64, 37, 2, 3, '#8a5432');
+    // grass floor + flowers
+    px(c, 0, 40, w, 8, '#7ccb7c');
+    for (var gx = 2; gx < w; gx += 8) px(c, gx, 41, 1, 2, '#5eb35e');
+    for (var fx = 4; fx < w; fx += 13) { px(c, fx, 42, 2, 2, fx % 3 === 0 ? '#ffd166' : fx % 3 === 1 ? '#ff9fb8' : '#ffffff'); }
+    px(c, 0, 40, w, 1, '#5eb35e');
+  };
+
   ROOM_ART.lobby = function (c, w, night) {
     px(c, 0, 0, w, 40, '#fff1d6');
     for (var x = 4; x < w; x += 8) px(c, x, 0, 2, 40, '#ffe7bd');
@@ -2805,6 +3311,7 @@ body.cover #stage { width: 100vw; height: 100dvh; max-width: none; box-shadow: n
   /* ============================ STATIC BACKGROUND ============================ */
   function buildBg() {
     var c = R.bgctx;
+    var th = TH();
     c.clearRect(0, 0, AW, WORLD_H);
     c.setTransform(1, 0, 0, 1, 0, -G.WORLD_TOP);
     var night = E.isNight();
@@ -2855,21 +3362,21 @@ body.cover #stage { width: 100vw; height: 100dvh; max-width: none; box-shadow: n
     /* ---- tower structure ---- */
     // outer walls & frame
     var topY = -(G.ABOVE - 1) * G.PITCH - G.ROOM_H - G.SLAB; // roof slab top
-    px(c, G.TOWER_X, topY, G.WALL, -topY, '#f6e7cc');
-    px(c, G.TOWER_X, topY, 1, -topY, '#4a3b52');
-    px(c, G.TOWER_X, topY, G.WALL, 1, '#4a3b52');
-    px(c, G.TOWER_R - G.WALL, topY, G.WALL, -topY, '#f6e7cc');
-    px(c, G.TOWER_R - 1, topY, 1, -topY, '#4a3b52');
-    px(c, G.TOWER_R - G.WALL, topY, G.WALL, 1, '#4a3b52');
+    px(c, G.TOWER_X, topY, G.WALL, -topY, th.wall);
+    px(c, G.TOWER_X, topY, 1, -topY, th.wallLine);
+    px(c, G.TOWER_X, topY, G.WALL, 1, th.wallLine);
+    px(c, G.TOWER_R - G.WALL, topY, G.WALL, -topY, th.wall);
+    px(c, G.TOWER_R - 1, topY, 1, -topY, th.wallLine);
+    px(c, G.TOWER_R - G.WALL, topY, G.WALL, 1, th.wallLine);
     // subtle brick seams on walls
     for (var wy = Math.ceil(topY / 12) * 12; wy < 0; wy += 12) {
-      px(c, G.TOWER_X + 1, wy, G.WALL - 2, 1, '#e3d1b2');
-      px(c, G.TOWER_R - G.WALL + 1, wy, G.WALL - 2, 1, '#e3d1b2');
+      px(c, G.TOWER_X + 1, wy, G.WALL - 2, 1, th.wallSeam);
+      px(c, G.TOWER_R - G.WALL + 1, wy, G.WALL - 2, 1, th.wallSeam);
     }
     // ground slab + foundation + earth cross-section band (0..47)
-    px(c, G.TOWER_X, 0, G.TOWER_R - G.TOWER_X, 5, '#e0cdac');
-    px(c, G.TOWER_X, 5, G.TOWER_R - G.TOWER_X, 1, '#b09a7a');
-    px(c, G.TOWER_X, 6, G.TOWER_R - G.TOWER_X, 7, '#7d7887');
+    px(c, G.TOWER_X, 0, G.TOWER_R - G.TOWER_X, 5, th.ground);
+    px(c, G.TOWER_X, 5, G.TOWER_R - G.TOWER_X, 1, th.groundLine);
+    px(c, G.TOWER_X, 6, G.TOWER_R - G.TOWER_X, 7, th.foundation);
     for (var ux = G.TOWER_X + 10; ux < G.TOWER_R; ux += 22) px(c, ux, 6, 1, 7, '#6a6575');
     px(c, G.TOWER_X, 13, G.TOWER_R - G.TOWER_X, G.U_Y0 - 13, '#5c4234');
     for (var ei = 0; ei < 70; ei++) {
@@ -2878,8 +3385,8 @@ body.cover #stage { width: 100vw; height: 100dvh; max-width: none; box-shadow: n
       px(c, ex2, ey2, 2, 1, ei % 2 ? '#6b4e3d' : '#4c3529');
     }
     // footing blocks under the outer walls
-    px(c, G.TOWER_X, 13, 16, 22, '#7d7887'); px(c, G.TOWER_X, 13, 16, 2, '#93909e');
-    px(c, G.TOWER_R - 16, 13, 16, 22, '#7d7887'); px(c, G.TOWER_R - 16, 13, 16, 2, '#93909e');
+    px(c, G.TOWER_X, 13, 16, 22, th.foundation); px(c, G.TOWER_X, 13, 16, 2, th.foundationTop);
+    px(c, G.TOWER_R - 16, 13, 16, 22, th.foundation); px(c, G.TOWER_R - 16, 13, 16, 2, th.foundationTop);
     // water pipe & power cable running under the street
     px(c, 24, 21, G.TOWER_R - 48, 4, '#4f86a8'); px(c, 24, 21, G.TOWER_R - 48, 1, '#7fb4d4');
     for (var pj = 40; pj < G.TOWER_R - 30; pj += 34) px(c, pj, 20, 3, 6, '#3f6f8d');
@@ -2888,8 +3395,8 @@ body.cover #stage { width: 100vw; height: 100dvh; max-width: none; box-shadow: n
     px(c, 24, 27, G.TOWER_R - 48, 1, '#4c3529');
 
     // roof
-    px(c, G.TOWER_X - 3, topY - 4, G.TOWER_R - G.TOWER_X + 6, 4, '#e7d4b4');
-    px(c, G.TOWER_X - 3, topY - 5, G.TOWER_R - G.TOWER_X + 6, 1, '#4a3b52');
+    px(c, G.TOWER_X - 3, topY - 4, G.TOWER_R - G.TOWER_X + 6, 4, th.roof);
+    px(c, G.TOWER_X - 3, topY - 5, G.TOWER_R - G.TOWER_X + 6, 1, th.wallLine);
     // roof decor: water tank, antenna, cat sign
     px(c, 122, topY - 22, 22, 17, '#c9d2dc'); px(c, 121, topY - 24, 24, 3, '#9fb0c2'); px(c, 122, topY - 12, 22, 1, '#9fb0c2');
     px(c, 125, topY - 7, 2, 3, '#7c8794'); px(c, 139, topY - 7, 2, 3, '#7c8794');
@@ -2902,22 +3409,22 @@ body.cover #stage { width: 100vw; height: 100dvh; max-width: none; box-shadow: n
     // slabs for above floors
     for (var k = 1; k <= G.ABOVE; k++) {
       var fy = E.floorTopY('above', k);
-      px(c, G.TOWER_X, fy - G.SLAB, G.TOWER_R - G.TOWER_X, G.SLAB, '#e0cdac');
-      px(c, G.TOWER_X, fy - G.SLAB, G.TOWER_R - G.TOWER_X, 1, '#b9a17e');
-      px(c, G.TOWER_X, fy - 1, G.TOWER_R - G.TOWER_X, 1, '#c9b592');
+      px(c, G.TOWER_X, fy - G.SLAB, G.TOWER_R - G.TOWER_X, G.SLAB, th.slab);
+      px(c, G.TOWER_X, fy - G.SLAB, G.TOWER_R - G.TOWER_X, 1, th.slabTop);
+      px(c, G.TOWER_X, fy - 1, G.TOWER_R - G.TOWER_X, 1, th.slabBot);
       // slab shadow on room below
-      px(c, G.IN_X, fy - G.SLAB, G.TOWER_R - G.WALL - G.IN_X, 1, 'rgba(0,0,0,.10)');
+      px(c, G.IN_X, fy - G.SLAB, G.TOWER_R - G.WALL - G.IN_X, 1, th.slabShadow);
     }
 
     // elevator core shaft (above ground)
     var coreTop = E.floorTopY('above', G.ABOVE) - G.SLAB;
-    px(c, G.CORE_X, coreTop, G.CORE_W, -coreTop, '#cfe9f4');
-    px(c, G.CORE_X, coreTop, 2, -coreTop, '#5d6b7d');
-    px(c, G.CORE_X + G.CORE_W - 2, coreTop, 2, -coreTop, '#5d6b7d');
+    px(c, G.CORE_X, coreTop, G.CORE_W, -coreTop, th.core);
+    px(c, G.CORE_X, coreTop, 2, -coreTop, th.coreEdge);
+    px(c, G.CORE_X + G.CORE_W - 2, coreTop, 2, -coreTop, th.coreEdge);
     for (var ck = 1; ck <= G.ABOVE; ck++) {
       var cy = E.floorBottomY('above', ck);
-      px(c, G.CORE_X + 2, cy, G.CORE_W - 4, 1, '#a8c9d8');
-      px(c, G.CORE_X + 2, cy - G.PITCH + G.ROOM_H, G.CORE_W - 4, 1, '#a8c9d8');
+      px(c, G.CORE_X + 2, cy, G.CORE_W - 4, 1, th.coreLine);
+      px(c, G.CORE_X + 2, cy - G.PITCH + G.ROOM_H, G.CORE_W - 4, 1, th.coreLine);
     }
     for (var cs = -6; cs > coreTop + 4; cs -= 18) px(c, G.CORE_X + 7, cs, 1, 12, '#e4f3fa'); // glass shine
     // lobby door / entrance at ground right
@@ -2949,6 +3456,7 @@ body.cover #stage { width: 100vw; height: 100dvh; max-width: none; box-shadow: n
             if (b2.state === 'ready' || b2.state === 'upgrading') {
               var fn = ROOM_ART[b2.type] || ROOM_ART.studio;
               fn(c, rw, night);
+              if (th.tint) { c.fillStyle = th.tint; c.fillRect(0, 0, rw, G.ROOM_H); }
             } else {
               drawScaffold(c, rw, G.ROOM_H);
             }
@@ -3011,6 +3519,7 @@ body.cover #stage { width: 100vw; height: 100dvh; max-width: none; box-shadow: n
               } else {
                 (ROOM_ART[ub.type] || ROOM_ART.water)(c, urw, night);
               }
+              if (th.tint) { c.fillStyle = th.tint; c.fillRect(0, 0, urw, G.ROOM_H); }
             } else {
               drawScaffold(c, urw, G.ROOM_H);
             }
@@ -3034,6 +3543,7 @@ body.cover #stage { width: 100vw; height: 100dvh; max-width: none; box-shadow: n
         c.beginPath(); c.rect(0, 0, prw, G.ROOM_H); c.clip();
         c.translate(0, -G.PITCH);
         drawParkingArt(c, prw, G.ROOM_H * 2 + G.SLAB, night);
+        if (th.tint) { c.fillStyle = th.tint; c.fillRect(0, 0, prw, G.ROOM_H * 2 + G.SLAB); }
         c.restore();
       }
     }
@@ -3111,42 +3621,68 @@ body.cover #stage { width: 100vw; height: 100dvh; max-width: none; box-shadow: n
   }
   function drawSky(c, camSnap) {
     var t = daylight();
-    var topC = lerpCol('#111a3c', '#59b4e6', t);
-    var midC = lerpCol('#1c2a5a', '#93d5f3', t);
-    var lowC = lerpCol('#33417a', '#d8f2fb', t);
+    var th = TH();
+    var topC = lerpCol(th.skyNight[0], th.skyDay[0], t);
+    var midC = lerpCol(th.skyNight[1], th.skyDay[1], t);
+    var lowC = lerpCol(th.skyNight[2], th.skyDay[2], t);
     var yTop = Math.max(camSnap, G.WORLD_TOP), yBot = Math.min(0 + G.SIDEWALK_H, camSnap + R.artH);
     if (yBot <= yTop) return;
     var g = c.createLinearGradient(0, G.WORLD_TOP, 0, 0);
     g.addColorStop(0, topC); g.addColorStop(0.55, midC); g.addColorStop(1, lowC);
     c.fillStyle = g; c.fillRect(0, yTop, AW, yBot - yTop);
-    // stars
+    // twinkling stars at night (covers the taller tower sky)
     if (t < 0.9) {
       var a = 1 - t;
-      for (var i = 0; i < 46; i++) {
-        var sx = Math.floor(hash2(i, 21) * AW), sy = -20 - Math.floor(hash2(i, 22) * 480);
+      for (var i = 0; i < 64; i++) {
+        var sx = Math.floor(hash2(i, 21) * AW), sy = -16 - Math.floor(hash2(i, 22) * 660);
         if (sy < yTop || sy > yBot) continue;
-        c.fillStyle = 'rgba(255,246,194,' + (0.35 + 0.65 * a * hash2(i, 23)).toFixed(2) + ')';
-        c.fillRect(sx, sy, (i % 5 === 0) ? 2 : 1, 1);
+        var tw = 0.55 + 0.45 * Math.sin(R.time * (1.2 + (i % 5) * 0.35) + i * 1.7);
+        var al = (0.25 + 0.75 * a * hash2(i, 23)) * tw;
+        c.fillStyle = 'rgba(' + th.starTint + ',' + Math.max(0, Math.min(1, al)).toFixed(2) + ')';
+        var big = i % 7 === 0;
+        c.fillRect(sx, sy, big ? 2 : 1, big ? 2 : 1);
+        if (big) { c.fillRect(sx - 1, sy, 1, 1); c.fillRect(sx + 2, sy, 1, 1); c.fillRect(sx, sy - 1, 1, 1); c.fillRect(sx, sy + 2, 1, 1); }
       }
     }
     // sun / moon (street side sky)
     var cxp = 214, cyp = -400;
     if (t > 0.15) {
-      c.fillStyle = 'rgba(255,226,120,' + (0.25 * t).toFixed(2) + ')'; c.beginPath(); c.arc(cxp, cyp, 30, 0, 6.3); c.fill();
+      var sg = c.createRadialGradient(cxp, cyp, 4, cxp, cyp, 46);
+      sg.addColorStop(0, 'rgba(' + th.sunGlow + ',' + (0.55 * t).toFixed(2) + ')');
+      sg.addColorStop(0.45, 'rgba(' + th.sunGlow + ',' + (0.20 * t).toFixed(2) + ')');
+      sg.addColorStop(1, 'rgba(' + th.sunGlow + ',0)');
+      c.fillStyle = sg; c.beginPath(); c.arc(cxp, cyp, 46, 0, 6.3); c.fill();
+      c.save(); c.translate(cxp, cyp); c.rotate(R.time * 0.15);
+      c.fillStyle = 'rgba(' + th.sunGlow + ',' + (0.30 * t).toFixed(2) + ')';
+      for (var r0 = 0; r0 < 8; r0++) {
+        c.rotate(Math.PI / 4);
+        c.beginPath(); c.moveTo(15, -2.4); c.lineTo(30 + (r0 % 2) * 6, 0); c.lineTo(15, 2.4); c.closePath(); c.fill();
+      }
+      c.restore();
       c.fillStyle = '#ffe066'; c.beginPath(); c.arc(cxp, cyp, 13, 0, 6.3); c.fill();
       c.fillStyle = '#fff3b0'; c.beginPath(); c.arc(cxp - 4, cyp - 4, 5, 0, 6.3); c.fill();
     }
     if (t < 0.85) {
-      c.fillStyle = 'rgba(255,250,220,' + ((1 - t) * 0.95).toFixed(2) + ')';
+      var ma = 1 - t;
+      var mg = c.createRadialGradient(cxp, cyp, 6, cxp, cyp, 40);
+      mg.addColorStop(0, 'rgba(' + th.moonGlow + ',' + (0.42 * ma).toFixed(2) + ')');
+      mg.addColorStop(1, 'rgba(' + th.moonGlow + ',0)');
+      c.fillStyle = mg; c.beginPath(); c.arc(cxp, cyp, 40, 0, 6.3); c.fill();
+      c.fillStyle = 'rgba(' + th.moonGlow + ',' + (0.95 * ma).toFixed(2) + ')';
       c.beginPath(); c.arc(cxp, cyp, 12, 0, 6.3); c.fill();
-      c.fillStyle = lerpCol('#1c2a5a', '#93d5f3', t);
+      c.fillStyle = lerpCol(th.skyNight[0], th.skyDay[0], t);
       c.beginPath(); c.arc(cxp + 5, cyp - 4, 10, 0, 6.3); c.fill();
+      c.fillStyle = 'rgba(190,180,150,' + (0.35 * ma).toFixed(2) + ')';
+      c.beginPath(); c.arc(cxp - 4, cyp + 3, 2.2, 0, 6.3); c.fill();
+      c.beginPath(); c.arc(cxp - 7, cyp - 3, 1.6, 0, 6.3); c.fill();
     }
     // clouds (street side + above roof)
     for (var q = 0; q < clouds.length; q++) {
       var cl = clouds[q];
       if (cl.y < yTop - 12 || cl.y > yBot) continue;
       var cc = lerpCol('#5b678f', '#ffffff', 0.25 + t * 0.75);
+      if (R.theme === 'sakura') cc = lerpCol('#7a5d86', '#ffe9f2', 0.25 + t * 0.75);
+      if (R.theme === 'neon') cc = lerpCol('#2a2a66', '#4a4a9a', 0.25 + t * 0.75);
       px(c, cl.x, cl.y, cl.w, 6, cc); px(c, cl.x + 5, cl.y - 4, cl.w - 14, 4, cc); px(c, cl.x + 3, cl.y + 6, cl.w - 6, 2, cc);
     }
   }
@@ -3158,6 +3694,50 @@ body.cover #stage { width: 100vw; height: 100dvh; max-width: none; box-shadow: n
     var visTop = camSnap - 90, visBot = camSnap + R.artH + 90;
     var i, b, id;
     var night = E.isNight();
+    var th = TH();
+
+    // ---- night ambience: cool shadow over the tower & street + warm window light pools ----
+    var dlN = daylight();
+    if (dlN < 0.9) {
+      var na = (0.9 - dlN) / 0.9;
+      var topTint = E.floorTopY('above', G.ABOVE) - 40;
+      c.fillStyle = 'rgba(14,20,62,' + (0.26 * na).toFixed(3) + ')';
+      var ly0 = Math.max(visTop, -66), ly1 = Math.min(visBot, G.WORLD_BOT);
+      if (ly1 > ly0) c.fillRect(0, ly0, AW, ly1 - ly0);
+      var ty0 = Math.max(visTop, topTint), ty1 = Math.min(visBot, -66);
+      if (ty1 > ty0) c.fillRect(0, ty0, 186, ty1 - ty0);
+    }
+    if (dlN < 0.75) {
+      var ga = (0.75 - dlN) / 0.75;
+      var GLOW = { studio: [0.68, 0.30, 0.34], cafe: [0.12, 0.28, 0.34], bakery: [0.74, 0.30, 0.30], spa: [0.82, 0.26, 0.26], workshop: [0.16, 0.30, 0.30], penthouse: [0.18, 0.42, 0.62], skygarden: [0.5, 0.18, 0.30], garden: [0.5, 0.18, 0.30] };
+      for (var gi = 0; gi < S.buildings.length; gi++) {
+        var gb = S.buildings[gi];
+        if (gb.kind !== 'above' || gb.state !== 'ready') continue;
+        var gr = E.bRect(gb);
+        if (gr.y > visBot || gr.y + gr.h < visTop) continue;
+        var gp = GLOW[gb.type]; if (!gp) continue;
+        var gx = gr.x + gr.w * gp[0], gy = gr.y + gr.h * gp[1], grd = Math.max(10, gr.w * gp[2]);
+        var rg = c.createRadialGradient(gx, gy, 1, gx, gy, grd);
+        rg.addColorStop(0, 'rgba(255,206,126,' + (0.40 * ga).toFixed(3) + ')');
+        rg.addColorStop(0.5, 'rgba(255,180,90,' + (0.16 * ga).toFixed(3) + ')');
+        rg.addColorStop(1, 'rgba(255,170,80,0)');
+        c.fillStyle = rg; c.beginPath(); c.arc(gx, gy, grd, 0, 6.3); c.fill();
+      }
+    }
+
+    // ---- daytime sun shafts (warm highlight bands drifting over the tower) ----
+    var dl = daylight();
+    if (dl > 0.55) {
+      var sa = (dl - 0.55) / 0.45;
+      c.save();
+      c.fillStyle = 'rgba(' + th.ray + ',' + (0.07 * sa).toFixed(3) + ')';
+      var drift = (R.time * 5) % 120;
+      for (var s0 = 0; s0 < 4; s0++) {
+        var bx0 = -140 + s0 * 110 + drift;
+        c.beginPath(); c.moveTo(bx0, visTop); c.lineTo(bx0 + 24, visTop); c.lineTo(bx0 - 60, visBot); c.lineTo(bx0 - 84, visBot); c.closePath(); c.fill();
+      }
+      c.restore();
+    }
 
     // ---- street customers ----
     for (i = 0; i < RT.customers.length; i++) {
@@ -3175,14 +3755,22 @@ body.cover #stage { width: 100vw; height: 100dvh; max-width: none; box-shadow: n
       drawMiniVehicle(c, bx + 2, by + 3, cu.vtype);
     }
 
-    // ---- builders (hard-hat crew) ----
+    // ---- builders (hard-hat crew, with micro dust trails) ----
     for (id in RT.builders) {
       var bd = RT.builders[id];
       if (bd.st === 'street') {
         var bob2 = Math.floor((R.time * 7) % 2);
+        for (var du = 0; du < 3; du++) {
+          px(c, bd.x + 13 + du * 3, -8 - du % 2, 2, 2, 'rgba(255,255,255,' + (0.32 - du * 0.09).toFixed(2) + ')');
+        }
         drawCat(c, bd.x, -12 - bob2, 'cheese', 'walk', true, false);
         drawHardHat(c, bd.x + 0.5, -12 - bob2 - 2);
       } else if (bd.st === 'core') {
+        // soft lift glow + speed streaks while riding the core
+        c.fillStyle = 'rgba(255,224,140,0.16)'; c.fillRect(G.CORE_X + 2, bd.y - 26, 12, 28);
+        var st2 = Math.floor(R.time * 18) % 2;
+        px(c, G.CORE_X + 3, bd.y - 4 - st2 * 3, 1, 3, 'rgba(255,240,180,.55)');
+        px(c, G.CORE_X + 12, bd.y - 6 + st2 * 3, 1, 3, 'rgba(255,240,180,.45)');
         drawCat(c, G.CORE_X + 2, bd.y - 24, 'cheese', 'walk', false, false);
         drawHardHat(c, G.CORE_X + 2.5, bd.y - 26);
       }
@@ -3205,6 +3793,16 @@ body.cover #stage { width: 100vw; height: 100dvh; max-width: none; box-shadow: n
       }
       // cable
       px(c, G.CORE_X + 8, E.floorTopY('above', G.ABOVE) - G.SLAB, 1, ey - (E.floorTopY('above', G.ABOVE) - G.SLAB), '#7c8794');
+      // lift micro-trail while moving / warm glow while dwelling
+      if (elev.st === 'up' || elev.st === 'down') {
+        var dirY = elev.st === 'up' ? 1 : -1;
+        for (var tr = 0; tr < 4; tr++) {
+          var ty2 = ey + (dirY > 0 ? 21 + tr * 4 : -tr * 4 - 3);
+          px(c, ex + 1 + (tr % 2) * 8, ty2, 2, 3, 'rgba(255,209,102,' + (0.34 - tr * 0.07).toFixed(2) + ')');
+        }
+      } else if (elev.st === 'dwell') {
+        c.fillStyle = 'rgba(255,224,120,0.22)'; c.beginPath(); c.arc(ex + 6, ey + 10, 15, 0, 6.3); c.fill();
+      }
     }
 
     // ---- room cats ----
@@ -3414,23 +4012,49 @@ body.cover #stage { width: 100vw; height: 100dvh; max-width: none; box-shadow: n
       if (f.type === 'gain' || f.type === 'star2') continue;
       var pr2 = clamp(f.t / f.dur, 0, 1);
       var fx = f.x, fy = f.y - pr2 * 12;
-      if (f.type === 'zzz') {
-        c.fillStyle = 'rgba(255,255,255,' + (1 - pr2).toFixed(2) + ')';
-        var zs = 1 + Math.floor(pr2 * 2);
-        c.fillRect(fx, fy, 5 * zs, zs); c.fillRect(fx, fy + 5 * zs, 5 * zs, zs);
-        for (var zt = 0; zt < 5; zt++) c.fillRect(fx + (4 - zt) * zs, fy + zt * zs, zs, zs);
-      } else if (f.type === 'heart') {
-        drawHeart(c, fx, fy, 'rgba(255,120,150,' + (1 - pr2).toFixed(2) + ')');
-      } else if (f.type === 'note') {
-        drawNote(c, fx, fy, 'rgba(120,200,255,' + (1 - pr2).toFixed(2) + ')');
-      } else if (f.type === 'coin') {
-        px(c, fx, fy, 5, 5, 'rgba(255,210,74,' + (1 - pr2).toFixed(2) + ')'); px(c, fx + 1, fy + 1, 3, 1, 'rgba(255,245,190,' + (1 - pr2).toFixed(2) + ')');
+      if (f.type === 'zzz' || f.type === 'heart' || f.type === 'note' || f.type === 'coin' || f.type === 'spark' || f.type === 'vip') {
+        drawCatBubble(c, f, pr2, fx, fy);
       } else if (f.type === 'star') {
         drawStar(c, fx, fy, f.col || '#ffd84a', 1 - pr2 * 0.3);
       } else if (f.type === 'puff') {
         px(c, fx - 2, fy - 2, 5, 5, 'rgba(255,255,255,' + (0.6 * (1 - pr2)).toFixed(2) + ')');
       }
     }
+  }
+
+  /* readable speech-bubble fx for cat mood (heart / sleepy / sparkle / VIP / coin / note) */
+  function drawCatBubble(c, f, pr2, x, y) {
+    var a = pr2 > 0.72 ? (1 - (pr2 - 0.72) / 0.28) : 1;
+    if (a <= 0) return;
+    var w = f.type === 'vip' ? 22 : 15, h = 13;
+    var bx = Math.round(x - w / 2), by = Math.round(y - h);
+    c.globalAlpha = Math.max(0, Math.min(1, a));
+    c.fillStyle = 'rgba(255,253,245,0.95)';
+    rrectPath(c, bx, by, w, h, 4.5); c.fill();
+    c.strokeStyle = 'rgba(40,50,80,0.30)'; c.lineWidth = 0.8; c.stroke();
+    c.fillStyle = 'rgba(255,253,245,0.95)';
+    c.beginPath(); c.moveTo(x - 2.6, by + h - 0.4); c.lineTo(x + 2.6, by + h - 0.4); c.lineTo(x, by + h + 3.4); c.closePath(); c.fill();
+    var ix = bx + w / 2, iy = by + h / 2;
+    if (f.type === 'heart') drawHeart(c, ix - 3.4, iy - 3.6, '#ff5e86');
+    else if (f.type === 'note') drawNote(c, ix - 3, iy - 4, '#3d9bf0');
+    else if (f.type === 'coin') {
+      c.fillStyle = '#e8a92e'; c.beginPath(); c.arc(ix, iy + 0.3, 3.6, 0, 6.3); c.fill();
+      c.fillStyle = '#ffe27a'; c.beginPath(); c.arc(ix, iy + 0.3, 2.5, 0, 6.3); c.fill();
+      c.fillStyle = '#b97a12'; c.fillRect(ix - 0.6, iy - 1.6, 1.2, 3.8);
+    } else if (f.type === 'spark') {
+      drawStar(c, ix, iy, '#ffcf33', 0.42);
+      px(c, ix - 6, iy - 4, 1, 1, '#ffe9a8'); px(c, ix + 5, iy + 3, 1, 1, '#ffe9a8');
+    } else if (f.type === 'vip') {
+      c.fillStyle = '#ffcc33';
+      c.beginPath();
+      c.moveTo(ix - 7, iy + 3.4); c.lineTo(ix - 7.6, iy - 3.2); c.lineTo(ix - 3, iy + 0.4); c.lineTo(ix, iy - 4.6); c.lineTo(ix + 3, iy + 0.4); c.lineTo(ix + 7.6, iy - 3.2); c.lineTo(ix + 7, iy + 3.4);
+      c.closePath(); c.fill();
+      px(c, ix - 6, iy + 3, 12, 1.4, '#e0a92e');
+    } else if (f.type === 'zzz') {
+      c.fillStyle = '#5b6c96'; c.font = '800 8px ' + FONT; c.textAlign = 'center'; c.textBaseline = 'middle';
+      c.fillText('Zz', ix, iy + 0.6); c.textAlign = 'left';
+    }
+    c.globalAlpha = 1;
   }
 
   function drawPlus(c, cx, cy, s) {
@@ -3750,6 +4374,7 @@ body.cover #stage { width: 100vw; height: 100dvh; max-width: none; box-shadow: n
   R.init = function () {
     R.cv = document.getElementById('cv');
     R.ctx = R.cv.getContext('2d');
+    R.theme = (E.S && E.S.theme && THEME_ART[E.S.theme]) ? E.S.theme : 'cozy';
     R.art = document.createElement('canvas');
     R.actx = R.art.getContext('2d');
     R.bg = document.createElement('canvas');
@@ -3783,7 +4408,7 @@ body.cover #stage { width: 100vw; height: 100dvh; max-width: none; box-shadow: n
     if (sec >= 60) { var m = Math.floor(sec / 60), s = Math.floor(sec % 60); return m + ':' + (s < 10 ? '0' : '') + s; }
     return Math.ceil(sec) + 's';
   }
-  var ICON = { studio: '🏠', cafe: '☕', bakery: '🥐', spa: '🛁', workshop: '🧸', garden: '🌳', parking: '🅿️', water: '💧', power: '⚡', metro: '🚇', lobby: '🏛️' };
+  var ICON = { studio: '🏠', cafe: '☕', bakery: '🥐', spa: '🛁', workshop: '🧸', garden: '🌳', parking: '🅿️', water: '💧', power: '⚡', metro: '🚇', lobby: '🏛️', penthouse: '🏙️', skygarden: '🌺' };
 
   UI.popup = null;
   UI.sheet = null;      // 'build' | 'overview' | 'tech' | 'daily'
@@ -3793,6 +4418,147 @@ body.cover #stage { width: 100vw; height: 100dvh; max-width: none; box-shadow: n
   UI.coverMode = false;
   var refs = {};
   var lastHud = 0, lastSync = 0;
+
+  /* ============================ UPDATE CHECK (v1.1.0) ============================ */
+  UI.update = { available: false, latest: null, info: null, checking: false, error: null, checked: false, auto: false };
+  UI.updateResult = null;
+  UI.semverGt = function (a, b) {
+    var pa = String(a || '0').split('.'), pb = String(b || '0').split('.');
+    for (var i = 0; i < Math.max(pa.length, pb.length); i++) {
+      var na = parseInt(pa[i], 10) || 0, nb = parseInt(pb[i], 10) || 0;
+      if (na !== nb) return na > nb;
+    }
+    return false;
+  };
+  UI.isGhPages = function (host) { return /\.github\.io$/i.test(String(host || '')); };
+  UI.versionUrl = function () { return './version.json?t=' + Date.now(); };
+  UI.setUpdateDot = function (on) {
+    var d = $('setDot'); if (d) d.classList.toggle('hidden', !on);
+    UI.update.available = !!on;
+  };
+  UI.checkForUpdate = function () {
+    if (UI.update.checking) return Promise.resolve({ ok: false, busy: true });
+    if (typeof fetch !== 'function') return Promise.resolve({ ok: false, error: 'no fetch' });
+    UI.update.checking = true;
+    var p;
+    try { p = fetch(UI.versionUrl(), { cache: 'no-store' }); } catch (e) { UI.update.checking = false; return Promise.resolve({ ok: false, error: String(e) }); }
+    return Promise.resolve(p).then(function (r) {
+      if (!r || !r.ok) throw new Error('http ' + (r ? r.status : '?'));
+      return r.json();
+    }).then(function (j) {
+      UI.update.checking = false; UI.update.checked = true;
+      if (!j || typeof j.version !== 'string' || !/^\d+(\.\d+){0,3}$/.test(j.version)) throw new Error('bad version.json');
+      UI.update.info = j; UI.update.latest = j.version; UI.update.error = null;
+      var avail = UI.semverGt(j.version, D.VERSION);
+      UI.setUpdateDot(avail);
+      return { ok: true, latest: j.version, available: avail, info: j };
+    }).catch(function (err) {
+      UI.update.checking = false; UI.update.checked = true;
+      UI.update.error = String((err && err.message) || err);
+      return { ok: false, error: UI.update.error };
+    });
+  };
+  UI.buildUrl = function (params) {
+    try {
+      var u = new URL(location.href);
+      for (var k in params) { if (params[k] == null) u.searchParams.delete(k); else u.searchParams.set(k, params[k]); }
+      return u.href;
+    } catch (e) {
+      var base = location.href.split('#')[0].split('?')[0], q = [];
+      for (var k2 in params) if (params[k2] != null) q.push(encodeURIComponent(k2) + '=' + encodeURIComponent(params[k2]));
+      return base + (q.length ? '?' + q.join('&') : '');
+    }
+  };
+  UI.doUpdateNow = function () {
+    var latest = UI.update.latest || D.VERSION;
+    E.save();
+    try { location.replace(UI.buildUrl({ v: latest })); } catch (e) { location.reload(); }
+  };
+  UI.doReloadFresh = function () {
+    E.save();
+    try { location.replace(UI.buildUrl({ v: null })); } catch (e) { location.reload(); }
+  };
+  function updateNotesHtml(info, ver) {
+    var lines = [];
+    if (info) {
+      var s = D.lang === 'ko' ? (info.notesKo || info.notesEn) : (info.notesEn || info.notesKo);
+      if (typeof s === 'string' && s.length) lines = s.split(/\n|\s*·\s*/).filter(function (x) { return x.replace(/^v[0-9.]+\s*—?\s*/, '').length > 1; });
+      else if (Array.isArray(info.notes)) lines = info.notes;
+    }
+    if (!lines.length) lines = (D.NOTES[D.lang] || D.NOTES.en).slice();
+    var h = '<div class="updNotesTitle">' + esc(t('upd.whatsNew', { w: ver })) + '</div><ul class="updNotes">';
+    for (var i = 0; i < lines.length; i++) h += '<li>' + esc(String(lines[i]).trim()) + '</li>';
+    h += '</ul>';
+    return h;
+  }
+  function updateHtml(res) {
+    var h = '';
+    if (res && res.ok && res.available) {
+      var info = res.info || {};
+      h += '<div class="modalCenterIco">🎉</div>';
+      h += '<div class="updTitleBig">' + esc(t('upd.availableTitle')) + '</div>';
+      h += '<div class="updVers"><span class="updVer old">v' + esc(D.VERSION) + '</span><span class="updArrow">→</span><span class="updVer new">v' + esc(res.latest) + '</span></div>';
+      h += '<div class="updMeta">' + esc(t('upd.current')) + ' v' + esc(D.VERSION) + ' · ' + esc(t('upd.latest')) + ' v' + esc(res.latest) + (info.releasedAt ? ' · ' + esc(info.releasedAt) : '') + '</div>';
+      h += updateNotesHtml(info, res.latest);
+      h += '<button class="wideBtn green" data-act="updateNow" type="button">⬆️ ' + esc(t('upd.now')) + '</button>';
+      h += '<button class="wideBtn dark" data-act="closeModal" type="button">' + esc(t('upd.later')) + '</button>';
+    } else if (res && res.ok) {
+      h += '<div class="modalCenterIco">✅</div>';
+      h += '<div class="updTitleBig">' + esc(t('upd.upToDateTitle')) + '</div>';
+      h += '<div class="modalSub">' + esc(t('upd.upToDateBody', { v: D.VERSION })) + '</div>';
+      h += '<div class="updVers"><span class="updVer new">v' + esc(D.VERSION) + '</span></div>';
+      h += updateNotesHtml(null, D.VERSION);
+      h += '<button class="wideBtn dark" data-act="closeModal" type="button">' + esc(t('btn.close')) + '</button>';
+    } else {
+      h += '<div class="modalCenterIco">📡</div>';
+      h += '<div class="updTitleBig">' + esc(t('upd.failTitle')) + '</div>';
+      h += '<div class="modalSub">' + esc(t('upd.failBody', { v: D.VERSION })) + '</div>';
+      h += '<div class="updVers"><span class="updVer new">v' + esc(D.VERSION) + '</span></div>';
+      h += updateNotesHtml(null, D.VERSION);
+      h += '<button class="wideBtn orange" data-act="reloadFresh" type="button">🔄 ' + esc(t('upd.reload')) + '</button>';
+      h += '<button class="wideBtn dark" data-act="closeModal" type="button">' + esc(t('btn.close')) + '</button>';
+    }
+    return h;
+  }
+  UI.openUpdateModal = function (res) {
+    UI.modal = 'update';
+    UI.updateResult = res || null;
+    $('modalTitle').textContent = t('upd.title');
+    $('modalBody').innerHTML = updateHtml(res);
+    $('modal').classList.remove('hidden');
+  };
+  UI.runUpdateCheck = function () {
+    var btn = document.getElementById('btnUpdateCheck');
+    if (btn) {
+      if (UI.update.checking) return Promise.resolve({ ok: false, busy: true });
+      btn.disabled = true;
+      btn.textContent = '⏳ ' + t('upd.checking');
+    }
+    return UI.checkForUpdate().then(function (res) {
+      if (!res.busy) UI.openUpdateModal(res);
+      return res;
+    });
+  };
+  UI.autoUpdateCheck = function () {
+    try {
+      if (location.protocol !== 'http:' && location.protocol !== 'https:') return;
+      if (!UI.isGhPages(location.hostname)) return;
+      UI.update.auto = true;
+      UI.checkForUpdate().then(function (res) {
+        if (res && res.ok && res.available) {
+          UI.toast(t('toast.updAvailable', { v: res.latest }), 'good');
+          if (!UI.modal && !UI.sheet) UI.openUpdateModal(res);
+        }
+      });
+    } catch (e) { /* non-blocking */ }
+  };
+  UI.applyTheme = function (id, silent) {
+    if (!D.THEME_DEF[id]) id = 'cozy';
+    E.S.theme = id;
+    R.setTheme(id);
+    try { document.body.setAttribute('data-theme', id); } catch (e) { }
+    if (!silent) { E.save(); UI.toast(t('toast.themeSet', { name: D.themeName(id) }), 'good'); }
+  };
 
   /* ============================ ADAPTER: ads ============================ */
   var PG = window.MTT_PG = {
@@ -3969,6 +4735,10 @@ body.cover #stage { width: 100vw; height: 100dvh; max-width: none; box-shadow: n
     var att = E.attInfo();
     var qClaim = S.mis.list.some(function (q) { return !q.claimed && q.prog >= D.QUEST_DEF[q.id].target; });
     $('dailyDot').classList.toggle('hidden', !(att.canClaim || qClaim));
+    var ovDot = $('ovDot');
+    if (ovDot) ovDot.classList.toggle('hidden', E.collectibles().count === 0);
+    var setBtn = $('btnSettings');
+    if (setBtn) setBtn.setAttribute('aria-label', t('btn.settings') + (UI.update.available ? ' (update available)' : ''));
     // dock active state
     ['build', 'overview', 'tech', 'daily'].forEach(function (k) {
       $('tab' + k.charAt(0).toUpperCase() + k.slice(1)).classList.toggle('open', UI.sheet === k);
@@ -4325,7 +5095,8 @@ body.cover #stage { width: 100vw; height: 100dvh; max-width: none; box-shadow: n
     if (def.id === 'power') sub.push('⚡ +' + utilPreview('power', 1, Math.max(def.minFloor || 1, 2)));
     var tag = '';
     if (!unlocked) {
-      if (def.minFloor && S.dug < def.minFloor) tag = t('build.minFloor', { n: def.minFloor });
+      if (def.stage) tag = t('build.lockedStage', { n: def.stage });
+      else if (def.minFloor && S.dug < def.minFloor) tag = t('build.minFloor', { n: def.minFloor });
       else tag = t('build.locked', { n: def.unlock });
     } else if (!spot) tag = t('build.noSpot');
     else if (!affordable) tag = t('build.noCoins');
@@ -4359,8 +5130,45 @@ body.cover #stage { width: 100vw; height: 100dvh; max-width: none; box-shadow: n
     h += '<div class="hintBox">💡 ' + esc(t('build.tapHint')) + '</div>';
     return h;
   }
+  function quickActionsHtml() {
+    var col = E.collectibles(), upc = E.upgradeCandidate();
+    var h = '<div class="scTitle">' + esc(t('ov.quick')) + '</div>';
+    h += '<div class="quickRow">';
+    h += '<button class="wideBtn gold' + (col.count ? ' ready' : '') + '" data-act="collectAll" type="button"' + (col.count ? '' : ' disabled') + '>💰 ' + esc(col.count ? t('quick.collect', { n: col.count }) : t('quick.collectNone')) + '</button>';
+    h += '<button class="wideBtn green' + (upc ? ' ready' : '') + '" data-act="oneTapUp" type="button"' + (upc ? '' : ' disabled') + '>⬆️ ' + esc(t('quick.upgrade')) + '</button>';
+    h += '</div>';
+    h += '<div class="updHint">' + esc(t('quick.collectHint')) + ' ' + esc(t('quick.upgradeHint')) + '</div>';
+    return h;
+  }
+  function stageCardHtml() {
+    var sts = E.stageState(), cur = null, i;
+    for (i = 0; i < sts.length; i++) if (!sts[i].claimed) { cur = sts[i]; break; }
+    if (!cur) return '<div class="scTitle">' + esc(t('stage.goals')) + '</div><div class="hintBox">🏆 ' + esc(t('stage.allDone')) + '</div>';
+    var h = '<div class="scTitle">' + esc(t('stage.title', { n: cur.id, t: D.STAGES.length })) + '</div>';
+    h += '<div class="stageCard' + (cur.cleared ? ' done' : '') + '">'
+      + '<div class="stHead"><b>🏁 ' + esc(t('stage.name' + cur.id)) + '</b><span class="stBadge">' + (cur.cleared ? '✅' : esc(t('stage.current'))) + '</span></div>';
+    cur.goals.forEach(function (g) {
+      var pct = Math.round(clamp(g.cur / g.def.target, 0, 1) * 100);
+      var label = t('goal.' + g.def.type, { n: g.def.type === 'perMin' ? D.fmtMoney(g.def.target) : g.def.target });
+      var curTxt = g.def.type === 'perMin' ? D.fmtMoney(g.cur) : String(g.cur);
+      var tgtTxt = g.def.type === 'perMin' ? D.fmtMoney(g.def.target) : String(g.def.target);
+      h += '<div class="stGoal' + (g.done ? ' ok' : '') + '"><div class="stGoalTop"><span>' + g.def.icon + ' ' + esc(label) + '</span><b>' + esc(curTxt) + ' / ' + esc(tgtTxt) + '</b></div>'
+        + '<div class="qBar"><i style="width:' + pct + '%"></i></div></div>';
+    });
+    var rw = cur.def.reward || {}, parts = [];
+    if (rw.coins) parts.push('🪙 ' + D.fmtCost(rw.coins));
+    if (rw.gems) parts.push('💎 ' + rw.gems);
+    if (rw.catnip) parts.push('🐾 ' + rw.catnip);
+    if (rw.unlock) rw.unlock.forEach(function (tid) { parts.push(ICON[tid] + ' ' + D.typeName(tid)); });
+    h += '<div class="stReward"><span>' + esc(t('stage.reward')) + '</span><b>' + esc(parts.join(' · ')) + '</b></div>';
+    if (cur.cleared) h += '<button class="wideBtn green stClaim" data-act="stageClaim" data-id="' + cur.id + '" type="button">🏆 ' + esc(t('stage.claim')) + '</button>';
+    h += '</div>';
+    return h;
+  }
   function sheetOverviewHtml() {
     var S = E.S, sup = E.supply(), h = '';
+    h += quickActionsHtml();
+    h += stageCardHtml();
     h += '<div class="scTitle">' + esc(t('ov.alerts')) + '</div>';
     var unpowered = sup.rooms.filter(function (b) { return !sup.ok[b.id]; });
     if (!unpowered.length) h += '<div class="okRow">💚 ' + esc(t('ov.allGood')) + '</div>';
@@ -4487,7 +5295,7 @@ body.cover #stage { width: 100vw; height: 100dvh; max-width: none; box-shadow: n
     if (act === 'autoBuild') {
       var kind = btn.getAttribute('data-kind'), type = btn.getAttribute('data-type');
       var def = D.DEF[type];
-      if (!E.typeUnlocked(def)) { A.play('error'); UI.toast(t('toast.needTypeUnlock', { n: def.unlock, name: D.typeName(type) }), 'bad'); return; }
+      if (!E.typeUnlocked(def)) { A.play('error'); UI.toast(def.stage ? t('build.needStage', { n: def.stage }) : t('toast.needTypeUnlock', { n: def.unlock, name: D.typeName(type) }), 'bad'); return; }
       if (def.minFloor && S.dug < def.minFloor) { A.play('error'); UI.toast(t('toast.needPrev', { n: def.minFloor }), 'bad'); return; }
       var spot = E.firstFreeSpot(kind, def);
       if (!spot) { A.play('error'); UI.toast(t('toast.noSpace'), 'bad'); return; }
@@ -4508,6 +5316,24 @@ body.cover #stage { width: 100vw; height: 100dvh; max-width: none; box-shadow: n
       var r = E.dig();
       if (!r.ok) { A.play('error'); UI.toast(t('toast.notEnough'), 'bad'); return; }
       UI.refreshSheet();
+      return;
+    }
+    if (act === 'collectAll') {
+      var rc = E.collectAll();
+      if (!rc.ok) { A.play('error'); UI.toast(t('toast.quickNone'), 'bad'); return; }
+      UI.refreshSheet(); UI.hud();
+      return;
+    }
+    if (act === 'oneTapUp') {
+      var ru = E.oneTapUpgrade();
+      if (!ru.ok) { A.play('error'); UI.toast(ru.err === 'max' ? t('toast.quickUpNone') : t('toast.notEnough'), 'bad'); return; }
+      UI.refreshSheet(); UI.hud();
+      return;
+    }
+    if (act === 'stageClaim') {
+      var rsc = E.claimStage(parseInt(btn.getAttribute('data-id'), 10));
+      if (!rsc.ok) return;
+      UI.refreshSheet(); UI.hud();
       return;
     }
     if (act === 'techBuy') {
@@ -4550,14 +5376,25 @@ body.cover #stage { width: 100vw; height: 100dvh; max-width: none; box-shadow: n
     h += '<div class="setRow"><span>' + esc(t('set.lang')) + '</span><div class="seg">'
       + '<button type="button" data-act="lang" data-v="en" class="' + (S.lang === 'en' ? 'on' : '') + '">English</button>'
       + '<button type="button" data-act="lang" data-v="ko" class="' + (S.lang === 'ko' ? 'on' : '') + '">한국어</button></div></div>';
+    h += '<div class="setRow"><span>🎨 ' + esc(t('set.theme')) + '</span><div class="seg segTheme">';
+    D.THEMES.forEach(function (tm) {
+      h += '<button type="button" data-act="theme" data-v="' + tm.id + '" class="' + (S.theme === tm.id ? 'on' : '') + '">' + tm.icon + ' ' + esc(D.lang === 'ko' ? tm.ko : tm.en) + '</button>';
+    });
+    h += '</div></div>';
     h += '<div class="setRow"><span>🔊 ' + esc(t('set.sfx')) + '</span><button type="button" class="switch' + (S.sfx ? ' on' : '') + '" data-act="sfx" aria-label="sfx"><i></i></button></div>';
     h += '<div class="setRow"><span>🎵 ' + esc(t('set.bgm')) + '</span><button type="button" class="switch' + (S.bgm ? ' on' : '') + '" data-act="bgm" aria-label="bgm"><i></i></button></div>';
     h += '<div class="scTitle">' + esc(t('set.howto')) + '</div><ul class="howList">';
     for (var i = 1; i <= 5; i++) h += '<li>' + esc(t('howto.' + i)) + '</li>';
     h += '</ul>';
+    h += '<div class="scTitle">' + esc(t('upd.title')) + '</div>';
+    h += '<div class="updBox">'
+      + '<div class="updRow"><span class="verBadge" id="verBadge">v' + esc(D.VERSION) + '</span>'
+      + '<span class="updState">' + esc(UI.update.available && UI.update.latest ? ('▲ v' + UI.update.latest) : esc(t('set.versionBadge')) + ' ' + esc(D.VERSION)) + '</span></div>'
+      + '<button class="wideBtn dark updBtn" id="btnUpdateCheck" data-act="updateCheck" type="button">🔄 ' + esc(t('upd.check')) + (UI.update.available && UI.update.latest ? ' <i class="dot dotInline"></i>' : '') + '</button>'
+      + '<div class="updHint">' + esc(t('upd.hint')) + '</div></div>';
     h += '<div class="setRow" style="border:0;padding-bottom:2px"><span>' + esc(t('set.contact')) + '</span><a href="mailto:' + D.OWNER_EMAIL + '" style="color:#8fd8ff;font-size:12px;font-weight:800;text-decoration:none">' + D.OWNER_EMAIL + '</a></div>';
     h += '<button class="wideBtn dark" data-act="reset" type="button" style="background:rgba(229,72,77,.25);border-color:rgba(255,130,138,.5)">' + esc(UI.resetArmed ? t('btn.resetConfirm') : t('set.reset')) + '</button>';
-    h += '<div class="setFoot"><span>' + esc(t('set.resetHint')) + '</span><span>' + esc(t('set.version', { v: D.VERSION })) + '</span></div>';
+    h += '<div class="setFoot"><span>' + esc(t('set.resetHint')) + '</span></div>';
     return h;
   }
   function renewHtml() {
@@ -4613,6 +5450,14 @@ body.cover #stage { width: 100vw; height: 100dvh; max-width: none; box-shadow: n
       S.bgm = !S.bgm; A.setBgm(S.bgm); E.save();
       $('modalBody').innerHTML = settingsHtml(); return;
     }
+    if (act === 'theme') {
+      UI.applyTheme(btn.getAttribute('data-v'));
+      $('modalBody').innerHTML = settingsHtml();
+      return;
+    }
+    if (act === 'updateCheck') { UI.runUpdateCheck(); return; }
+    if (act === 'updateNow') { UI.doUpdateNow(); return; }
+    if (act === 'reloadFresh') { UI.doReloadFresh(); return; }
     if (act === 'reset') {
       if (!UI.resetArmed) { UI.resetArmed = true; $('modalBody').innerHTML = settingsHtml(); A.play('click'); return; }
       UI.resetArmed = false;
@@ -4707,6 +5552,17 @@ body.cover #stage { width: 100vw; height: 100dvh; max-width: none; box-shadow: n
       if (!UI.modal) UI.openModal('offline');
     } else if (type === 'tech') {
       A.play('upgradeDone');
+    } else if (type === 'collectAll') {
+      A.play('coin');
+      var g = d.gained || {};
+      var extra = (g.gems ? ' +' + g.gems + '💎' : '') + (g.catnip ? ' +' + g.catnip + '🐾' : '');
+      UI.toast(t('quick.gotCoins', { v: D.fmtMoney(g.coins) }) + extra, 'good');
+    } else if (type === 'stageClaim') {
+      A.play('renew');
+      var got = D.fmtMoney(d.coins) + (d.gems ? ' +' + d.gems + '💎' : '') + (d.catnip ? ' +' + d.catnip + '🐾' : '');
+      UI.toast(t('toast.stageClaim', { name: t('stage.name' + d.id), v: got }), 'good');
+      (d.unlock || []).forEach(function (tid) { UI.toast(t('toast.stageUnlock', { name: D.typeName(tid) }), 'good'); });
+      if (UI.sheet) UI.refreshSheet();
     }
   };
 
@@ -4846,6 +5702,7 @@ body.cover #stage { width: 100vw; height: 100dvh; max-width: none; box-shadow: n
     D.setLang(E.S.lang);
     A.setSfx(E.S.sfx); A.setBgm(E.S.bgm);
     R.init();
+    UI.applyTheme(E.S.theme, true);
     drawForemanFace();
     UI.applyLang();
     bindButtons();
@@ -4867,6 +5724,7 @@ body.cover #stage { width: 100vw; height: 100dvh; max-width: none; box-shadow: n
     UI.hud();
     // offline modal
     if (E.RT && E.RT.offline) UI.openModal('offline');
+    setTimeout(UI.autoUpdateCheck, 900);
     requestAnimationFrame(frame);
   };
 
@@ -4875,6 +5733,7 @@ body.cover #stage { width: 100vw; height: 100dvh; max-width: none; box-shadow: n
     state: function () { return E.S; },
     info: function () { return E.dev.info(); },
     addCoins: function (n) { E.dev.addCoins(n); },
+    setCoins: function (n) { E.dev.setCoins(n); },
     addGems: function (n) { E.dev.addGems(n); },
     advance: function (s) { E.advance(s); },
     finishAll: function () { E.dev.finishAll(); },
@@ -4912,7 +5771,24 @@ body.cover #stage { width: 100vw; height: 100dvh; max-width: none; box-shadow: n
       setTimeout(function () { R.resize(); if (on && camY != null) R.setCam(camY); }, 30);
     },
     setLang: function (l) { E.S.lang = l; D.setLang(l); UI.applyLang(); if (UI.modal === 'settings') $('modalBody').innerHTML = settingsHtml(); if (UI.popup) renderPopup(); if (UI.sheet) renderSheet(); UI.hud(); },
-    setOfflineTest: function (sec) { E.S.lastSeen = Date.now() - sec * 1000; E.save(); }
+    setOfflineTest: function (sec) { E.S.lastSeen = Date.now() - sec * 1000; E.save(); },
+    /* v1.1.0 hooks */
+    checkUpdate: function () { return UI.checkForUpdate(); },
+    runUpdateCheck: function () { return UI.runUpdateCheck(); },
+    openUpdateModal: function (res) { UI.openUpdateModal(res); },
+    updateState: function () {
+      var d = document.getElementById('setDot');
+      return { available: UI.update.available, latest: UI.update.latest, checking: UI.update.checking, error: UI.update.error, checked: UI.update.checked, dot: !!d && !d.classList.contains('hidden') };
+    },
+    setTheme: function (id) { UI.applyTheme(id); },
+    themeInfo: function () { return { state: E.S.theme, render: R.theme, body: document.body.getAttribute('data-theme') }; },
+    collectibles: function () { return E.collectibles(); },
+    collectAll: function () { return E.collectAll(); },
+    oneTapUpgrade: function () { return E.oneTapUpgrade(); },
+    claimStage: function (id) { return E.claimStage(id); },
+    stageState: function () { return E.stageState(); },
+    upgradeCandidate: function () { return E.upgradeCandidate(); },
+    addFx: function (fx) { E.addFx(fx); }
   };
 
   window.MTT = { D: D, E: E, R: R, UI: UI, PG: PG, A: A, dev: UI.dev };
