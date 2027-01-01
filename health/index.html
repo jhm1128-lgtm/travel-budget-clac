@@ -1,0 +1,900 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0E7C6B">
+<meta name="color-scheme" content="light">
+<title>2027 건강검진 대상자·본인부담상한제 계산기 | 민트노트</title>
+<meta name="description" content="2027년(홀수년생) 국가건강검진 대상 여부, 나이·성별 추가 검사, 암검진 6종 주기와 소득분위별 본인부담상한제 환급액을 한 화면에서 계산하는 무료 도구예요.">
+<style>
+  :root{
+    --bg:#EEF6F4;
+    --card:#FFFFFF;
+    --ink:#122421;
+    --muted:#5B716B;
+    --mint:#0E7C6B;
+    --mint-d:#0A5A4E;
+    --mint-50:#E4F3EF;
+    --mint-100:#C8E7DF;
+    --mint-200:#8FCFC2;
+    --line:#D9E8E4;
+    --line-2:#BCD9D1;
+    --green:#15803D;
+    --green-bg:#E9F7EE;
+    --green-line:#BEE3C9;
+    --amber:#9A5606;
+    --amber-bg:#FFF6E5;
+    --amber-line:#EFD09A;
+    --slate:#475569;
+    --slate-bg:#F1F5F9;
+    --slate-line:#D6DEE8;
+    --radius:18px;
+    --shadow:0 8px 22px rgba(15,60,52,.07);
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  html{color-scheme:light}
+  [hidden]{display:none !important}
+  body{
+    min-height:100vh;
+    min-height:100dvh;
+    background:var(--bg);
+    color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic","Segoe UI",sans-serif;
+    font-size:15px;
+    line-height:1.5;
+    -webkit-font-smoothing:antialiased;
+    word-break:keep-all;
+    overflow-wrap:anywhere;
+  }
+  button{font:inherit;color:inherit}
+  .app{max-width:840px;margin:0 auto;padding:16px 14px calc(28px + env(safe-area-inset-bottom))}
+
+  /* 헤더 */
+  .hero{padding:2px 2px 0}
+  .hero-badge{
+    display:inline-flex;align-items:center;gap:6px;
+    background:var(--mint-50);color:var(--mint-d);
+    border:1px solid var(--mint-100);
+    font-size:12px;font-weight:800;letter-spacing:-.01em;
+    padding:4px 10px;border-radius:999px;
+  }
+  .hero h1{
+    margin:10px 0 4px;
+    font-size:clamp(20px,5.6vw,26px);line-height:1.3;letter-spacing:-.03em;font-weight:800;
+  }
+  .hero h1 span{color:var(--mint)}
+  .hero-sub{margin:0;color:var(--muted);font-size:13px;letter-spacing:-.01em;line-height:1.55}
+  .base-date{
+    margin:9px 0 0;padding:9px 11px;
+    border-radius:12px;background:#fff;border:1px solid var(--line);
+    font-size:11.5px;color:var(--muted);line-height:1.6;font-weight:600;
+  }
+  .base-date strong{color:var(--ink);font-weight:800}
+
+  /* 탭 */
+  .tabs{
+    display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;
+    margin-top:12px;padding:4px;
+    background:var(--mint-50);border:1px solid var(--mint-100);border-radius:14px;
+  }
+  .tab{
+    min-height:46px;min-width:0;border:0;border-radius:11px;background:transparent;
+    font-size:13px;font-weight:800;color:#3F655D;letter-spacing:-.02em;
+    cursor:pointer;padding:6px 4px;line-height:1.25;
+  }
+  .tab[aria-selected="true"]{background:#fff;color:var(--mint-d);box-shadow:0 2px 8px rgba(15,60,52,.12)}
+  .tab:active{transform:scale(.995)}
+
+  /* 박스 */
+  .box{
+    background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+    box-shadow:var(--shadow);padding:14px;margin-top:12px;min-width:0;
+  }
+  .boxtitle{margin:0;font-size:14.5px;font-weight:800;letter-spacing:-.02em;color:var(--ink);line-height:1.4}
+  .boxsub{margin:4px 0 0;font-size:11.5px;color:var(--muted);font-weight:600;line-height:1.5}
+
+  /* 입력 그룹 */
+  .grp{margin-top:13px;min-width:0}
+  .grp:first-child{margin-top:0}
+  .glabel{font-size:12px;font-weight:800;color:#2F574C;letter-spacing:-.01em;margin-bottom:6px;line-height:1.4}
+  .glabel-note{font-weight:700;color:var(--muted);font-size:10.5px;margin-left:4px}
+  .chips{display:grid;gap:6px;min-width:0}
+  .chips.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .chips.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .chips.four{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .chip{
+    min-height:44px;min-width:0;padding:4px 6px;
+    border-radius:11px;border:1.5px solid var(--line-2);background:#FBFEFD;
+    font-size:12.5px;font-weight:800;color:#3E665B;
+    cursor:pointer;line-height:1.25;letter-spacing:-.02em;text-align:center;
+    white-space:normal;
+  }
+  .chip[aria-pressed="true"]{background:var(--mint);border-color:var(--mint);color:#fff;box-shadow:0 2px 6px rgba(14,124,107,.25)}
+  .chip:active{transform:scale(.99)}
+  .inrow{display:flex;align-items:center;gap:6px;min-width:0}
+  .inrow input{
+    width:132px;height:44px;border:1.5px solid var(--line-2);border-radius:11px;
+    background:#FBFEFD;text-align:center;font-size:17px;font-weight:800;color:var(--mint-d);
+    padding:0 6px;appearance:textfield;-moz-appearance:textfield;min-width:0;
+  }
+  .inrow input::-webkit-outer-spin-button,.inrow input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+  .inrow .unit{font-size:13px;font-weight:700;color:var(--muted)}
+  .inrow + .chips{margin-top:7px}
+  .gnote{margin:6px 0 0;font-size:10.5px;color:var(--muted);font-weight:600;line-height:1.5}
+
+  /* 결과 카드 */
+  .res{background:linear-gradient(180deg,#FFFFFF 0%,#F1FAF7 100%)}
+  .pill{
+    display:inline-block;background:var(--mint-50);color:var(--mint-d);
+    border:1px solid var(--mint-100);font-size:11px;font-weight:800;
+    padding:3px 9px;border-radius:999px;line-height:1.45;
+  }
+  .pill.est{background:var(--amber-bg);color:var(--amber);border-color:var(--amber-line)}
+  .res-label{margin:8px 0 0;font-size:13px;font-weight:800;color:#355F54;letter-spacing:-.01em;line-height:1.4}
+  .big{margin:2px 0 0;font-size:clamp(25px,7.6vw,32px);font-weight:800;letter-spacing:-.03em;color:var(--mint-d);line-height:1.25}
+  .res-sub{margin:4px 0 0;font-size:12px;color:var(--muted);font-weight:700;line-height:1.5}
+  .bdown{list-style:none;margin:12px 0 0;padding:0;display:flex;flex-direction:column}
+  .bdown li{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;padding:9px 0;border-top:1px solid var(--line);min-width:0}
+  .bk{display:flex;flex-direction:column;min-width:0;flex:1 1 auto}
+  .bk b{font-size:12.5px;font-weight:800;color:#2F574C;line-height:1.35}
+  .bk em{font-style:normal;font-size:10.5px;color:var(--muted);font-weight:600;line-height:1.45;margin-top:1px}
+  .bv{flex:0 0 auto;font-size:14px;font-weight:800;color:var(--ink);text-align:right;white-space:nowrap;line-height:1.4}
+  .bdown li.sum{border-top:1.5px solid var(--mint-100);background:var(--mint-50);border-radius:10px;padding:9px;margin-top:2px}
+  .bdown li.sum .bv{color:var(--mint-d);font-size:16px}
+  .note{margin:9px 0 0;font-size:11px;color:var(--muted);font-weight:600;line-height:1.55}
+  .warn{
+    margin:9px 0 0;padding:9px 10px;border-radius:11px;background:var(--amber-bg);
+    border:1px solid var(--amber-line);font-size:11px;font-weight:700;color:var(--amber);line-height:1.55;
+  }
+
+  /* 항목 목록 */
+  .sec{margin-top:14px;min-width:0}
+  .sec:first-child{margin-top:0}
+  .sec-title{display:flex;align-items:baseline;justify-content:space-between;gap:8px;flex-wrap:wrap}
+  .sec-title h3{margin:0;font-size:13px;font-weight:800;color:var(--ink);letter-spacing:-.02em;line-height:1.4}
+  .sec-title span{font-size:11px;font-weight:800;color:var(--mint-d);white-space:nowrap}
+  .sec-sub{margin:3px 0 0;font-size:10.5px;color:var(--muted);font-weight:600;line-height:1.5}
+  .itemlist{list-style:none;margin:8px 0 0;padding:0;display:flex;flex-direction:column;gap:6px}
+  .item{display:flex;align-items:flex-start;gap:9px;padding:9px 10px;border:1px solid var(--line);border-radius:12px;background:#FBFEFD;min-width:0}
+  .mark{flex:0 0 20px;width:20px;height:20px;border-radius:50%;background:var(--mint);position:relative;margin-top:1px}
+  .mark::after{content:"";position:absolute;left:6px;top:4px;width:6px;height:10px;border-right:2px solid #fff;border-bottom:2px solid #fff;transform:rotate(45deg)}
+  .item.cond .mark{background:var(--amber)}
+  .item.cond .mark::after{border-right-color:#fff;border-bottom-color:#fff;transform:rotate(0);left:8px;top:5px;width:4px;height:9px;border-right:0;border-bottom:2px solid #fff;border-left:2px solid #fff;border-radius:2px}
+  .itxt{display:flex;flex-direction:column;min-width:0;flex:1 1 auto}
+  .ititle{display:flex;flex-wrap:wrap;align-items:center;gap:4px;min-width:0}
+  .itxt b{font-size:12.5px;font-weight:800;color:#20473F;line-height:1.4}
+  .itxt em{font-style:normal;font-size:11px;color:var(--muted);font-weight:600;line-height:1.45;margin-top:2px}
+  .tag{display:inline-block;font-size:10px;font-weight:800;padding:1px 6px;border-radius:7px;white-space:nowrap;line-height:1.5;border:1px solid transparent}
+  .tag.new{background:var(--amber-bg);color:var(--amber);border-color:var(--amber-line)}
+  .tag.conf{background:var(--green-bg);color:var(--green);border-color:var(--green-line)}
+  .tag.est{background:var(--amber-bg);color:var(--amber);border-color:var(--amber-line)}
+
+  /* 암검진 행 */
+  .crow{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;padding:9px 10px;border:1px solid var(--line);border-radius:12px;background:#FBFEFD;min-width:0}
+  .cmain{display:flex;flex-direction:column;min-width:0;flex:1 1 auto}
+  .cmain b{font-size:12.5px;font-weight:800;color:#20473F;line-height:1.4}
+  .cmain em{font-style:normal;font-size:10.5px;color:var(--muted);font-weight:600;line-height:1.45;margin-top:2px}
+  .cmain u{text-decoration:none;font-size:10.5px;color:#3E665B;font-weight:700;line-height:1.45}
+  .cstate{flex:0 0 auto;font-size:11px;font-weight:800;padding:3px 8px;border-radius:999px;white-space:nowrap;line-height:1.45;border:1px solid transparent}
+  .cstate.due{background:var(--green-bg);color:var(--green);border-color:var(--green-line)}
+  .cstate.next{background:var(--slate-bg);color:var(--slate);border-color:var(--slate-line)}
+  .cstate.cond{background:var(--amber-bg);color:var(--amber);border-color:var(--amber-line)}
+  .cstate.none{background:#F3F6F5;color:#788E88;border-color:#E1E9E7}
+  .empty{margin:8px 0 0;padding:10px;border:1px dashed var(--line-2);border-radius:12px;font-size:11.5px;font-weight:700;color:var(--muted);line-height:1.5;background:#FBFEFD}
+
+  /* 참고 목록 */
+  .ref{list-style:none;margin:9px 0 0;padding:0;display:flex;flex-direction:column;gap:6px}
+  .ref li{position:relative;padding:8px 10px 8px 22px;border:1px solid var(--line);border-radius:11px;background:#FBFEFD;font-size:11.5px;line-height:1.55;color:#3D6259;font-weight:600}
+  .ref li::before{content:"";position:absolute;left:10px;top:14px;width:6px;height:6px;border-radius:50%;background:var(--mint-200)}
+  .ref li b{font-weight:800;color:#20473F;margin-right:5px}
+  .notes{list-style:none;margin:9px 0 0;padding:0;display:flex;flex-direction:column;gap:7px}
+  .notes li{position:relative;padding-left:13px;font-size:11.5px;line-height:1.6;color:#45695F;font-weight:600}
+  .notes li::before{content:"";position:absolute;left:2px;top:7px;width:5px;height:5px;border-radius:50%;background:var(--mint-200)}
+  .notes li b{color:#20473F;font-weight:800}
+
+  /* 체크리스트 */
+  .chk-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+  .chk-prog{font-size:12px;font-weight:800;color:var(--mint-d);background:var(--mint-50);border:1px solid var(--mint-100);border-radius:999px;padding:3px 9px;white-space:nowrap;line-height:1.45}
+  .pbar{height:8px;border-radius:999px;background:#E3F1EC;margin-top:10px}
+  .pbar-fill{height:8px;border-radius:999px;background:var(--mint);width:0%}
+  .phase{margin:12px 0 6px;font-size:12px;font-weight:800;color:var(--mint-d);letter-spacing:-.01em;line-height:1.4}
+  .chk-list{display:flex;flex-direction:column;gap:6px}
+  .check-item{
+    display:flex;align-items:flex-start;gap:9px;width:100%;min-height:44px;text-align:left;
+    padding:9px 10px;border:1.5px solid var(--line);border-radius:12px;background:#FCFEFD;cursor:pointer;
+  }
+  .check-item:active{transform:scale(.995)}
+  .cbox{flex:0 0 22px;width:22px;height:22px;border-radius:7px;border:2px solid var(--line-2);background:#fff;margin-top:1px;display:flex;align-items:center;justify-content:center}
+  .check-item[aria-checked="true"]{background:var(--mint-50);border-color:var(--mint-200)}
+  .check-item[aria-checked="true"] .cbox{background:var(--mint);border-color:var(--mint)}
+  .check-item[aria-checked="true"] .cbox::after{content:"";width:10px;height:5px;border-left:2.5px solid #fff;border-bottom:2.5px solid #fff;transform:rotate(-45deg);margin-top:-2px}
+  .ctxt{display:flex;flex-direction:column;min-width:0;flex:1 1 auto}
+  .ctxt b{font-size:12.5px;font-weight:800;color:#22483E;line-height:1.4}
+  .ctxt em{font-style:normal;font-size:10.5px;color:var(--muted);font-weight:600;line-height:1.45;margin-top:2px}
+  .reset{width:100%;min-height:46px;margin-top:10px;border-radius:12px;border:1.5px solid var(--line-2);background:#fff;font-size:13px;font-weight:800;color:#3E665B;cursor:pointer}
+  .reset:active{transform:scale(.995)}
+
+  /* 상한액 표 */
+  .ctable{width:100%;border-collapse:collapse;margin-top:8px;table-layout:fixed}
+  .ctable th,.ctable td{padding:8px 4px;text-align:right;font-size:11.5px;border-bottom:1px solid var(--line);font-weight:700;color:#2C5148;line-height:1.4}
+  .ctable th{font-size:10.5px;color:var(--muted);font-weight:800;vertical-align:bottom}
+  .ctable th:first-child,.ctable td:first-child{text-align:left}
+  .ctable td{white-space:nowrap}
+  .ctable tr.sel td{background:var(--mint-50);color:var(--mint-d);font-weight:800}
+  .ctable tr:last-child td{border-bottom:0}
+
+  .foot{margin-top:16px;padding:0 6px;font-size:11px;color:#6E8E85;line-height:1.6;text-align:center}
+
+  @media (max-width:360px){
+    .tab{font-size:12px}
+    .chip{font-size:12px}
+    .ctable th,.ctable td{font-size:11px;padding:7px 3px}
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="hero">
+    <span class="hero-badge">2027.1.1 기준 · 확정치와 참고치 구분</span>
+    <h1>2027 건강검진 대상자·<span>본인부담상한제</span> 계산기</h1>
+    <p class="hero-sub">홀수년생 검진 항목과 병원비 본인부담상한제 환급액을 한 화면에서 확인해요.</p>
+    <p class="base-date"><strong>기준일 2027.1.1</strong> · 검진 대상·항목: 국민건강보험공단 건강모아 안내(2027.1.1)와 건강검진 실시기준(보건복지부고시 제2026-6호, 흉부 X선 50세 이상 2027년 시행 반영) · 암검진: 암검진 실시기준(보건복지부고시 제2026-271호, 2027.1.1 시행) · 상한액: 2026년 진료분은 확정, 2027년 진료분은 2026년 소비자물가 2.7% 반영 산식 계산값(보건복지부 고시 전)</p>
+  </header>
+
+  <div class="tabs" role="tablist" aria-label="계산기 선택">
+    <button class="tab" id="tabCheck" role="tab" aria-selected="true" aria-controls="panelCheck" tabindex="0" data-tab="check">① 검진 대상 확인</button>
+    <button class="tab" id="tabRefund" role="tab" aria-selected="false" aria-controls="panelRefund" tabindex="-1" data-tab="refund">② 상한제 환급액</button>
+  </div>
+
+  <main>
+    <!-- ══════════ 탭1: 건강검진 대상 ══════════ -->
+    <section id="panelCheck" class="panel" role="tabpanel" aria-labelledby="tabCheck">
+      <div class="box">
+        <div class="grp">
+          <div class="glabel">출생연도 <span class="glabel-note">2027년 나이 = 2027 − 출생연도</span></div>
+          <div class="inrow">
+            <input id="cBirth" type="number" inputmode="numeric" min="1920" max="2027" step="1" value="1987" aria-label="출생연도 4자리">
+            <span class="unit">년생 (예: 1987)</span>
+          </div>
+        </div>
+        <div class="grp">
+          <div class="glabel">성별</div>
+          <div class="chips two" id="sexChips">
+            <button class="chip" id="sexM" type="button" aria-pressed="true">남성</button>
+            <button class="chip" id="sexF" type="button" aria-pressed="false">여성</button>
+          </div>
+        </div>
+        <div class="grp">
+          <div class="glabel">가입 유형</div>
+          <div class="chips three" id="jobChips">
+            <button class="chip" id="jobOffice" type="button" aria-pressed="true">직장 사무직</button>
+            <button class="chip" id="jobNon" type="button" aria-pressed="false">직장 비사무직</button>
+            <button class="chip" id="jobLocal" type="button" aria-pressed="false">지역·피부양자</button>
+          </div>
+          <p class="gnote">비사무직은 출생연도와 상관없이 매년 대상이에요. 지역가입자는 세대주와 20세 이상 세대원, 피부양자는 20세 이상이 대상이에요.</p>
+        </div>
+      </div>
+
+      <div class="box res" aria-live="polite">
+        <span class="pill" id="cPill">2027년 홀수년생 · 일반검진 대상</span>
+        <h2 class="res-label" id="cHead">2027년 일반건강검진</h2>
+        <div class="big" id="cBig">무료 검진 대상</div>
+        <p class="res-sub" id="cSub">1987년생 · 만 40세 · 남성 · 직장 사무직</p>
+        <ul class="bdown">
+          <li id="cRowCommon">
+            <span class="bk"><b>공통 검진 항목</b><em>공단 전액 부담 · 본인부담 0원</em></span>
+            <b class="bv" id="cCommonN">6개</b>
+          </li>
+          <li id="cRowExtra">
+            <span class="bk"><b>나이·성별 추가 항목</b><em>조건부 항목 포함</em></span>
+            <b class="bv" id="cExtraN">5개</b>
+          </li>
+          <li id="cRowCancer">
+            <span class="bk"><b>국가 암검진 6종</b><em>2027년 해당 종</em></span>
+            <b class="bv" id="cCancerN">1종 대상 · 고위험군 1종</b>
+          </li>
+          <li class="sum">
+            <span class="bk"><b>일반검진 본인부담</b><em>의료급여 수급권자도 전액 지원</em></span>
+            <b class="bv" id="cCost">0원</b>
+          </li>
+        </ul>
+        <p class="note" id="cNote"></p>
+      </div>
+
+      <div class="box" id="itemsBox">
+        <h2 class="boxtitle">2027년 내 검진 항목</h2>
+        <p class="boxsub" id="itemsSub">출생연도·성별·가입 유형을 바꾸면 바로 다시 계산돼요.</p>
+
+        <div class="sec" id="secCommon">
+          <div class="sec-title"><h3>일반건강검진 공통 항목</h3><span id="secCommonN">6개</span></div>
+          <ul class="itemlist" id="cCommonList"></ul>
+        </div>
+
+        <div class="sec" id="secExtra">
+          <div class="sec-title"><h3>나이·성별 추가 항목</h3><span id="secExtraN">4개</span></div>
+          <ul class="itemlist" id="cExtraList"></ul>
+          <p class="empty" id="cExtraEmpty" hidden>올해는 나이·성별 추가 항목이 없어요.</p>
+        </div>
+
+        <div class="sec" id="secCond">
+          <div class="sec-title"><h3>조건부 항목 — 해당되면 함께 받아요</h3><span id="secCondN">1개</span></div>
+          <ul class="itemlist" id="cCondList"></ul>
+        </div>
+
+        <div class="sec" id="secCancer">
+          <div class="sec-title"><h3>국가 암검진 6종</h3><span id="secCancerN">1종 대상</span></div>
+          <p class="sec-sub">위암·유방암·자궁경부암·폐암은 2년마다라 2027년에는 홀수년생이 대상이에요. 대장암은 50세 이상 매년 대상이에요.</p>
+          <ol class="itemlist" id="cCancerList"></ol>
+          <p class="note">암검진은 공단 90%·수검자 10% 부담이에요. 대장암·자궁경부암은 전액 공단 부담이고, 건강보험료 하위 50%와 의료급여 수급권자는 본인부담이 없어요.</p>
+        </div>
+      </div>
+
+      <div class="box">
+        <h2 class="boxtitle">나이별 추가 검사 · 2027년 해당 출생연도</h2>
+        <p class="boxsub">2027년은 홀수년생이 격년 검진 차례이고, 나이도 짝수(20·40·54·56·66…)가 돼요.</p>
+        <ul class="ref">
+          <li><b>이상지질혈증 4종</b>남성 24세부터 4년마다(2003·1999·1995…년생) · 여성 40세부터 4년마다(1987·1983·1979…년생)</li>
+          <li><b>B형간염·치면세균막 검사</b>40세 · 1987년생</li>
+          <li><b>C형간염 항체 검사</b>56세 · 1971년생</li>
+          <li><b>폐기능 검사</b>56·66세 · 1971·1961년생</li>
+          <li><b>골밀도 검사(여성)</b>54·60·66세 · 1973·1967·1961년생</li>
+          <li><b>생활습관평가</b>40·50·60·70세 · 1987·1977·1967·1957년생</li>
+          <li><b>노인신체기능 검사</b>66·70·80세 · 1961·1957·1947년생</li>
+          <li><b>인지기능장애 검사</b>66세 이상 2년마다(66·68·70…) · 1961년생 및 그 이전 홀수년생</li>
+          <li><b>우울증·조기정신증</b>20~34세 2년마다 · 2007년생~1993년생 중 홀수년생</li>
+          <li><b>우울증(35세 이상)</b>35~39세와 40·50·60·70대에 1회 · 1992년생~1948년생 중 해당 연령대 미수검자</li>
+          <li><b>흉부 X선 검사</b>50세 이상 · 1977년생 및 그 이전(20~49세는 고위험 직종만)</li>
+        </ul>
+      </div>
+
+      <div class="box">
+        <div class="chk-head">
+          <h2 class="boxtitle">검진 전 준비 체크리스트</h2>
+          <span class="chk-prog" id="ckProgress">0/13개 완료</span>
+        </div>
+        <div class="pbar"><div class="pbar-fill" id="ckBar"></div></div>
+        <p class="phase">예약할 때</p>
+        <div class="chk-list">
+          <button class="check-item" type="button" role="checkbox" aria-checked="false" data-check="appt"><span class="cbox"></span><span class="ctxt"><b>검진기관에 미리 예약하기</b><em>위·대장 내시경, 유방촬영, 폐 CT, 골밀도는 사전예약이 필요해요</em></span></button>
+          <button class="check-item" type="button" role="checkbox" aria-checked="false" data-check="target"><span class="cbox"></span><span class="ctxt"><b>2027년 내 대상 항목 확인하기</b><em>공단 건강모아 › 나의 건강 › 검진대상 조회 또는 1577-1000</em></span></button>
+          <button class="check-item" type="button" role="checkbox" aria-checked="false" data-check="prev"><span class="cbox"></span><span class="ctxt"><b>작년 미수검자면 추가 신청하기</b><em>2026년에 못 받은 짝수년생은 공단에 미수검자 추가 등록을 신청할 수 있어요</em></span></button>
+          <button class="check-item" type="button" role="checkbox" aria-checked="false" data-check="xray"><span class="cbox"></span><span class="ctxt"><b>검진표에 내 항목이 맞는지 보기</b><em>2027년부터 흉부 X선은 50세 이상만 받아요(고위험 직종만 예외)</em></span></button>
+        </div>
+        <p class="phase">검진 전날</p>
+        <div class="chk-list">
+          <button class="check-item" type="button" role="checkbox" aria-checked="false" data-check="fast"><span class="cbox"></span><span class="ctxt"><b>검진 전날 밤 9시부터 금식하기</b><em>물은 소량만, 커피·우유·주스·술·담배는 피해요</em></span></button>
+          <button class="check-item" type="button" role="checkbox" aria-checked="false" data-check="diet"><span class="cbox"></span><span class="ctxt"><b>저녁은 가볍게, 기름진 음식 피하기</b><em>대장내시경은 저잔사 식이(흰죽·두부 등)로 준비해요</em></span></button>
+          <button class="check-item" type="button" role="checkbox" aria-checked="false" data-check="med"><span class="cbox"></span><span class="ctxt"><b>복용 중인 약은 미리 알리기</b><em>혈압약 등은 검진기관 안내에 따라 소량의 물로 복용해요</em></span></button>
+          <button class="check-item" type="button" role="checkbox" aria-checked="false" data-check="bowel"><span class="cbox"></span><span class="ctxt"><b>대장내시경 약 복용법 확인하기</b><em>분변잠혈검사를 건너뛰고 대장내시경만 받으면 비용 전액이 본인이에요</em></span></button>
+        </div>
+        <p class="phase">검진 당일</p>
+        <div class="chk-list">
+          <button class="check-item" type="button" role="checkbox" aria-checked="false" data-check="id"><span class="cbox"></span><span class="ctxt"><b>신분증 챙기기</b><em>주민등록증·운전면허증·여권 (검진표는 종이·모바일 모두 가능)</em></span></button>
+          <button class="check-item" type="button" role="checkbox" aria-checked="false" data-check="water"><span class="cbox"></span><span class="ctxt"><b>오전 검진은 8시간 이상 빈속 유지하기</b><em>오후 검진이면 최소 8시간은 금식해요</em></span></button>
+          <button class="check-item" type="button" role="checkbox" aria-checked="false" data-check="lens"><span class="cbox"></span><span class="ctxt"><b>콘택트렌즈 대신 안경 끼기</b><em>시력검사가 있어요</em></span></button>
+          <button class="check-item" type="button" role="checkbox" aria-checked="false" data-check="clothes"><span class="cbox"></span><span class="ctxt"><b>편한 옷과 운동화 신기</b><em>허리둘레·폐기능·노인신체기능 검사에 편해요</em></span></button>
+          <button class="check-item" type="button" role="checkbox" aria-checked="false" data-check="women"><span class="cbox"></span><span class="ctxt"><b>생리 중이면 미리 말하기</b><em>자궁경부암 검사·소변검사에 영향이 있어요</em></span></button>
+        </div>
+        <button class="reset" id="ckReset" type="button">체크 모두 지우기</button>
+      </div>
+
+      <div class="box">
+        <h2 class="boxtitle">2027년에 달라지는 점</h2>
+        <ul class="notes">
+          <li><b>흉부 X선은 50세 이상만</b> — 1977년생 및 그 이전 출생이 대상이에요. 20~49세는 결핵 검사 의무 직종·호흡기 유해인자를 다루는 고위험 직종(70개 직종)만 받아요.</li>
+          <li><b>66세 이상 의료급여 수급권자</b> — 의료급여 생애전환기검진이 일반건강검진으로 통합돼 흉부 X선·혈액·소변·혈압·구강검진이 추가돼요(2027.1.1).</li>
+          <li><b>폐기능 검사</b> — 56세·66세 대상, 2026년 신설된 항목이 그대로 이어져요.</li>
+          <li><b>암검진 6종</b> — 대상 나이와 주기는 그대로예요. 2027년 개정(고시 제2026-271호)은 판독 기준·검진비용 정산 정비가 중심이에요.</li>
+          <li><b>이상지질혈증 4종</b> — 남성 24세부터, 여성 40세부터 4년마다예요.</li>
+          <li><b>외래 300회 초과</b> — 2027.1.1부터 연 300회를 넘는 외래진료(301회째부터)는 90% 본인부담이고 상한제 계산에서 빠져요.</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- ══════════ 탭2: 본인부담상한제 ══════════ -->
+    <section id="panelRefund" class="panel" role="tabpanel" aria-labelledby="tabRefund" hidden>
+      <div class="box">
+        <div class="grp">
+          <div class="glabel">진료연도 <span class="glabel-note">상한액 기준</span></div>
+          <div class="chips two" id="yearChips">
+            <button class="chip" id="yr2026" type="button" aria-pressed="true">2026년 진료분 · 확정</button>
+            <button class="chip" id="yr2027" type="button" aria-pressed="false">2027년 진료분 · 고시 전</button>
+          </div>
+        </div>
+        <div class="grp">
+          <div class="glabel">소득분위 <span class="glabel-note">진료연도에 낸 건강보험료 기준</span></div>
+          <div class="chips two" id="bucketChips">
+            <button class="chip" type="button" data-bucket="0" aria-pressed="false">1분위 (하위 10%)</button>
+            <button class="chip" type="button" data-bucket="1" aria-pressed="false">2~3분위</button>
+            <button class="chip" type="button" data-bucket="2" aria-pressed="false">4~5분위</button>
+            <button class="chip" type="button" data-bucket="3" aria-pressed="true">6~7분위</button>
+            <button class="chip" type="button" data-bucket="4" aria-pressed="false">8분위</button>
+            <button class="chip" type="button" data-bucket="5" aria-pressed="false">9분위</button>
+            <button class="chip" type="button" data-bucket="6" aria-pressed="false">10분위 (상위 10%)</button>
+          </div>
+        </div>
+        <div class="grp">
+          <div class="glabel">연간 본인부담금 <span class="glabel-note">건강보험 급여 중 내가 낸 금액 합계</span></div>
+          <div class="inrow">
+            <input id="rAmount" type="number" inputmode="numeric" min="0" max="1000000000" step="10000" value="5000000" aria-label="연간 본인부담금 (원)">
+            <span class="unit">원</span>
+          </div>
+          <div class="chips four" id="amtChips">
+            <button class="chip" type="button" data-amt="1000000" aria-pressed="false">100만</button>
+            <button class="chip" type="button" data-amt="3000000" aria-pressed="false">300만</button>
+            <button class="chip" type="button" data-amt="5000000" aria-pressed="true">500만</button>
+            <button class="chip" type="button" data-amt="10000000" aria-pressed="false">1,000만</button>
+          </div>
+          <p class="gnote">비급여·선별급여·전액본인부담·임플란트·상급병실(2~3인실)·추나요법·상급종합병원 외래 경증질환은 빼고 더해요.</p>
+        </div>
+        <div class="grp">
+          <div class="glabel">요양병원 120일 초과 입원 <span class="glabel-note">같은 해 121일째부터</span></div>
+          <div class="chips two" id="stayChips">
+            <button class="chip" id="stayNo" type="button" aria-pressed="true">아니오</button>
+            <button class="chip" id="stayYes" type="button" aria-pressed="false">예 · 120일 초과</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="box res" aria-live="polite">
+        <span class="pill" id="rPill">2026년 진료분 · 확정 상한액</span>
+        <h2 class="res-label">예상 환급액 (사후환급)</h2>
+        <div class="big" id="rBig">1,740,000원</div>
+        <p class="res-sub" id="rSub">연간 본인부담금 5,000,000원 − 상한액 3,260,000원</p>
+        <ul class="bdown">
+          <li>
+            <span class="bk"><b>내 소득분위</b><em id="rBucketE">6~7분위 · 일반(120일 이하) · 2026년 진료분</em></span>
+            <b class="bv" id="rBucketV">6~7분위</b>
+          </li>
+          <li>
+            <span class="bk"><b>적용 상한액</b><em id="rCapE">2026년 진료분 · 확정</em></span>
+            <b class="bv" id="rCapV">326만 원</b>
+          </li>
+          <li>
+            <span class="bk"><b>연간 본인부담금</b><em>급여 본인일부담금 합계</em></span>
+            <b class="bv" id="rAmtV">500만 원</b>
+          </li>
+          <li class="sum">
+            <span class="bk"><b id="rOverL">초과금 = 환급액</b><em id="rOverE">상한액 초과</em></span>
+            <b class="bv" id="rRefundV">174만 원</b>
+          </li>
+        </ul>
+        <p class="note" id="rNote">2026년 진료분 상한액은 확정 금액이에요. 2027년 8월경 개인별 분위가 확정되면 초과금을 안내받아요.</p>
+        <p class="warn" id="rWarn" hidden></p>
+      </div>
+
+      <div class="box">
+        <h2 class="boxtitle">소득분위별 본인부담상한액</h2>
+        <p class="boxsub" id="capCap">2026년 진료분 · 확정 상한액 <span class="tag conf">확정</span></p>
+        <table class="ctable" id="capTable" aria-label="소득분위별 본인부담상한액">
+          <thead>
+            <tr><th>분위</th><th>일반</th><th>요양병원 120일 초과</th></tr>
+          </thead>
+          <tbody>
+            <tr data-bucket="0"><td>1분위</td><td>90만 원</td><td>143만 원</td></tr>
+            <tr data-bucket="1"><td>2~3분위</td><td>112만 원</td><td>181만 원</td></tr>
+            <tr data-bucket="2"><td>4~5분위</td><td>173만 원</td><td>245만 원</td></tr>
+            <tr data-bucket="3" class="sel"><td>6~7분위</td><td>326만 원</td><td>404만 원</td></tr>
+            <tr data-bucket="4"><td>8분위</td><td>446만 원</td><td>580만 원</td></tr>
+            <tr data-bucket="5"><td>9분위</td><td>536만 원</td><td>698만 원</td></tr>
+            <tr data-bucket="6"><td>10분위</td><td>843만 원</td><td>1,096만 원</td></tr>
+          </tbody>
+        </table>
+        <p class="note" id="capAlt">2027년 진료분 산식 계산값(고시 전): 1분위 92만 원 · 2~3분위 115만 원 · 4~5분위 177만 원 · 6~7분위 334만 원 · 8분위 458만 원 · 9분위 550만 원 · 10분위 865만 원 / 요양병원 120일 초과는 146만·185만·251만·414만·595만·716만·1,125만 원이에요.</p>
+      </div>
+
+      <div class="box">
+        <h2 class="boxtitle">연도별 본인부담상한액 추이</h2>
+        <ul class="ref">
+          <li><b>2024년</b>87만 ~ 808만 원 · 요양병원 138만 ~ 1,050만 원</li>
+          <li><b>2025년</b>89만 ~ 826만 원 · 요양병원 141만 ~ 1,074만 원</li>
+          <li><b>2026년</b>90만 ~ 843만 원 · 요양병원 143만 ~ 1,096만 원 <span class="tag conf">확정</span></li>
+          <li><b>2027년</b>92만 ~ 865만 원 · 요양병원 146만 ~ 1,125만 원 <span class="tag est">고시 전 계산값</span></li>
+        </ul>
+      </div>
+
+      <div class="box">
+        <h2 class="boxtitle">환급 받기 전에 꼭 확인하세요</h2>
+        <ul class="notes">
+          <li><b>언제 받나요</b> — 진료연도 다음 해 8월경 개인별 상한액이 확정된 뒤 안내문이 와요. 2026년 진료분은 2027년 8월경, 2027년 진료분은 2028년 8월경이에요.</li>
+          <li><b>신청 방법</b> — 공단에 지급계좌를 미리 등록(지급동의)하면 신청 없이 입금될 수 있어요. 직접 신청은 공단 지사 방문·전화(1577-1000)·정부24·The건강보험 앱으로 해요. 받을 권리의 소멸시효는 3년이에요.</li>
+          <li><b>무엇을 더하나요</b> — 같은 해 입원·외래·약국에서 낸 건강보험 급여 본인부담금을 사람별로 모두 합산해요. 가족과 합산하지 않아요.</li>
+          <li><b>빠지는 항목</b> — 비급여, 선별급여, 전액본인부담, 임플란트, 상급병실(2~3인실) 입원료, 추나요법, 상급종합병원 외래 경증질환, 국가·지자체 의료비 지원금은 계산에서 빠져요.</li>
+          <li><b>사전급여</b> — 같은 요양기관에서 연간 본인부담금이 최고상한액(2026년 843만 원, 2027년 계산값 865만 원)을 넘으면 병원이 넘는 금액을 공단에 청구해요. 요양병원은 사전급여가 적용되지 않아요.</li>
+          <li><b>요양병원 120일 초과</b> — 같은 해 요양병원 입원일수가 120일을 넘으면(121일째부터) 별도로 높은 상한액을 적용해요. 장애인 의료재활시설인 요양병원은 빠져요.</li>
+          <li><b>실손보험</b> — 실손보험으로 이미 보상받은 금액은 공단이 환수할 수 있어요.</li>
+          <li><b>분위는 소득이 아니라 보험료</b> — 진료연도에 낸 건강보험료 수준으로 1~10분위를 정하고, 이듬해 8월경 확정해요.</li>
+          <li><b>2027년 상한액은 아직 고시 전</b> — 2026년 소비자물가 2.7%를 반영한 산식 계산값이에요. 확정 금액은 2027년 1월 초 보건복지부 고시와 공단 안내로 확인하세요.</li>
+        </ul>
+      </div>
+    </section>
+  </main>
+
+  <footer class="foot">
+    참고용 계산기예요. 최종 대상·금액은 국민건강보험공단(1577-1000)에서 확인하세요.<br>
+    기준일 2027.1.1 · 민트노트
+  </footer>
+</div>
+
+<script>
+(function(){
+  'use strict';
+  var YEAR = 2027;
+  var BUCKETS = ['1분위','2~3분위','4~5분위','6~7분위','8분위','9분위','10분위'];
+  var CAPS = {
+    '2026': {
+      normal: [900000,1120000,1730000,3260000,4460000,5360000,8430000],
+      long: [1430000,1810000,2450000,4040000,5800000,6980000,10960000],
+      pill: '2026년 진료분 · 확정 상한액',
+      capE: '2026년 진료분 · 확정',
+      capCap: '2026년 진료분 · 확정 상한액',
+      note: '2026년 진료분 상한액은 확정 금액이에요. 2027년 8월경 개인별 분위가 확정되면 초과금을 안내받아요.'
+    },
+    '2027': {
+      normal: [920000,1150000,1770000,3340000,4580000,5500000,8650000],
+      long: [1460000,1850000,2510000,4140000,5950000,7160000,11250000],
+      pill: '2027년 진료분 · 고시 전 산식 계산값',
+      capE: '2027년 진료분 · 산식 계산값(고시 전)',
+      capCap: '2027년 진료분 · 산식 계산값(고시 전)',
+      note: '2027년 진료분 상한액은 2026년 소비자물가 2.7%를 반영한 산식 계산값(고시 전)이에요. 확정 금액은 2027년 1월 초 고시로 확인하세요.'
+    }
+  };
+  var STATE_TXT = { due:'대상', next:'2028년 차례', cond:'고위험군만', none:'해당 없음', na:'해당 없음' };
+
+  function $(id){ return document.getElementById(id); }
+  function txt(id, t){ var el = $(id); if (el) el.textContent = t; }
+  function comma(n){ return String(Math.round(Math.abs(n))).replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
+  function won(n){ return (n < 0 ? '-' : '') + comma(n) + '원'; }
+  function man(n){ if (n % 10000 === 0) return comma(n / 10000) + '만 원'; return comma(n) + '원'; }
+
+  var check = { birth: 1987, sex: 'm', job: 'office' };
+  var refund = { year: '2026', bucket: 3, amount: 5000000, stay: false };
+
+  /* ────────── 검진 대상 계산 ────────── */
+  function commonItems(){
+    return [
+      { n:'문진·진찰 및 상담', d:'심뇌혈관질환 위험평가 포함' },
+      { n:'신체계측', d:'키·체중·허리둘레·비만도(BMI)' },
+      { n:'시력·청력 검사 · 혈압 측정', d:'' },
+      { n:'혈액검사', d:'혈색소·공복혈당·AST·ALT·γ-GTP·혈청크레아티닌·e-GFR' },
+      { n:'소변검사', d:'요단백' },
+      { n:'구강검진', d:'' }
+    ];
+  }
+
+  function cancerList(age, sex, birth){
+    var odd = birth % 2 === 1;
+    var c = [];
+    c.push({ k:'stomach', n:'위암', t:'위내시경(또는 위장조영) · 2년마다',
+      s: age >= 40 ? (odd ? 'due' : 'next') : 'none',
+      d: age < 40 ? '만 40세부터' : (odd ? '40세 이상 홀수년생' : '짝수년생은 2028년 차례') });
+    c.push({ k:'colon', n:'대장암', t:'분변잠혈검사 → 양성이면 대장내시경 · 매년',
+      s: age >= 50 ? 'due' : 'none',
+      d: age < 50 ? '만 50세부터' : '50세 이상 매년 — 짝수년생도 매년 대상' });
+    c.push({ k:'liver', n:'간암', t:'간초음파 + 혈청알파태아단백 · 6개월마다',
+      s: age >= 40 ? 'cond' : 'none',
+      d: age < 40 ? '만 40세부터 · 고위험군' : '40세 이상 고위험군(간경변증·B형 항원 양성·C형 항체 양성 등)' });
+    c.push({ k:'breast', n:'유방암', t:'유방촬영술 · 2년마다',
+      s: sex !== 'f' ? 'na' : (age >= 40 ? (odd ? 'due' : 'next') : 'none'),
+      d: sex !== 'f' ? '여성만 해당' : (age < 40 ? '만 40세 이상 여성' : (odd ? '40세 이상 여성 홀수년생' : '짝수년생은 2028년 차례')) });
+    c.push({ k:'cervix', n:'자궁경부암', t:'자궁경부세포검사 · 2년마다',
+      s: sex !== 'f' ? 'na' : (age >= 20 ? (odd ? 'due' : 'next') : 'none'),
+      d: sex !== 'f' ? '여성만 해당' : (age < 20 ? '만 20세 이상 여성' : (odd ? '20세 이상 여성 홀수년생' : '짝수년생은 2028년 차례')) });
+    c.push({ k:'lung', n:'폐암', t:'저선량 흉부 CT · 2년마다',
+      s: (age >= 54 && age <= 74) ? 'cond' : 'none',
+      d: (age >= 54 && age <= 74) ? '54~74세 고위험군(30갑년 이상 흡연 등)' : '만 54~74세 고위험군' });
+    return c;
+  }
+
+  function computeCheck(birth, sex, job){
+    var age = YEAR - birth;
+    var odd = birth % 2 === 1;
+    var r = { birth:birth, age:age, odd:odd, sex:sex, job:job, eligible:false, reason:'', common:[], extra:[], cond:[], cancer:[] };
+    r.cancer = cancerList(age, sex, birth);
+    if (age < 20) { r.reason = 'under20'; return r; }
+    if (job === 'nonoffice') { r.eligible = true; r.reason = odd ? 'nonoffice' : 'nonofficeEven'; }
+    else if (odd) { r.eligible = true; r.reason = 'odd'; }
+    else { r.reason = 'even'; }
+    if (!r.eligible) return r;
+
+    r.common = commonItems();
+    var ex = [], cd = [];
+    if ((sex === 'm' && age >= 24 && age % 4 === 0) || (sex === 'f' && age >= 40 && age % 4 === 0)) {
+      ex.push({ n:'이상지질혈증 검사 4종', d: sex === 'm' ? '총콜레스테롤·HDL·중성지방·LDL · 남 24세부터 4년마다' : '총콜레스테롤·HDL·중성지방·LDL · 여 40세부터 4년마다' });
+    }
+    if (age === 40) ex.push({ n:'B형간염 검사', d:'표면항원·표면항체 · 40세 한 번, 보균자·면역자는 제외' });
+    if (age === 56) ex.push({ n:'C형간염 항체 검사', d:'56세 한 번' });
+    if (age === 56 || age === 66) ex.push({ n:'폐기능 검사', d:'만성폐쇄성폐질환 조기 발견 · 56·66세' });
+    if (sex === 'f' && (age === 54 || age === 60 || age === 66)) ex.push({ n:'골밀도 검사', d:'골다공증 · 54·60·66세 여성' });
+    if (age >= 66 && age % 2 === 0) ex.push({ n:'인지기능장애 검사', d:'66세 이상 2년마다 · KDSQ-C' });
+    if (age >= 20 && age <= 34 && age % 2 === 0) {
+      ex.push({ n:'정신건강검사 — 우울증', d:'20~34세 2년마다 · PHQ-9' });
+      ex.push({ n:'정신건강검사 — 조기정신증', d:'20~34세 2년마다 · CAPE-15' });
+    }
+    if (age === 40 || age === 50 || age === 60 || age === 70) ex.push({ n:'생활습관평가', d:'흡연·음주·운동·영양·비만 평가와 상담 · 40·50·60·70세' });
+    if (age === 66 || age === 70 || age === 80) ex.push({ n:'노인신체기능 검사', d:'낙상 위험(하지기능·평형성) · 66·70·80세' });
+    if (age === 40) ex.push({ n:'치면세균막 검사', d:'구강검진과 함께 · 40세' });
+    if (age >= 50) ex.push({ n:'흉부 X선 검사', d:'2027년부터 50세 이상 · 20~49세는 고위험 직종만', tag:'2027 변경' });
+    if (age >= 35 && age <= 79) cd.push({ n:'정신건강검사 — 우울증', d:'35~39세 또는 40·50·60·70대에 1회 — 해당 연령대에 아직 안 받았다면 대상 · PHQ-9' });
+    r.extra = ex;
+    r.cond = cd;
+    return r;
+  }
+
+  function sexLabel(s){ return s === 'f' ? '여성' : '남성'; }
+  function jobLabel(j){ return j === 'nonoffice' ? '직장 비사무직' : (j === 'office' ? '직장 사무직' : '지역가입자·피부양자'); }
+
+  function itemHTML(it, cls){
+    var tag = it.tag ? '<span class="tag new">' + it.tag + '</span>' : '';
+    var d = it.d ? '<em>' + it.d + '</em>' : '';
+    return '<li class="item' + (cls ? ' ' + cls : '') + '"><span class="mark"></span><span class="itxt"><span class="ititle"><b>' + it.n + '</b>' + tag + '</span>' + d + '</span></li>';
+  }
+
+  function cancerHTML(c){
+    return '<li class="crow" data-cancer="' + c.k + '"><span class="cmain"><b>' + c.n + '</b><em>' + c.t + '</em><u>' + c.d + '</u></span><span class="cstate ' + c.s + '">' + STATE_TXT[c.s] + '</span></li>';
+  }
+
+  function renderCheck(){
+    var rb = $('cBirth');
+    var raw = rb ? String(rb.value).trim() : '';
+    var birth = parseInt(raw, 10);
+    var valid = raw !== '' && !isNaN(birth) && birth >= 1920 && birth <= YEAR;
+    var res = valid ? computeCheck(birth, check.sex, check.job) : null;
+
+    // 칩 상태
+    $('sexM').setAttribute('aria-pressed', check.sex === 'm' ? 'true' : 'false');
+    $('sexF').setAttribute('aria-pressed', check.sex === 'f' ? 'true' : 'false');
+    $('jobOffice').setAttribute('aria-pressed', check.job === 'office' ? 'true' : 'false');
+    $('jobNon').setAttribute('aria-pressed', check.job === 'nonoffice' ? 'true' : 'false');
+    $('jobLocal').setAttribute('aria-pressed', check.job === 'local' ? 'true' : 'false');
+
+    if (!valid) {
+      txt('cPill', '출생연도 확인 필요');
+      txt('cBig', '출생연도를 입력하세요');
+      txt('cSub', '1920~2027년 사이 4자리 숫자로 입력해 주세요');
+      txt('cCommonN', '-'); txt('cExtraN', '-'); txt('cCancerN', '-');
+      $('cRowCommon').hidden = true; $('cRowExtra').hidden = true; $('cRowCancer').hidden = true;
+      txt('cNote', '');
+      $('cNote').hidden = true;
+      $('secCommon').hidden = true; $('secExtra').hidden = true; $('secCond').hidden = true; $('secCancer').hidden = true;
+      txt('itemsSub', '출생연도를 4자리로 입력하면 2027년 내 검진 항목이 나와요.');
+      return;
+    }
+
+    var pill = '', big = '', note = '';
+    if (res.reason === 'odd') { pill = '2027년 홀수년생 · 일반검진 대상'; big = '무료 검진 대상'; }
+    else if (res.reason === 'nonoffice' || res.reason === 'nonofficeEven') { pill = '직장 비사무직 · 매년 대상'; big = '매년 검진 대상'; }
+    else if (res.reason === 'even') { pill = '짝수년생 · 2027년 검진 차례 아님'; big = '2028년 차례'; }
+    else { pill = '만 20세 미만 · 일반검진 대상 아님'; big = '대상 아님'; }
+
+    if (res.eligible) {
+      txt('cSub', res.birth + '년생 · 만 ' + res.age + '세 · ' + sexLabel(check.sex) + ' · ' + jobLabel(check.job));
+      if (res.reason === 'nonofficeEven') note = '비사무직은 해마다 대상이에요. 짝수년생은 나이별 추가 항목이 거의 없고, 50세 이상이면 대장암 검진은 매년 대상이에요.';
+      else if (res.reason === 'nonoffice') note = '비사무직은 해마다 대상이에요. 2027년은 홀수년생이라 나이별 항목과 암검진도 함께 받아요.';
+      else note = '일반건강검진은 공단이 전액 부담해 본인부담 0원이에요. 암검진은 본인부담 10%(대장암·자궁경부암·하위 50%는 0원)예요.';
+    } else if (res.reason === 'even') {
+      txt('cSub', res.birth + '년생 · 만 ' + res.age + '세 · ' + sexLabel(check.sex) + ' · ' + jobLabel(check.job) + ' · 짝수년생은 2년마다');
+      if (res.age >= 50) note = '일반검진은 2028년 차례지만, 대장암 검진(50세 이상 매년)은 2027년에도 받을 수 있어요.';
+      else note = '짝수년생은 2028년에 다시 대상이 돼요. 2026년에 못 받았으면 공단에 미수검자 추가 신청을 할 수 있어요.';
+    } else {
+      txt('cSub', res.birth + '년생 · 만 ' + res.age + '세 · 일반건강검진은 만 20세부터예요');
+      note = '영유아 건강검진과 학생 건강검진은 따로 운영돼요.';
+    }
+
+    var due = 0, condC = 0;
+    for (var i = 0; i < res.cancer.length; i++) {
+      if (res.cancer[i].s === 'due') due++;
+      else if (res.cancer[i].s === 'cond') condC++;
+    }
+    var cancerN = due > 0 ? (due + '종 대상' + (condC > 0 ? ' · 고위험 ' + condC + '종' : '')) : (condC > 0 ? '고위험 ' + condC + '종' : '해당 없음');
+
+    txt('cPill', pill);
+    txt('cBig', big);
+    txt('cCommonN', res.eligible ? res.common.length + '개' : '-');
+    txt('cExtraN', res.eligible ? (res.extra.length + res.cond.length) + '개' : '-');
+    txt('cCancerN', cancerN);
+    $('cRowCommon').hidden = !res.eligible;
+    $('cRowExtra').hidden = !res.eligible;
+    $('cRowCancer').hidden = false;
+    txt('cNote', note);
+    $('cNote').hidden = note === '';
+
+    // 공통
+    $('secCommon').hidden = !res.eligible;
+    var html = '';
+    for (var a = 0; a < res.common.length; a++) html += itemHTML(res.common[a]);
+    $('cCommonList').innerHTML = html;
+    txt('secCommonN', res.common.length + '개');
+
+    // 추가
+    $('secExtra').hidden = !res.eligible;
+    html = '';
+    for (var b = 0; b < res.extra.length; b++) html += itemHTML(res.extra[b]);
+    $('cExtraList').innerHTML = html;
+    $('cExtraEmpty').hidden = res.extra.length > 0;
+    txt('secExtraN', res.extra.length + '개');
+
+    // 조건부
+    $('secCond').hidden = !res.eligible || res.cond.length === 0;
+    html = '';
+    for (var c = 0; c < res.cond.length; c++) html += itemHTML(res.cond[c], 'cond');
+    $('cCondList').innerHTML = html;
+    txt('secCondN', res.cond.length + '개');
+
+    // 암검진
+    $('secCancer').hidden = res.age < 20;
+    html = '';
+    for (var d = 0; d < res.cancer.length; d++) html += cancerHTML(res.cancer[d]);
+    $('cCancerList').innerHTML = html;
+    txt('secCancerN', cancerN);
+
+    txt('itemsSub', res.birth + '년생 · 만 ' + res.age + '세 · ' + sexLabel(check.sex) + ' · ' + jobLabel(check.job) + ' 기준이에요.');
+  }
+
+  /* ────────── 본인부담상한제 계산 ────────── */
+  function renderRefund(){
+    var y = refund.year;
+    var cfg = CAPS[y];
+    var arr = refund.stay ? cfg.long : cfg.normal;
+    var cap = arr[refund.bucket];
+    var amt = refund.amount;
+    var top = cfg.normal[6];
+    var paid = Math.max(0, Math.min(amt, 1000000000));
+    var refundAmt = Math.max(0, paid - cap);
+    var over = paid > cap;
+
+    $('yr2026').setAttribute('aria-pressed', y === '2026' ? 'true' : 'false');
+    $('yr2027').setAttribute('aria-pressed', y === '2027' ? 'true' : 'false');
+    $('stayNo').setAttribute('aria-pressed', refund.stay ? 'false' : 'true');
+    $('stayYes').setAttribute('aria-pressed', refund.stay ? 'true' : 'false');
+    var bts = document.querySelectorAll('#bucketChips .chip');
+    for (var i = 0; i < bts.length; i++) bts[i].setAttribute('aria-pressed', parseInt(bts[i].getAttribute('data-bucket'), 10) === refund.bucket ? 'true' : 'false');
+    var ats = document.querySelectorAll('#amtChips .chip');
+    for (var j = 0; j < ats.length; j++) ats[j].setAttribute('aria-pressed', parseInt(ats[j].getAttribute('data-amt'), 10) === paid ? 'true' : 'false');
+
+    $('rPill').textContent = cfg.pill;
+    $('rPill').className = 'pill' + (y === '2027' ? ' est' : '');
+    $('rBig').textContent = won(refundAmt);
+    $('rSub').textContent = '연간 본인부담금 ' + won(paid) + ' − 상한액 ' + won(cap);
+    $('rBucketV').textContent = BUCKETS[refund.bucket];
+    $('rBucketE').textContent = BUCKETS[refund.bucket] + ' · ' + (refund.stay ? '요양병원 120일 초과 입원' : '일반(120일 이하)') + ' · ' + y + '년 진료분';
+    $('rCapE').textContent = cfg.capE;
+    $('rCapV').textContent = man(cap);
+    $('rAmtV').textContent = man(paid);
+    $('rRefundV').textContent = man(refundAmt);
+    $('rOverE').textContent = over ? '상한액 초과' : '상한액 이하 — 환급 없음';
+    $('rNote').textContent = cfg.note + (over ? '' : ' 상한액까지 ' + won(cap - paid) + ' 남았어요.');
+
+    var warn = '';
+    if (paid > top) warn = '연간 본인부담금이 최고상한액(' + won(top) + ')을 넘어요. 같은 요양기관에서 넘은 금액은 사전급여로 이미 처리됐을 수 있어 사후환급에서 빠질 수 있어요.';
+    $('rWarn').textContent = warn;
+    $('rWarn').hidden = warn === '';
+
+    // 표 갱신
+    txt('capCap', cfg.capCap + ' ');
+    var rows = document.querySelectorAll('#capTable tbody tr');
+    for (var k = 0; k < rows.length; k++) {
+      var bi = parseInt(rows[k].getAttribute('data-bucket'), 10);
+      var tds = rows[k].getElementsByTagName('td');
+      tds[1].textContent = man(cfg.normal[bi]);
+      tds[2].textContent = man(cfg.long[bi]);
+      rows[k].className = bi === refund.bucket ? 'sel' : '';
+    }
+    var capEl = $('capCap');
+    capEl.innerHTML = cfg.capCap + ' <span class="tag ' + (y === '2026' ? 'conf' : 'est') + '">' + (y === '2026' ? '확정' : '고시 전') + '</span>';
+  }
+
+  /* ────────── 체크리스트 저장 ────────── */
+  var CK_PREFIX = 'hcalc-chk-';
+  function loadChecks(){
+    var items = document.querySelectorAll('.check-item');
+    for (var i = 0; i < items.length; i++) {
+      var key = items[i].getAttribute('data-check');
+      var val = '';
+      try { val = localStorage.getItem(CK_PREFIX + key) || ''; } catch (e) { val = ''; }
+      items[i].setAttribute('aria-checked', val === '1' ? 'true' : 'false');
+    }
+    updateChecklist();
+  }
+  function saveCheck(key, on){
+    try { localStorage.setItem(CK_PREFIX + key, on ? '1' : '0'); } catch (e) {}
+  }
+  function updateChecklist(){
+    var items = document.querySelectorAll('.check-item');
+    var done = 0;
+    for (var i = 0; i < items.length; i++) { if (items[i].getAttribute('aria-checked') === 'true') done++; }
+    txt('ckProgress', done + '/' + items.length + '개 완료');
+    $('ckBar').style.width = (items.length ? Math.round(done / items.length * 100) : 0) + '%';
+  }
+
+  /* ────────── 탭 ────────── */
+  var TABS = ['check', 'refund'];
+  function selectTab(name){
+    for (var i = 0; i < TABS.length; i++) {
+      var t = TABS[i];
+      var btn = $('tab' + (t === 'check' ? 'Check' : 'Refund'));
+      var pnl = $('panel' + (t === 'check' ? 'Check' : 'Refund'));
+      var on = t === name;
+      btn.setAttribute('aria-selected', on ? 'true' : 'false');
+      btn.setAttribute('tabindex', on ? '0' : '-1');
+      pnl.hidden = !on;
+    }
+  }
+
+  /* ────────── 이벤트 ────────── */
+  function init(){
+    // 입력
+    $('cBirth').addEventListener('input', function(){ var v = parseInt(String(this.value).trim(), 10); if (!isNaN(v)) check.birth = v; renderCheck(); });
+    $('cBirth').addEventListener('change', renderCheck);
+    $('sexM').addEventListener('click', function(){ check.sex = 'm'; renderCheck(); });
+    $('sexF').addEventListener('click', function(){ check.sex = 'f'; renderCheck(); });
+    $('jobOffice').addEventListener('click', function(){ check.job = 'office'; renderCheck(); });
+    $('jobNon').addEventListener('click', function(){ check.job = 'nonoffice'; renderCheck(); });
+    $('jobLocal').addEventListener('click', function(){ check.job = 'local'; renderCheck(); });
+
+    $('yr2026').addEventListener('click', function(){ refund.year = '2026'; renderRefund(); });
+    $('yr2027').addEventListener('click', function(){ refund.year = '2027'; renderRefund(); });
+    var bts = document.querySelectorAll('#bucketChips .chip');
+    for (var i = 0; i < bts.length; i++) {
+      bts[i].addEventListener('click', function(){ refund.bucket = parseInt(this.getAttribute('data-bucket'), 10); renderRefund(); });
+    }
+    $('rAmount').addEventListener('input', function(){ var v = parseInt(String(this.value).trim(), 10); refund.amount = (isNaN(v) || v < 0) ? 0 : Math.min(v, 1000000000); renderRefund(); });
+    $('rAmount').addEventListener('change', function(){ var v = parseInt(String(this.value).trim(), 10); refund.amount = (isNaN(v) || v < 0) ? 0 : Math.min(v, 1000000000); renderRefund(); });
+    var ats = document.querySelectorAll('#amtChips .chip');
+    for (var j = 0; j < ats.length; j++) {
+      ats[j].addEventListener('click', function(){
+        refund.amount = parseInt(this.getAttribute('data-amt'), 10);
+        $('rAmount').value = String(refund.amount);
+        renderRefund();
+      });
+    }
+    $('stayNo').addEventListener('click', function(){ refund.stay = false; renderRefund(); });
+    $('stayYes').addEventListener('click', function(){ refund.stay = true; renderRefund(); });
+
+    // 탭
+    $('tabCheck').addEventListener('click', function(){ selectTab('check'); });
+    $('tabRefund').addEventListener('click', function(){ selectTab('refund'); });
+    var tablist = document.querySelector('.tabs');
+    tablist.addEventListener('keydown', function(ev){
+      var k = ev.key;
+      if (k !== 'ArrowLeft' && k !== 'ArrowRight') return;
+      var cur = document.querySelector('.tab[aria-selected="true"]');
+      var next = cur && cur.getAttribute('data-tab') === 'check' ? 'refund' : 'check';
+      selectTab(next);
+      var focusId = next === 'check' ? 'tabCheck' : 'tabRefund';
+      $(focusId).focus();
+      ev.preventDefault();
+    });
+
+    // 체크리스트
+    var items = document.querySelectorAll('.check-item');
+    for (var m = 0; m < items.length; m++) {
+      items[m].addEventListener('click', function(){
+        var on = this.getAttribute('aria-checked') !== 'true';
+        this.setAttribute('aria-checked', on ? 'true' : 'false');
+        saveCheck(this.getAttribute('data-check'), on);
+        updateChecklist();
+      });
+    }
+    $('ckReset').addEventListener('click', function(){
+      var all = document.querySelectorAll('.check-item');
+      for (var n = 0; n < all.length; n++) {
+        all[n].setAttribute('aria-checked', 'false');
+        saveCheck(all[n].getAttribute('data-check'), false);
+      }
+      updateChecklist();
+    });
+
+    loadChecks();
+    renderCheck();
+    renderRefund();
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+  else init();
+})();
+</script>
+</body>
+</html>
