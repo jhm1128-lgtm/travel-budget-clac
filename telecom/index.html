@@ -1,0 +1,1068 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1B64E0">
+<meta name="color-scheme" content="light">
+<title>2027 통신비·알뜰폰 절약 계산기 | 민트노트</title>
+<meta name="description" content="2027년 1월 최신 통신 3사(SKT·KT·LG U+) 요금제와 알뜰폰(MVNO) 구간별 참고 시세로 월·연·2년 절약액을 계산하고, 자급제+알뜰폰과 통신사 약정(선택약정 25%·공통지원금·할부이자 5.9%)의 24개월 총비용을 비교하는 무료 계산기.">
+<style>
+  :root{
+    --bg:#F2F7FB;
+    --card:#FFFFFF;
+    --ink:#0F2233;
+    --muted:#4F667A;
+    --blue:#1B64E0;
+    --blue-dark:#1449B0;
+    --blue-50:#E9F1FE;
+    --blue-100:#D3E3FD;
+    --mint:#0B8F80;
+    --mint-dark:#0B7F72;
+    --mint-50:#E6F7F4;
+    --mint-100:#C7EDE6;
+    --line:#D9E4EF;
+    --amber:#8A5300;
+    --amber-bg:#FFF7E6;
+    --amber-line:#F2D59B;
+    --radius:18px;
+    --shadow:0 8px 22px rgba(16,58,110,.07);
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  html{color-scheme:light}
+  [hidden]{display:none !important}
+  body{
+    min-height:100vh;
+    min-height:100dvh;
+    background:linear-gradient(180deg,#E1EEFC 0,#EDF5F7 260px,#F2F7FB 100%);
+    color:var(--ink);
+    font-family:"Pretendard",-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic","Segoe UI",sans-serif;
+    font-size:15px;
+    line-height:1.5;
+    -webkit-font-smoothing:antialiased;
+    word-break:keep-all;
+    overflow-wrap:anywhere;
+  }
+  button{font:inherit;color:inherit;cursor:pointer}
+  input,select{font:inherit;color:inherit}
+  .app{max-width:1120px;margin:0 auto;padding:16px 14px calc(28px + env(safe-area-inset-bottom))}
+
+  .hero{padding:2px 2px 0}
+  .hero h1{
+    margin:0 0 4px;
+    font-size:clamp(20px, 5.8vw, 25px);line-height:1.28;letter-spacing:-.03em;font-weight:800;
+  }
+  .hero h1 span{color:var(--blue)}
+  .hero-sub{margin:0;color:var(--muted);font-size:13px;letter-spacing:-.01em;line-height:1.5}
+  .base-date{
+    margin:8px 0 0;padding:8px 10px;
+    border-radius:10px;background:#fff;border:1px solid var(--line);
+    font-size:12px;color:var(--muted);line-height:1.55;
+  }
+  .base-date strong{color:var(--ink);font-weight:800}
+
+  .tabs{
+    display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;
+    margin-top:12px;padding:4px;
+    background:var(--blue-50);border:1px solid var(--blue-100);border-radius:14px;
+  }
+  .tab{
+    appearance:none;-webkit-appearance:none;
+    min-height:46px;min-width:0;padding:0 4px;
+    border:none;border-radius:10px;background:transparent;
+    font-size:clamp(12.5px, 3.5vw, 14px);font-weight:800;letter-spacing:-.03em;color:var(--blue-dark);
+    cursor:pointer;white-space:nowrap;
+    transition:background-color .15s,color .15s,box-shadow .15s;
+  }
+  .tab[aria-selected="true"]{
+    background:#fff;color:var(--blue-dark);
+    box-shadow:0 2px 6px rgba(16,58,110,.12);
+  }
+  .tab:focus-visible,.chip:focus-visible,.check-item:focus-visible,.btn-reset:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+  .tab-panel{margin-top:12px}
+
+  .layout{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
+  .col{display:flex;flex-direction:column;gap:12px;min-width:0}
+  @media (min-width:980px){
+    .layout{grid-template-columns:minmax(0,400px) minmax(0,1fr);align-items:start}
+  }
+  .panel{
+    background:var(--card);
+    border-radius:var(--radius);
+    box-shadow:var(--shadow);
+    border:1px solid rgba(27,100,224,.08);
+    padding:14px;
+    min-width:0;
+  }
+  .sub-title{margin:0 0 10px;font-size:15px;font-weight:800;letter-spacing:-.02em}
+
+  .field{display:flex;flex-direction:column;gap:6px;min-width:0;margin-bottom:12px}
+  .field:last-child{margin-bottom:0}
+  .field > label{font-size:12.5px;font-weight:700;color:var(--muted);letter-spacing:-.01em}
+  .input-wrap{
+    display:flex;align-items:center;gap:6px;min-height:46px;min-width:0;
+    border:1.5px solid var(--line);border-radius:12px;background:#fff;padding:0 10px;
+  }
+  .input-wrap:focus-within{border-color:var(--blue);box-shadow:0 0 0 3px var(--blue-50)}
+  .input-wrap input{
+    flex:1 1 auto;min-width:0;width:100%;height:44px;
+    border:none;outline:none;background:transparent;
+    font-size:17px;font-weight:700;text-align:right;font-variant-numeric:tabular-nums;
+    padding:0;
+  }
+  .input-wrap .unit{flex:0 0 auto;font-size:12.5px;font-weight:700;color:var(--muted)}
+  .select-wrap{position:relative;min-width:0}
+  .select-wrap select{
+    appearance:none;-webkit-appearance:none;
+    width:100%;min-height:46px;border:1.5px solid var(--line);border-radius:12px;background:#fff;
+    padding:0 34px 0 10px;font-size:14px;font-weight:700;letter-spacing:-.02em;color:var(--ink);
+  }
+  .select-wrap select:focus-visible{outline:3px solid var(--blue);outline-offset:1px}
+  .select-wrap::after{
+    content:"▾";position:absolute;right:13px;top:50%;transform:translateY(-50%);
+    font-size:12px;color:var(--muted);pointer-events:none;
+  }
+  .hint{margin:6px 0 0;font-size:12px;color:var(--muted);line-height:1.5}
+  .hint-strong{color:var(--ink);font-weight:700}
+  .chips{display:flex;flex-wrap:wrap;gap:6px}
+  .chip{
+    min-height:44px;min-width:44px;padding:0 11px;
+    border:1px solid var(--blue-100);border-radius:999px;background:var(--blue-50);
+    color:var(--blue-dark);font-size:12.5px;font-weight:800;letter-spacing:-.02em;white-space:nowrap;
+  }
+  .chip[aria-pressed="true"]{background:var(--blue);border-color:var(--blue);color:#fff}
+
+  .headline{
+    background:linear-gradient(135deg,#1B64E0 0,#0B7F72 100%);
+    color:#fff;border-radius:var(--radius);padding:16px 16px 15px;
+    box-shadow:0 10px 24px rgba(20,73,176,.22);min-width:0;
+  }
+  .hl-label{font-size:12.5px;font-weight:700;letter-spacing:-.01em}
+  .hl-big{margin-top:4px;font-size:clamp(28px, 8vw, 40px);line-height:1.15;font-weight:800;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+  .hl-sub{margin-top:5px;font-size:13.5px;font-weight:700;letter-spacing:-.01em;line-height:1.45}
+  .hl-note{
+    margin-top:9px;padding:8px 10px;border-radius:10px;
+    background:rgba(255,255,255,.16);font-size:12px;line-height:1.5;font-weight:600;
+  }
+
+  .cmp-row{
+    display:flex;align-items:flex-start;justify-content:space-between;gap:10px;
+    padding:9px 0;border-top:1px solid var(--line);min-width:0;
+  }
+  .cmp-row:first-of-type{border-top:none}
+  .cmp-l{font-size:13px;font-weight:700;color:var(--ink);letter-spacing:-.01em;min-width:0}
+  .cmp-r{display:flex;flex-direction:column;align-items:flex-end;gap:2px;flex:0 0 auto;max-width:62%;text-align:right}
+  .cmp-r b{font-size:15px;font-weight:800;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+  .cmp-save{font-size:11.5px;font-weight:700;color:var(--muted);letter-spacing:-.01em}
+  .cmp-row.mvno .cmp-r b{color:var(--mint-dark)}
+  .cmp-row.strong .cmp-r b{color:var(--blue-dark);font-size:17px}
+  .row-note{margin:2px 0 0;font-size:12px;color:var(--muted);line-height:1.5}
+  .bucket-line{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 8px;margin-bottom:2px}
+  .bucket-name{font-size:21px;font-weight:800;letter-spacing:-.03em;color:var(--blue-dark)}
+  .bucket-cap{font-size:12.5px;font-weight:700;color:var(--muted)}
+  .warn-box{
+    margin-top:10px;padding:9px 10px;border-radius:10px;
+    background:var(--amber-bg);border:1px solid var(--amber-line);color:var(--amber);
+    font-size:12px;line-height:1.55;font-weight:600;
+  }
+  .info-box{
+    margin-top:10px;padding:9px 10px;border-radius:10px;
+    background:var(--blue-50);border:1px solid var(--blue-100);color:var(--blue-dark);
+    font-size:12px;line-height:1.55;font-weight:600;
+  }
+
+  .grid3{display:grid;grid-template-columns:repeat(auto-fit, minmax(150px, 1fr));gap:10px;margin-bottom:8px}
+  .grid3 .field{margin-bottom:0}
+  .grid2{display:grid;grid-template-columns:repeat(auto-fit, minmax(150px, 1fr));gap:10px}
+  .grid2 .field{margin-bottom:0}
+  .block-gap{margin-top:12px}
+
+  .checklist{display:flex;flex-direction:column;gap:8px;margin:0;padding:0;list-style:none}
+  .check-item{
+    display:flex;align-items:flex-start;gap:10px;width:100%;min-height:44px;
+    padding:10px 12px;border:1.5px solid var(--line);border-radius:12px;background:#fff;
+    text-align:left;font-size:13px;font-weight:600;line-height:1.45;letter-spacing:-.01em;color:var(--ink);
+  }
+  .check-item .box{
+    flex:0 0 auto;width:22px;height:22px;border-radius:7px;border:2px solid var(--blue-100);
+    background:#fff;font-size:13px;font-weight:800;line-height:18px;text-align:center;color:#fff;margin-top:1px;
+  }
+  .check-item[aria-checked="true"]{border-color:var(--mint);background:var(--mint-50)}
+  .check-item[aria-checked="true"] .box{background:var(--mint-dark);border-color:var(--mint-dark)}
+  .check-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+  .check-head h2{margin:0;font-size:15px;font-weight:800;letter-spacing:-.02em}
+  .check-progress{font-size:12.5px;font-weight:800;color:var(--blue-dark)}
+  .btn-reset{
+    min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:10px;background:#fff;
+    font-size:12.5px;font-weight:800;color:var(--muted);letter-spacing:-.02em;
+  }
+
+  .path-card{
+    border:1.5px solid var(--line);border-radius:14px;padding:12px 12px 10px;background:#fff;min-width:0;
+  }
+  .path-card + .path-card{margin-top:10px}
+  .path-card.best{border-color:var(--mint);background:var(--mint-50)}
+  .path-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+  .path-head h3{margin:0;font-size:13.5px;font-weight:800;letter-spacing:-.02em}
+  .badge{
+    flex:0 0 auto;padding:2px 9px;border-radius:999px;background:var(--mint-dark);color:#fff;
+    font-size:11.5px;font-weight:800;letter-spacing:-.01em;
+  }
+  .path-total{margin-top:4px;font-size:22px;font-weight:800;letter-spacing:-.03em;font-variant-numeric:tabular-nums;color:var(--ink)}
+  .path-card.best .path-total{color:var(--mint-dark)}
+  .path-month{font-size:12px;font-weight:700;color:var(--muted)}
+  .bar{margin-top:8px;height:8px;border-radius:999px;background:var(--blue-50);overflow:hidden}
+  .bar-fill{height:100%;border-radius:999px;background:var(--blue);transition:width .25s}
+  .path-card.best .bar-fill{background:var(--mint-dark)}
+  .path-rows{margin:8px 0 0;padding:0;display:flex;flex-direction:column;gap:4px}
+  .path-rows > div{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+  .path-rows dt{font-size:12px;color:var(--muted);font-weight:600}
+  .path-rows dd{margin:0;font-size:12.5px;font-weight:800;font-variant-numeric:tabular-nums;text-align:right}
+
+  .foot{margin-top:16px;padding:0 2px;color:var(--muted);font-size:12px;line-height:1.6}
+  .foot p{margin:0 0 6px}
+  .foot .foot-strong{color:var(--ink);font-weight:800}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="hero">
+    <h1>2027 통신비·알뜰폰 <span>절약 계산기</span></h1>
+    <p class="hero-sub">지금 내는 휴대폰 요금, 알뜰폰으로 얼마 아낄 수 있을까요? 데이터 사용량에 맞는 구간과 2년 절약액을 바로 계산해 드려요.</p>
+    <p class="base-date"><strong>기준일 2027-01-01</strong> · 통신 3사 공개 요금표(2026년 11~12월 확인, SKT·KT·LG U+ 통합요금제)와 알뜰폰허브·우체국 알뜰폰 공개 요금표를 바탕으로 한 구간별 참고 시세입니다. 특정 통신사·알뜰폰 사업자와 제휴는 없어요.</p>
+  </header>
+
+  <div class="tabs" role="tablist" aria-label="통신비 계산기 탭">
+    <button type="button" class="tab" role="tab" id="tabSave" data-tab="save" aria-selected="true" aria-controls="panelSave">① 절약 계산</button>
+    <button type="button" class="tab" role="tab" id="tabCompare" data-tab="compare" aria-selected="false" aria-controls="panelCompare" tabindex="-1">② 총비용 비교</button>
+  </div>
+
+  <!-- ① 요금제·알뜰폰 절약 계산기 -->
+  <section id="panelSave" class="tab-panel" role="tabpanel" aria-labelledby="tabSave">
+    <div class="layout">
+      <div class="col">
+        <div class="panel">
+          <h2 class="sub-title">지금 나의 통신비</h2>
+          <div class="field">
+            <label for="curMonthly">현재 월 통신비 (실납부액)</label>
+            <div class="input-wrap">
+              <input id="curMonthly" type="number" inputmode="numeric" min="0" max="10000000" step="1000" value="55000" aria-label="현재 월 통신비">
+              <span class="unit">원</span>
+            </div>
+            <div class="chips" id="chipsMonthly" aria-label="월 통신비 빠른 선택">
+              <button type="button" class="chip" data-monthly="39000">39,000</button>
+              <button type="button" class="chip" data-monthly="55000">55,000</button>
+              <button type="button" class="chip" data-monthly="69000">69,000</button>
+              <button type="button" class="chip" data-monthly="89000">89,000</button>
+            </div>
+          </div>
+          <div class="field">
+            <label for="usageInput">한 달 데이터 사용량</label>
+            <div class="input-wrap">
+              <input id="usageInput" type="number" inputmode="decimal" min="0" max="9999" step="0.5" value="10" aria-label="한 달 데이터 사용량">
+              <span class="unit">GB</span>
+            </div>
+            <div class="chips" id="chipsUsage" aria-label="데이터 사용량 빠른 선택">
+              <button type="button" class="chip" data-usage="1">1GB</button>
+              <button type="button" class="chip" data-usage="5">5GB</button>
+              <button type="button" class="chip" data-usage="10">10GB</button>
+              <button type="button" class="chip" data-usage="20">20GB</button>
+              <button type="button" class="chip" data-usage="50">50GB</button>
+              <button type="button" class="chip" data-usage="100">100GB</button>
+            </div>
+            <p class="hint">최근 3개월 중 가장 많이 쓴 달을 넣으면 여유 있게 고를 수 있어요.</p>
+          </div>
+          <div class="field">
+            <label for="contractSelect">약정 여부</label>
+            <div class="select-wrap">
+              <select id="contractSelect" aria-label="약정 여부">
+                <option value="none" selected>약정 없음 (무약정·약정 만료)</option>
+                <option value="sel24">선택약정 24개월 진행 중</option>
+                <option value="sel12">선택약정 12개월 진행 중</option>
+                <option value="grant">단말기 지원금(공통지원금) 약정 진행 중</option>
+              </select>
+            </div>
+            <p class="hint" id="contractHint">약정이 끝났거나 무약정이면 위약금 없이 옮길 수 있어요.</p>
+          </div>
+          <div class="field">
+            <label for="bundleSelect">결합 여부</label>
+            <div class="select-wrap">
+              <select id="bundleSelect" aria-label="결합 여부">
+                <option value="none" selected>결합 없음</option>
+                <option value="family">가족결합 (휴대폰끼리)</option>
+                <option value="internet">휴대폰 + 인터넷·TV 결합</option>
+              </select>
+            </div>
+          </div>
+          <div class="field" id="bundleDiscWrap" hidden>
+            <label for="bundleDisc">결합 할인 금액 (월)</label>
+            <div class="input-wrap">
+              <input id="bundleDisc" type="number" inputmode="numeric" min="0" max="1000000" step="1000" value="0" aria-label="월 결합 할인 금액">
+              <span class="unit">원</span>
+            </div>
+            <p class="hint">번호이동하면 사라지는 할인 금액이에요. 가족결합 할인표·고객센터에서 확인한 금액을 넣어 주세요.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="col">
+        <div class="headline" id="saveHeadline">
+          <div class="hl-label" id="saveLabel">알뜰폰으로 바꾸면 2년 동안</div>
+          <div class="hl-big" id="saveBig" aria-live="polite">0원</div>
+          <div class="hl-sub" id="saveSub">-</div>
+          <div class="hl-note" id="saveNote" hidden></div>
+        </div>
+
+        <div class="panel">
+          <h2 class="sub-title">추천 구간과 월 요금 비교</h2>
+          <div class="bucket-line">
+            <span class="bucket-name" id="bucketName">-</span>
+            <span class="bucket-cap" id="bucketCap">-</span>
+          </div>
+          <p class="row-note" id="telPlanInfo">-</p>
+          <div class="cmp-row">
+            <div class="cmp-l">지금 그대로</div>
+            <div class="cmp-r"><b id="rowCur">-</b><span class="cmp-save" id="rowCurSave">기준</span></div>
+          </div>
+          <div class="cmp-row">
+            <div class="cmp-l">통신사 최저 요금제 + 선택약정 25%</div>
+            <div class="cmp-r"><b id="rowTel">-</b><span class="cmp-save" id="rowTelSave">-</span></div>
+          </div>
+          <div class="cmp-row mvno">
+            <div class="cmp-l">알뜰폰 참고 평균</div>
+            <div class="cmp-r"><b id="rowMvno">-</b><span class="cmp-save" id="rowMvnoSave">-</span></div>
+          </div>
+          <p class="row-note" id="mvnoRange">-</p>
+          <p class="row-note" id="tightHint" hidden></p>
+          <div class="warn-box" id="bundleWarn" hidden></div>
+        </div>
+
+        <div class="panel">
+          <h2 class="sub-title">약정이 남았다면? 선택약정 할인반환금</h2>
+          <div class="grid3">
+            <div class="field">
+              <label for="penMonthly">요금제 월정액 (할인 전)</label>
+              <div class="input-wrap">
+                <input id="penMonthly" type="number" inputmode="numeric" min="0" max="1000000" step="1000" value="55000" aria-label="요금제 월정액">
+                <span class="unit">원</span>
+              </div>
+            </div>
+            <div class="field">
+              <label for="penTerm">약정기간</label>
+              <div class="select-wrap">
+                <select id="penTerm" aria-label="약정기간">
+                  <option value="24" selected>24개월</option>
+                  <option value="12">12개월</option>
+                </select>
+              </div>
+            </div>
+            <div class="field">
+              <label for="penUsed">약정 경과 개월</label>
+              <div class="input-wrap">
+                <input id="penUsed" type="number" inputmode="numeric" min="0" max="24" step="1" value="6" aria-label="약정 경과 개월">
+                <span class="unit">개월</span>
+              </div>
+            </div>
+          </div>
+          <div class="cmp-row">
+            <div class="cmp-l">월 할인액 (25%)</div>
+            <div class="cmp-r"><b id="penDisc">-</b></div>
+          </div>
+          <div class="cmp-row">
+            <div class="cmp-l">지금까지 받은 할인</div>
+            <div class="cmp-r"><b id="penCum">-</b></div>
+          </div>
+          <div class="cmp-row strong">
+            <div class="cmp-l">지금 해지하면 예상 반환금</div>
+            <div class="cmp-r"><b id="penVal">-</b></div>
+          </div>
+          <p class="hint">24개월 약정은 6개월까지 받은 할인 전액, 7개월부터는 받은 할인 × 남은 개월 ÷ 18을 돌려내요(12개월 약정은 3개월까지 전액, 이후 ÷ 9). 월 단위로 단순화한 예상액이라 실제 청구액과 차이가 있을 수 있어요.</p>
+          <p class="hint hint-strong" id="penNet"></p>
+          <div class="info-box" id="grantNote" hidden>단말기 지원금(공통지원금) 약정은 해지 시 지원금 반환금·차액정산금이 생길 수 있고 금액은 통신사 앱·고객센터에서 조회해야 해요. 이 계산기에서는 제외했어요.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel block-gap">
+      <div class="check-head">
+        <h2>번호이동 체크리스트</h2>
+        <span class="check-progress" id="checkProgress" aria-live="polite">확인 0 / 10</span>
+      </div>
+      <div class="checklist" id="checklist" role="group" aria-label="번호이동 체크리스트"></div>
+      <div class="block-gap">
+        <button type="button" class="btn-reset" id="checkReset">체크 모두 지우기</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ② 자급제+알뜰폰 vs 통신사 약정 총비용 비교 -->
+  <section id="panelCompare" class="tab-panel" role="tabpanel" aria-labelledby="tabCompare" hidden>
+    <div class="layout">
+      <div class="col">
+        <div class="panel">
+          <h2 class="sub-title">단말기·요금 조건</h2>
+          <div class="field">
+            <label for="relPrice">단말기 출고가</label>
+            <div class="input-wrap">
+              <input id="relPrice" type="number" inputmode="numeric" min="0" max="20000000" step="10000" value="1000000" aria-label="단말기 출고가">
+              <span class="unit">원</span>
+            </div>
+          </div>
+          <div class="field">
+            <label for="selfDisc">자급제 구입 할인 (판매가 인하·쿠폰)</label>
+            <div class="input-wrap">
+              <input id="selfDisc" type="number" inputmode="numeric" min="0" max="20000000" step="10000" value="0" aria-label="자급제 구입 할인">
+              <span class="unit">원</span>
+            </div>
+            <p class="hint">자급제는 할부 이자 5.9%가 붙지 않아요(일시불 구매 기준).</p>
+          </div>
+          <div class="field">
+            <label for="usimFee">유심·eSIM 구입비 (자급제 경로)</label>
+            <div class="select-wrap">
+              <select id="usimFee" aria-label="유심 구입비">
+                <option value="0">무료 (사업자 면제)</option>
+                <option value="2750">eSIM 2,750원</option>
+                <option value="4400" selected>일반 유심 4,400원</option>
+                <option value="6600">일반 유심 6,600원</option>
+                <option value="7700">NFC 유심 7,700원</option>
+              </select>
+            </div>
+          </div>
+          <div class="field">
+            <label for="telPlan">통신사 요금제 월정액 (할인 전)</label>
+            <div class="input-wrap">
+              <input id="telPlan" type="number" inputmode="numeric" min="0" max="1000000" step="1000" value="89000" aria-label="통신사 요금제 월정액">
+              <span class="unit">원</span>
+            </div>
+            <div class="chips" id="chipsPlan" aria-label="통신사 요금제 월정액 빠른 선택">
+              <button type="button" class="chip" data-plan="55000">55,000</button>
+              <button type="button" class="chip" data-plan="69000">69,000</button>
+              <button type="button" class="chip" data-plan="80000">80,000</button>
+              <button type="button" class="chip" data-plan="89000">89,000</button>
+            </div>
+          </div>
+          <div class="grid2 block-gap">
+            <div class="field">
+              <label for="commonSupport">공통지원금 (통신사 지원금)</label>
+              <div class="input-wrap">
+                <input id="commonSupport" type="number" inputmode="numeric" min="0" max="5000000" step="10000" value="300000" aria-label="공통지원금">
+                <span class="unit">원</span>
+              </div>
+            </div>
+            <div class="field">
+              <label for="addSupport">유통점 추가지원금</label>
+              <div class="input-wrap">
+                <input id="addSupport" type="number" inputmode="numeric" min="0" max="5000000" step="10000" value="0" aria-label="유통점 추가지원금">
+                <span class="unit">원</span>
+              </div>
+            </div>
+          </div>
+          <p class="hint">단통법 폐지(2025-07-22)로 추가지원금 상한이 없어졌고, 선택약정 25%를 받아도 유통점 추가지원금을 함께 받을 수 있어요(공통지원금과 선택약정은 둘 중 하나만). 매장별 금액이 달라 견적을 받아 넣어 주세요.</p>
+          <div class="field block-gap">
+            <label for="mvnoMonthly">알뜰폰 월 요금</label>
+            <div class="input-wrap">
+              <input id="mvnoMonthly" type="number" inputmode="numeric" min="0" max="1000000" step="1000" value="38900" aria-label="알뜰폰 월 요금">
+              <span class="unit">원</span>
+            </div>
+            <div class="chips" id="chipsMvno" aria-label="알뜰폰 구간별 참고 평균 빠른 선택">
+              <button type="button" class="chip" data-mvno="4900">1GB 4,900</button>
+              <button type="button" class="chip" data-mvno="5900">5GB 5,900</button>
+              <button type="button" class="chip" data-mvno="13900">15GB 13,900</button>
+              <button type="button" class="chip" data-mvno="19900">30GB 19,900</button>
+              <button type="button" class="chip" data-mvno="29900">110GB 29,900</button>
+              <button type="button" class="chip" data-mvno="32900">250GB 32,900</button>
+              <button type="button" class="chip" data-mvno="38900">무제한 38,900</button>
+            </div>
+            <p class="hint">칩은 구간별 참고 평균 시세예요. 할인 기간이 끝난 뒤 정상가가 오르는 요금제는 정상가나 24개월 평균을 넣는 게 정확해요.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="col">
+        <div class="headline" id="cmpHeadline">
+          <div class="hl-label">24개월 총비용이 가장 낮은 방법</div>
+          <div class="hl-big" id="cmpBig" aria-live="polite">-</div>
+          <div class="hl-sub" id="cmpSub">-</div>
+          <div class="hl-note" id="cmpNote">단말기값 + 24개월 요금(필요한 유심비 포함)을 모두 더한 금액이에요. 통신사 경로의 단말기는 연 5.9% 원리금균등 24개월 할부로 계산했어요.</div>
+        </div>
+
+        <div class="panel">
+          <h2 class="sub-title">세 가지 방법 24개월 총비용</h2>
+          <article class="path-card" id="cardA" data-path="A">
+            <div class="path-head"><h3>자급제 + 알뜰폰</h3><span class="badge" id="badgeA" hidden>최저</span></div>
+            <div class="path-total" id="totalA">-</div>
+            <div class="path-month" id="monthA">-</div>
+            <div class="bar"><div class="bar-fill" id="barA" style="width:0%"></div></div>
+            <dl class="path-rows">
+              <div><dt>단말기 (자급제)</dt><dd id="devA">-</dd></div>
+              <div><dt>유심·eSIM</dt><dd id="usimA">-</dd></div>
+              <div><dt>요금 24개월</dt><dd id="feeA">-</dd></div>
+            </dl>
+          </article>
+          <article class="path-card" id="cardSel" data-path="sel">
+            <div class="path-head"><h3>통신사 선택약정 25%</h3><span class="badge" id="badgeSel" hidden>최저</span></div>
+            <div class="path-total" id="totalSel">-</div>
+            <div class="path-month" id="monthSel">-</div>
+            <div class="bar"><div class="bar-fill" id="barSel" style="width:0%"></div></div>
+            <dl class="path-rows">
+              <div><dt>할부원금 (추가지원금 차감)</dt><dd id="prinSel">-</dd></div>
+              <div><dt>할부이자 (연 5.9%·24개월)</dt><dd id="intSel">-</dd></div>
+              <div><dt>요금 24개월 (월 <span id="paySel">-</span>)</dt><dd id="feeSel">-</dd></div>
+            </dl>
+          </article>
+          <article class="path-card" id="cardGrant" data-path="grant">
+            <div class="path-head"><h3>통신사 공통지원금 + 할부</h3><span class="badge" id="badgeGrant" hidden>최저</span></div>
+            <div class="path-total" id="totalGrant">-</div>
+            <div class="path-month" id="monthGrant">-</div>
+            <div class="bar"><div class="bar-fill" id="barGrant" style="width:0%"></div></div>
+            <dl class="path-rows">
+              <div><dt>할부원금 (지원금 차감)</dt><dd id="prinGrant">-</dd></div>
+              <div><dt>할부이자 (연 5.9%·24개월)</dt><dd id="intGrant">-</dd></div>
+              <div><dt>요금 24개월 (월 <span id="payGrant">-</span>)</dd><dd id="feeGrant">-</dd></div>
+            </dl>
+          </article>
+          <p class="hint">자급제+알뜰폰은 약정·위약금이 없고, 선택약정은 해지 시 할인반환금이, 공통지원금은 해지·요금제 하향 시 반환금·차액정산금이 생길 수 있어요. 알뜰폰 요금제는 프로모션이 끝나면 요금이 오를 수 있어 24개월 평균이나 정상가로 넣어 보세요.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer class="foot">
+    <p class="foot-strong">참고용 추정치이며 특정 통신사·알뜰폰 사업자와 제휴가 없는 자체 계산기예요.</p>
+    <p>통신 3사 요금은 2026년 11~12월 공개 요금표(SKT·KT·LG U+ 누리집, 스마트초이스)에서 확인한 통합요금제 기준이고, 알뜰폰 금액은 알뜰폰허브(과기정통부·KAIT)·우체국 알뜰폰 공개 요금표(2026-12~2027-01-01 조회)를 바탕으로 데이터 구간별 시세를 추정한 참고 평균이에요. 요금제·프로모션은 수시로 바뀌므로 가입 전 공식 화면에서 확인하세요.</p>
+    <p>선택약정 할인은 (월정액 − 요금약정할인) × 25%이며, 할인반환금은 2020년 이후 가입 기준 산식(24개월: 6개월까지 100%, 이후 남은 기간 ÷ (약정 − 180일))을 월 단위로 단순화한 예상액이에요. 단말기 할부는 연 5.9% 원리금균등 24개월 가정이며, 결합할인·멤버십·사은품·페이백·TV수신료·통신사 경로 유심비는 반영하지 않았어요.</p>
+    <p>단통법은 2025년 7월 22일 폐지되어 통신사 공통지원금 공시 의무와 유통점 추가지원금 상한이 없어졌고, 선택약정 25%와 유통점 추가지원금을 함께 받을 수 있어요. 다만 공통지원금과 선택약정은 둘 중 하나만 고를 수 있어요.</p>
+  </footer>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  var SEL_RATE = 0.25;
+  var INSTALL_RATE = 0.059;
+  var INSTALL_MONTHS = 24;
+
+  /* ── 기준 데이터 (기준일 2027-01-01) ────────────────────────────────
+     tel       : 통신 3사 해당 구간 최저 월정액(부가세 포함, 할인 전)
+     mvnoLow/Avg/High : 알뜰폰 참고 시세 범위와 평균(월, 부가세 포함)
+     특정 사업자 추천·제휴 아님 — 공개 요금표를 바탕으로 한 구간별 참고값 ── */
+  var BUCKETS = [
+    { key: 'b1', cap: 1,        label: '1GB 이하',    data: '1.4~1.5GB + 400Kbps', tel: 33000, telPlan: 'LG U+ 데이터플랜1.5GB · KT 베이직1.4GB', mvnoLow: 2900,  mvnoAvg: 4900,  mvnoHigh: 6600 },
+    { key: 'b2', cap: 5,        label: '5GB 안팎',    data: '5GB + 400Kbps',        tel: 37000, telPlan: 'LG U+ 데이터플랜5GB',                      mvnoLow: 3300,  mvnoAvg: 5900,  mvnoHigh: 8800 },
+    { key: 'b3', cap: 15,       label: '10~15GB',     data: '14~15GB + 1Mbps',      tel: 55000, telPlan: 'SKT 라이트 55 · KT 베이직14GB · LG U+ 데이터플랜14GB', mvnoLow: 7900,  mvnoAvg: 13900, mvnoHigh: 20900 },
+    { key: 'b4', cap: 30,       label: '30GB',        data: '30~31GB + 1Mbps',      tel: 61000, telPlan: 'KT 베이직30GB · LG U+ 데이터플랜31GB',      mvnoLow: 13000, mvnoAvg: 19900, mvnoHigh: 28400 },
+    { key: 'b5', cap: 110,      label: '100GB 안팎',  data: '110GB + 5Mbps',        tel: 69000, telPlan: 'SKT 라이트 69 · KT 베이직110GB',            mvnoLow: 22900, mvnoAvg: 29900, mvnoHigh: 49500 },
+    { key: 'b6', cap: 250,      label: '150~250GB',   data: '150GB + 5Mbps',        tel: 75000, telPlan: 'LG U+ 데이터플랜150GB',                   mvnoLow: 24900, mvnoAvg: 32900, mvnoHigh: 49500 },
+    { key: 'b7', cap: Infinity, label: '완전 무제한',  data: '완전 무제한',            tel: 85000, telPlan: 'LG U+ 데이터플랜MAX',                    mvnoLow: 34000, mvnoAvg: 38900, mvnoHigh: 41900 }
+  ];
+
+  var CHECKS = [
+    '선택약정 할인반환금·약정 만료일을 통신사 앱에서 확인했어요',
+    '단말기 지원금(공통지원금) 반환금이 있는지 확인했어요',
+    '남은 단말기 할부금(완납·계속 납부)을 확인했어요',
+    '가족결합·인터넷 결합이 줄어드는 금액을 확인했어요',
+    '알뜰폰 요금제 프로모션이 끝나는 달과 그 뒤 정상가를 확인했어요',
+    '유심(4,400~8,800원) 또는 eSIM(2,750원) 중 어떻게 개통할지 정했어요',
+    '지금 쓰는 폰을 그대로 유심·eSIM만 바꿔 쓸 수 있는지 확인했어요',
+    '기존 통신사는 해지하지 않고 번호이동으로 진행해요 (개통 시 자동 해지)',
+    '최근 3개월 최대 데이터 사용량으로 내 구간을 정했어요',
+    '번호이동 가능 시간(10~20시, 일·명절 제외)과 이동 후 3개월 제한을 확인했어요'
+  ];
+
+  var PATH_NAMES = { A: '자급제 + 알뜰폰', sel: '통신사 선택약정 25%', grant: '통신사 공통지원금 + 할부' };
+
+  function num(v) { var n = (typeof v === 'number') ? v : parseFloat(v); return isFinite(n) ? n : 0; }
+  function clamp(n, lo, hi) { return Math.min(hi, Math.max(lo, n)); }
+  function halfUp(x) { return Math.floor(x + 0.5); }
+  function fmt(n) { return String(Math.round(num(n))).replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
+  function won(n) { return fmt(n) + '원'; }
+  function usageStr(u) { return String(Math.round(num(u) * 100) / 100); }
+
+  /* 선택약정 25%: 할인액 = round(월정액 × 25%), 정수 원 단위 */
+  function selDiscount(monthly) {
+    var m = Math.max(0, Math.round(num(monthly)));
+    return Math.floor((m * 25 + 50) / 100);
+  }
+  function selPay(monthly) {
+    var m = Math.max(0, Math.round(num(monthly)));
+    return m - selDiscount(m);
+  }
+
+  /* 단말기 할부: 연 5.9% 원리금균등 24개월 → 총 할부이자 */
+  function annuityInterest(P) {
+    P = Math.max(0, num(P));
+    if (P <= 0) return 0;
+    var r = INSTALL_RATE / 12, n = INSTALL_MONTHS;
+    var f = Math.pow(1 + r, n);
+    var m = P * r * f / (f - 1);
+    var total = halfUp(m * n);
+    return total - P;
+  }
+
+  /* ── ① 절약 계산 ─────────────────────────────────────────────── */
+  function computeSave(inp) {
+    inp = inp || {};
+    var monthly = clamp(Math.round(num(inp.monthly)), 0, 10000000);
+    var usage = clamp(num(inp.usage), 0, 9999);
+    var contract = (['none', 'sel12', 'sel24', 'grant'].indexOf(inp.contract) >= 0) ? inp.contract : 'none';
+    var bundle = (['none', 'family', 'internet'].indexOf(inp.bundle) >= 0) ? inp.bundle : 'none';
+    var bundleDisc = (bundle === 'none') ? 0 : clamp(Math.round(num(inp.bundleDisc)), 0, 1000000);
+
+    var bi = 0;
+    while (bi < BUCKETS.length - 1 && usage > BUCKETS[bi].cap) bi++;
+    var b = BUCKETS[bi];
+    var tight = (bi < BUCKETS.length - 1) && usage > 0 && usage >= b.cap * 0.85;
+    var nextLabel = (bi < BUCKETS.length - 1) ? BUCKETS[bi + 1].label : '';
+
+    var telPay = selPay(b.tel);
+    var keep = monthly + bundleDisc;
+    var rawMvno = keep - b.mvnoAvg;
+    var rawTel = keep - telPay;
+    var worthMvno = rawMvno > 0;
+    var worthTel = rawTel > 0;
+    var saveMonthly = Math.max(0, rawMvno);
+    var telSaveMonthly = Math.max(0, rawTel);
+
+    return {
+      monthly: monthly, usage: usage, contract: contract, bundle: bundle, bundleDisc: bundleDisc,
+      bucketIdx: bi, bucketKey: b.key, bucketLabel: b.label, bucketCap: b.cap, bucketData: b.data,
+      tight: tight, nextLabel: nextLabel,
+      tel: b.tel, telPlan: b.telPlan, telPay: telPay, telSaveMonthly: telSaveMonthly,
+      mvnoAvg: b.mvnoAvg, mvnoLow: b.mvnoLow, mvnoHigh: b.mvnoHigh,
+      keep: keep, saveMonthly: saveMonthly, saveYear: saveMonthly * 12, saveTwoYear: saveMonthly * 24,
+      worthMvno: worthMvno, worthTel: worthTel
+    };
+  }
+
+  /* ── 선택약정 할인반환금 (월 단위 근사, 2020년 이후 가입 기준) ─────── */
+  function computePenalty(inp) {
+    inp = inp || {};
+    var m = clamp(Math.round(num(inp.monthly)), 0, 1000000);
+    var term = (num(inp.term) === 12) ? 12 : 24;
+    var used = clamp(Math.round(num(inp.used)), 0, term);
+    var d = selDiscount(m);
+    var cum = d * used;
+    var penalty;
+    if (used <= 0 || used >= term) {
+      penalty = 0;
+    } else if (term === 24) {
+      penalty = (used <= 6) ? cum : halfUp(d * used * (24 - used) / 18);
+    } else {
+      penalty = (used <= 3) ? cum : halfUp(d * used * (12 - used) / 9);
+    }
+    return { monthly: m, term: term, used: used, discMonth: d, cum: cum, penalty: penalty };
+  }
+
+  /* ── ② 자급제+알뜰폰 vs 통신사 약정 24개월 총비용 ──────────────────── */
+  function computeCompare(inp) {
+    inp = inp || {};
+    var release = clamp(Math.round(num(inp.release)), 0, 20000000);
+    var selfDisc = clamp(Math.round(num(inp.selfDisc)), 0, 20000000);
+    var usim = clamp(Math.round(num(inp.usimFee)), 0, 100000);
+    var plan = clamp(Math.round(num(inp.telPlan)), 0, 1000000);
+    var common = clamp(Math.round(num(inp.commonSupport)), 0, 5000000);
+    var add = clamp(Math.round(num(inp.addSupport)), 0, 5000000);
+    var mvno = clamp(Math.round(num(inp.mvnoMonthly)), 0, 1000000);
+
+    var devA = Math.max(0, release - selfDisc);
+    var feeA = mvno * 24;
+    var totalA = devA + usim + feeA;
+
+    var paySel = selPay(plan);
+    var prinSel = Math.max(0, release - add);
+    var intSel = annuityInterest(prinSel);
+    var feeSel = paySel * 24;
+    var totalSel = prinSel + intSel + feeSel;
+
+    var prinGrant = Math.max(0, release - common - add);
+    var intGrant = annuityInterest(prinGrant);
+    var feeGrant = plan * 24;
+    var totalGrant = prinGrant + intGrant + feeGrant;
+
+    var arr = [{ k: 'A', t: totalA }, { k: 'sel', t: totalSel }, { k: 'grant', t: totalGrant }];
+    var best = arr[0];
+    for (var i = 1; i < 3; i++) { if (arr[i].t < best.t) best = arr[i]; }
+    var others = [];
+    for (var j = 0; j < 3; j++) { if (arr[j].k !== best.k) others.push(arr[j].t); }
+    var second = Math.min(others[0], others[1]);
+    var maxT = Math.max(totalA, totalSel, totalGrant);
+    if (maxT <= 0) maxT = 1;
+
+    return {
+      release: release, selfDisc: selfDisc, usimFee: usim, telPlan: plan, commonSupport: common,
+      addSupport: add, mvnoMonthly: mvno,
+      devA: devA, feeA: feeA, totalA: totalA,
+      paySel: paySel, prinSel: prinSel, intSel: intSel, feeSel: feeSel, totalSel: totalSel,
+      prinGrant: prinGrant, intGrant: intGrant, feeGrant: feeGrant, totalGrant: totalGrant,
+      best: best.k, bestTotal: best.t, secondTotal: second, diff: second - best.t, maxTotal: maxT,
+      barA: Math.round(totalA / maxT * 1000) / 10,
+      barSel: Math.round(totalSel / maxT * 1000) / 10,
+      barGrant: Math.round(totalGrant / maxT * 1000) / 10
+    };
+  }
+
+  /* ── 화면 렌더링 ─────────────────────────────────────────────── */
+  function $(id) { return document.getElementById(id); }
+  function setText(id, t) { var el = $(id); if (el) el.textContent = t; }
+  function setHidden(id, h) { var el = $(id); if (el) el.hidden = !!h; }
+
+  var CONTRACT_HINT = {
+    none: '약정이 끝났거나 무약정이면 위약금 없이 옮길 수 있어요.',
+    sel24: '선택약정 24개월 할인 중이면 해지 시 할인반환금이 있어요. 아래 “선택약정 할인반환금”에서 미리 계산해 보세요.',
+    sel12: '선택약정 12개월 할인 중이면 해지 시 할인반환금이 있어요. 아래 “선택약정 할인반환금”에서 미리 계산해 보세요.',
+    grant: '단말기 지원금(공통지원금) 약정은 해지 시 지원금 반환금·차액정산금이 생길 수 있어요. 금액은 통신사 앱·고객센터에서 확인하세요.'
+  };
+
+  function readSaveInputs() {
+    return {
+      monthly: $('curMonthly').value,
+      usage: $('usageInput').value,
+      contract: $('contractSelect').value,
+      bundle: $('bundleSelect').value,
+      bundleDisc: $('bundleDisc').value
+    };
+  }
+
+  function renderSave() {
+    var out = computeSave(readSaveInputs());
+
+    if (out.worthMvno) {
+      setText('saveLabel', '알뜰폰으로 바꾸면 2년 동안');
+      setText('saveBig', won(out.saveTwoYear));
+      setText('saveSub', '월 ' + won(out.saveMonthly) + ' · 연 ' + won(out.saveYear) + ' 절약');
+      setHidden('saveNote', true);
+    } else {
+      setText('saveLabel', '지금 요금이 더 저렴해요');
+      setText('saveBig', '0원');
+      setText('saveSub', '지금 ' + won(out.keep) + ' ≤ 알뜰폰 참고 평균 ' + won(out.mvnoAvg));
+      setHidden('saveNote', false);
+      setText('saveNote', '지금 내는 요금이 알뜰폰 참고 평균보다 낮아요. 요금제를 유지하거나 데이터가 남으면 더 낮은 구간을 확인해 보세요.');
+    }
+
+    setText('bucketName', out.bucketLabel);
+    setText('bucketCap', '월 ' + usageStr(out.usage) + 'GB 사용');
+    setText('telPlanInfo', '통신사 최저: ' + out.telPlan + ' (' + out.bucketData + ') · 월정액 ' + won(out.tel));
+    setText('rowCur', won(out.keep));
+    setText('rowCurSave', out.bundleDisc > 0 ? ('결합할인 ' + won(out.bundleDisc) + ' 포함') : '기준');
+    setText('rowTel', won(out.telPay));
+    setText('rowTelSave', out.worthTel ? ('월 ' + won(out.telSaveMonthly) + ' 절약') : '절약 없음');
+    setText('rowMvno', won(out.mvnoAvg));
+    setText('rowMvnoSave', out.worthMvno ? ('월 ' + won(out.saveMonthly) + ' 절약') : '절약 없음');
+    setText('mvnoRange', '알뜰폰 시세 범위 ' + won(out.mvnoLow) + ' ~ ' + won(out.mvnoHigh) + ' · 평균 ' + won(out.mvnoAvg) + ' (특정 사업자 제휴 아님)');
+
+    if (out.tight) {
+      setHidden('tightHint', false);
+      setText('tightHint', '사용량이 구간 한도(' + usageStr(out.bucketCap) + 'GB)에 가까워요. 여유가 적으면 한 단계 위 ' + out.nextLabel + ' 구간도 함께 보세요.');
+    } else {
+      setHidden('tightHint', true);
+      setText('tightHint', '');
+    }
+
+    if (out.bundle !== 'none') {
+      setHidden('bundleWarn', false);
+      if (out.bundleDisc > 0) {
+        setText('bundleWarn', '결합할인 월 ' + won(out.bundleDisc) + '을 잃는 것으로 계산했어요. 내가 빠지면 가족 전체 결합 할인까지 줄 수 있으니 고객센터에서 먼저 확인하세요.');
+      } else {
+        setText('bundleWarn', '결합 중이면 번호이동 시 결합할인이 사라져요. 위 “결합 할인 금액”을 입력하면 절약액이 더 정확해져요.');
+      }
+    } else {
+      setHidden('bundleWarn', true);
+      setText('bundleWarn', '');
+    }
+
+    setText('contractHint', CONTRACT_HINT[out.contract]);
+    setHidden('grantNote', out.contract !== 'grant');
+    setHidden('bundleDiscWrap', out.bundle === 'none');
+
+    renderPenalty(out);
+  }
+
+  function renderPenalty(out) {
+    var p = computePenalty({ monthly: $('penMonthly').value, term: $('penTerm').value, used: $('penUsed').value });
+    setText('penDisc', won(p.discMonth));
+    setText('penCum', won(p.cum));
+    setText('penVal', won(p.penalty));
+    if (p.penalty > 0) {
+      var net = out.saveTwoYear - p.penalty;
+      if (net > 0) {
+        setText('penNet', '이 반환금을 내고 알뜰폰으로 옮겨도 2년 순절약 ' + won(net) + '이에요.');
+      } else {
+        setText('penNet', '반환금이 커서 지금 옮기면 2년 동안 오히려 ' + won(-net) + ' 손해예요. 약정 만료 후 이동을 권해요.');
+      }
+    } else if (p.used <= 0) {
+      setText('penNet', '약정을 시작하지 않았거나 경과 개월이 0이면 돌려낼 할인이 없어요.');
+    } else {
+      setText('penNet', '약정을 다 채웠거나 만료가 가까우면 지금 해지해도 선택약정 할인반환금은 없어요.');
+    }
+  }
+
+  function readCompareInputs() {
+    return {
+      release: $('relPrice').value,
+      selfDisc: $('selfDisc').value,
+      usimFee: $('usimFee').value,
+      telPlan: $('telPlan').value,
+      commonSupport: $('commonSupport').value,
+      addSupport: $('addSupport').value,
+      mvnoMonthly: $('mvnoMonthly').value
+    };
+  }
+
+  function renderCompare() {
+    var out = computeCompare(readCompareInputs());
+
+    setText('cmpBig', won(out.bestTotal));
+    if (out.diff > 0) {
+      setText('cmpSub', PATH_NAMES[out.best] + ' · 다음으로 싼 방법보다 24개월에 ' + won(out.diff) + ' 절약');
+    } else {
+      setText('cmpSub', PATH_NAMES[out.best] + ' · 세 방법의 24개월 총비용이 같아요');
+    }
+
+    setText('totalA', won(out.totalA));
+    setText('monthA', '월평균 ' + won(Math.floor(out.totalA / 24 + 0.5)));
+    setText('devA', won(out.devA));
+    setText('usimA', won(out.usimFee));
+    setText('feeA', won(out.feeA) + ' (월 ' + won(out.mvnoMonthly) + ')');
+    $('barA').style.width = out.barA + '%';
+
+    setText('totalSel', won(out.totalSel));
+    setText('monthSel', '월평균 ' + won(Math.floor(out.totalSel / 24 + 0.5)));
+    setText('prinSel', won(out.prinSel));
+    setText('intSel', won(out.intSel));
+    setText('paySel', won(out.paySel));
+    setText('feeSel', won(out.feeSel));
+    $('barSel').style.width = out.barSel + '%';
+
+    setText('totalGrant', won(out.totalGrant));
+    setText('monthGrant', '월평균 ' + won(Math.floor(out.totalGrant / 24 + 0.5)));
+    setText('prinGrant', won(out.prinGrant));
+    setText('intGrant', won(out.intGrant));
+    setText('payGrant', won(out.telPlan));
+    setText('feeGrant', won(out.feeGrant));
+    $('barGrant').style.width = out.barGrant + '%';
+
+    ['A', 'sel', 'grant'].forEach(function (k) {
+      var isBest = out.best === k;
+      var card = $('card' + (k === 'sel' ? 'Sel' : (k === 'grant' ? 'Grant' : 'A')));
+      card.classList.toggle('best', isBest);
+      $('badge' + (k === 'sel' ? 'Sel' : (k === 'grant' ? 'Grant' : 'A'))).hidden = !isBest;
+    });
+  }
+
+  /* ── 저장 (localStorage: 항목별 키, sessionStorage: 현재 탭) ───────── */
+  function loadLS(key) { try { return window.localStorage.getItem(key); } catch (e) { return null; } }
+  function saveLS(key, v) { try { window.localStorage.setItem(key, String(v)); } catch (e) { /* 저장 불가 환경 무시 */ } }
+  function loadSS(key) { try { return window.sessionStorage.getItem(key); } catch (e) { return null; } }
+  function saveSS(key, v) { try { window.sessionStorage.setItem(key, String(v)); } catch (e) { /* 무시 */ } }
+
+  var FIELDS = [
+    { id: 'curMonthly', key: 'tsc.monthly', render: renderSave },
+    { id: 'usageInput', key: 'tsc.usage', render: renderSave },
+    { id: 'contractSelect', key: 'tsc.contract', render: renderSave },
+    { id: 'bundleSelect', key: 'tsc.bundle', render: renderSave },
+    { id: 'bundleDisc', key: 'tsc.bundleDisc', render: renderSave },
+    { id: 'penMonthly', key: 'tsc.penMonthly', render: renderSave },
+    { id: 'penTerm', key: 'tsc.penTerm', render: renderSave },
+    { id: 'penUsed', key: 'tsc.penUsed', render: renderSave },
+    { id: 'relPrice', key: 'tsc.release', render: renderCompare },
+    { id: 'selfDisc', key: 'tsc.selfDisc', render: renderCompare },
+    { id: 'usimFee', key: 'tsc.usimFee', render: renderCompare },
+    { id: 'telPlan', key: 'tsc.telPlan', render: renderCompare },
+    { id: 'commonSupport', key: 'tsc.common', render: renderCompare },
+    { id: 'addSupport', key: 'tsc.add', render: renderCompare },
+    { id: 'mvnoMonthly', key: 'tsc.mvno', render: renderCompare }
+  ];
+
+  function restoreFields() {
+    FIELDS.forEach(function (f) {
+      var el = $(f.id);
+      if (!el) return;
+      var v = loadLS(f.key);
+      if (v === null || v === '') return;
+      if (el.tagName === 'SELECT') {
+        var ok = false;
+        for (var i = 0; i < el.options.length; i++) { if (el.options[i].value === v) ok = true; }
+        if (ok) el.value = v;
+      } else {
+        if (isFinite(parseFloat(v))) el.value = v;
+      }
+    });
+  }
+
+  function bindFields() {
+    FIELDS.forEach(function (f) {
+      var el = $(f.id);
+      if (!el) return;
+      var handler = function () { f.render(); saveLS(f.key, el.value); };
+      el.addEventListener('input', handler);
+      el.addEventListener('change', handler);
+    });
+  }
+
+  /* ── 빠른 선택 칩 ─────────────────────────────────────────────── */
+  function bindChips() {
+    var map = [
+      { wrap: 'chipsMonthly', attr: 'monthly', target: 'curMonthly', key: 'tsc.monthly', render: renderSave },
+      { wrap: 'chipsUsage', attr: 'usage', target: 'usageInput', key: 'tsc.usage', render: renderSave },
+      { wrap: 'chipsPlan', attr: 'plan', target: 'telPlan', key: 'tsc.telPlan', render: renderCompare },
+      { wrap: 'chipsMvno', attr: 'mvno', target: 'mvnoMonthly', key: 'tsc.mvno', render: renderCompare }
+    ];
+    map.forEach(function (m) {
+      var wrap = $(m.wrap);
+      if (!wrap) return;
+      var chips = wrap.querySelectorAll('.chip');
+      wrap.addEventListener('click', function (ev) {
+        var btn = ev.target.closest ? ev.target.closest('.chip') : null;
+        if (!btn || !wrap.contains(btn)) return;
+        var v = btn.getAttribute('data-' + m.attr);
+        var input = $(m.target);
+        input.value = v;
+        m.render();
+        saveLS(m.key, v);
+        Array.prototype.forEach.call(chips, function (c) { c.setAttribute('aria-pressed', c === btn ? 'true' : 'false'); });
+      });
+    });
+  }
+
+  /* ── 번호이동 체크리스트 ──────────────────────────────────────── */
+  var CHECK_COUNT = 0;
+
+  function buildChecklist() {
+    var wrap = $('checklist');
+    CHECKS.forEach(function (text, i) {
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'check-item';
+      btn.setAttribute('role', 'checkbox');
+      btn.setAttribute('aria-checked', 'false');
+      btn.setAttribute('data-idx', String(i));
+      var box = document.createElement('span');
+      box.className = 'box';
+      box.setAttribute('aria-hidden', 'true');
+      var span = document.createElement('span');
+      span.className = 'check-text';
+      span.textContent = text;
+      btn.appendChild(box);
+      btn.appendChild(span);
+      btn.addEventListener('click', function () {
+        var now = btn.getAttribute('aria-checked') === 'true';
+        setCheck(i, !now, true);
+        refreshCheckProgress();
+      });
+      wrap.appendChild(btn);
+    });
+  }
+
+  function setCheck(i, on, persist) {
+    var btn = $('checklist').querySelector('.check-item[data-idx="' + i + '"]');
+    if (!btn) return;
+    btn.setAttribute('aria-checked', on ? 'true' : 'false');
+    btn.querySelector('.box').textContent = on ? '✓' : '';
+    if (persist) saveLS('tsc.check.' + i, on ? '1' : '0');
+  }
+
+  function refreshCheckProgress() {
+    var items = $('checklist').querySelectorAll('.check-item');
+    var done = 0;
+    Array.prototype.forEach.call(items, function (b) { if (b.getAttribute('aria-checked') === 'true') done++; });
+    CHECK_COUNT = done;
+    setText('checkProgress', '확인 ' + done + ' / ' + items.length);
+  }
+
+  function restoreChecklist() {
+    CHECKS.forEach(function (_, i) {
+      var v = loadLS('tsc.check.' + i);
+      setCheck(i, v === '1', false);
+    });
+    refreshCheckProgress();
+  }
+
+  function bindChecklist() {
+    $('checkReset').addEventListener('click', function () {
+      CHECKS.forEach(function (_, i) { setCheck(i, false, true); });
+      refreshCheckProgress();
+    });
+  }
+
+  /* ── 탭 전환 ─────────────────────────────────────────────────── */
+  var tabButtons = [$('tabSave'), $('tabCompare')];
+  var tabNames = ['save', 'compare'];
+  var tabPanels = { save: $('panelSave'), compare: $('panelCompare') };
+
+  function selectTab(name, focus) {
+    var idx = tabNames.indexOf(name);
+    if (idx < 0) idx = 0;
+    tabButtons.forEach(function (btn, i) {
+      var sel = (i === idx);
+      btn.setAttribute('aria-selected', sel ? 'true' : 'false');
+      btn.setAttribute('tabindex', sel ? '0' : '-1');
+      tabPanels[tabNames[i]].hidden = !sel;
+    });
+    if (focus) tabButtons[idx].focus();
+    saveSS('tsc.tab', tabNames[idx]);
+  }
+
+  function bindTabs() {
+    tabButtons.forEach(function (btn, i) {
+      btn.addEventListener('click', function () { selectTab(btn.getAttribute('data-tab'), false); });
+      btn.addEventListener('keydown', function (ev) {
+        var k = ev.key;
+        if (k === 'ArrowRight' || k === 'ArrowLeft') {
+          ev.preventDefault();
+          selectTab(tabNames[(i + 1) % 2], true);
+        } else if (k === 'Home') {
+          ev.preventDefault();
+          selectTab(tabNames[0], true);
+        } else if (k === 'End') {
+          ev.preventDefault();
+          selectTab(tabNames[1], true);
+        }
+      });
+    });
+  }
+
+  /* ── 초기화 ─────────────────────────────────────────────────── */
+  function renderAll() {
+    renderSave();
+    renderCompare();
+  }
+
+  function init() {
+    buildChecklist();
+    bindFields();
+    bindChips();
+    bindChecklist();
+    bindTabs();
+    restoreFields();
+    restoreChecklist();
+    var savedTab = loadSS('tsc.tab');
+    selectTab(tabNames.indexOf(savedTab) >= 0 ? savedTab : 'save', false);
+    renderAll();
+  }
+
+  window.TSC = {
+    BUCKETS: BUCKETS,
+    SEL_RATE: SEL_RATE,
+    INSTALL_RATE: INSTALL_RATE,
+    INSTALL_MONTHS: INSTALL_MONTHS,
+    selDiscount: selDiscount,
+    selPay: selPay,
+    annuityInterest: annuityInterest,
+    computeSave: computeSave,
+    computePenalty: computePenalty,
+    computeCompare: computeCompare,
+    fmt: fmt,
+    won: won
+  };
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
+  } else {
+    init();
+  }
+})();
+</script>
+</body>
+</html>
