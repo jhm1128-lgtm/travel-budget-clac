@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#3c6b22">
-<meta name="description" content="Crown Rush: Ballista Defense — a 2.5D medieval idle-action defense game. Command a blue-cloaked cavalier, raise ballista towers, cannons, frost spires and royal walls on dashed build slots, then drown the red horde in bouncing gold coins. 3 chapters, boss patterns, pause and 2x speed. Free HTML5 game, works offline.">
+<meta name="description" content="Crown Rush: Ballista Defense — a 2.5D medieval action-defense game. Command a blue-cloaked cavalier, raise ballista towers, cannons, frost spires and royal walls on dashed build slots, then drown the red horde in bouncing gold coins. 4 chapters (Greenfield Keep, Sunstone Oasis, Frostpeak Citadel, Lava Forge), bombers and healing priests, boss patterns, weekly Royal Expedition, daily missions and 7-day attendance. Free HTML5 game, works offline.">
 <title>Crown Rush: Ballista Defense</title>
 <style>/* ============================================================================
  * CROWN RUSH : BALLISTA DEFENSE — STYLE
@@ -497,6 +497,126 @@ b { font-weight: 800; }
 .chapBtn:disabled { opacity: 0.55; box-shadow: none; filter: grayscale(0.5); }
 .chapBtn.sel { background: #3b4560; color: #ffe27a; box-shadow: none; opacity: 1; filter: none; }
 
+/* ===================================================== v1.2.0 ADDITIONS */
+/* expedition tag (lives inside #hud, flows under the boss bar) */
+#expTag {
+  align-self: flex-start; display: inline-flex; align-items: center; gap: 4px; white-space: nowrap;
+  background: rgba(40, 26, 74, 0.82); border: 1.5px solid rgba(190, 170, 255, 0.7); border-radius: 999px;
+  padding: 4px 11px; font-size: 11.5px; font-weight: 900; color: #e4d8ff; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.7);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+}
+
+/* first-run gate intro banner (1.2s) */
+#gateIntro {
+  position: absolute; inset: 0; z-index: 26; display: flex; align-items: center; justify-content: center;
+  pointer-events: none; background: radial-gradient(60% 40% at 50% 50%, rgba(20, 10, 2, 0.55) 0%, rgba(10, 6, 2, 0.0) 75%);
+}
+#gateIntro b {
+  font-size: clamp(30px, 9.5vw, 74px); font-weight: 900; letter-spacing: 2px; color: #fff3c4; text-align: center; padding: 0 10px;
+  -webkit-text-stroke: 1px rgba(70, 34, 4, 0.9);
+  text-shadow: 0 3px 0 #a86a12, 0 7px 0 #5a3406, 0 16px 26px rgba(0, 0, 0, 0.6);
+}
+#gateIntro.show b { animation: gatePop 1.2s ease-out forwards; }
+@keyframes gatePop {
+  0% { opacity: 0; transform: scale(0.5) rotate(-3deg); }
+  16% { opacity: 1; transform: scale(1.12) rotate(1deg); }
+  30% { transform: scale(1) rotate(0deg); }
+  80% { opacity: 1; transform: scale(1.02); }
+  100% { opacity: 0; transform: scale(1.1) translateY(-12px); }
+}
+
+/* guide tip (3-step spotlight) */
+#guideTip {
+  position: absolute; z-index: 15; left: 10px; pointer-events: none;
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 16px);
+  display: flex; align-items: center; gap: 8px; width: max-content; max-width: calc(100vw - 104px);
+  background: rgba(18, 12, 4, 0.86); border: 2px solid #ffd45c; border-radius: 16px; padding: 8px 13px 8px 9px;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45), 0 0 18px rgba(255, 210, 90, 0.35);
+}
+#guideTip .gStep {
+  flex: none; background: linear-gradient(180deg, #ffe27a, #f0b62c); color: #40230a; font-weight: 900; font-size: 11px;
+  padding: 3px 7px; border-radius: 8px; white-space: nowrap;
+}
+#guideTip .gIco { font-size: 20px; line-height: 1; flex: none; }
+#guideTip .gTxt { font-size: 12.5px; font-weight: 800; color: #fff3cf; line-height: 1.25; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.7); }
+
+/* defeat additions */
+.defeatCrowns {
+  display: flex; align-items: baseline; gap: 8px; padding: 4px 14px; border-radius: 999px;
+  background: rgba(22, 14, 8, 0.7); border: 1.5px solid rgba(255, 212, 92, 0.35); font-size: 11.5px; color: #e3d3a8; font-weight: 700;
+}
+.defeatCrowns b { font-size: 15px; color: #ffe27a; }
+.defeatExp { font-size: 12px; font-weight: 800; color: #d9ccff; text-shadow: 0 2px 4px rgba(0, 0, 0, 0.8); }
+.retryHint { font-size: 11.5px; font-weight: 800; color: #ffe9b8; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.8); }
+.bigBtn.doubleCrowns {
+  width: 100%; max-width: 360px; font-size: 15px; color: #2a1c4a; padding: 10px 14px;
+  background: linear-gradient(180deg, #f1e6ff 0%, #c9a6ff 55%, #8f66e0 100%);
+  border: 3px solid #f6eeff; box-shadow: 0 5px 0 #4e2f96, 0 10px 18px rgba(0, 0, 0, 0.4), inset 0 2px 0 rgba(255, 255, 255, 0.5);
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.45);
+}
+.bigBtn.doubleCrowns:active { transform: translateY(3px); }
+.bigBtn.doubleCrowns .adTag { position: static; margin-left: 2px; }
+.bigBtn.doubleCrowns .rvIco { font-size: 18px; }
+.bigBtn.doubleCrowns:disabled, .bigBtn.doubleCrowns.done { filter: grayscale(0.45); opacity: 0.72; box-shadow: 0 2px 0 #4e2f96; }
+
+/* daily & attendance modal */
+.dailyCard { width: min(460px, 94vw); }
+.dSecHead { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin-top: 2px; }
+.dSecHead b { font-size: 13.5px; font-weight: 900; color: #ffe27a; letter-spacing: 0.3px; }
+.dSecHead span { font-size: 10.5px; color: #b9b096; font-weight: 700; }
+#dailyBody { display: flex; flex-direction: column; gap: 7px; }
+.dRow {
+  display: flex; align-items: center; gap: 9px; padding: 8px 9px; border-radius: 12px;
+  background: rgba(255, 255, 255, 0.055); border: 1.5px solid transparent;
+}
+.dRow.ready { border-color: #ffd45c; background: rgba(255, 212, 92, 0.12); }
+.dRow.done { opacity: 0.72; }
+.dIco { font-size: 22px; width: 28px; text-align: center; flex: none; }
+.dTxt { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.dName { font-size: 13px; font-weight: 900; color: #ffe7ad; }
+.dBar { display: block; height: 6px; border-radius: 999px; background: rgba(0, 0, 0, 0.35); overflow: hidden; }
+.dBar i { display: block; height: 100%; width: 0%; background: linear-gradient(90deg, #ffd45c, #ff9a3c); border-radius: 999px; transition: width 0.2s; }
+.dProg { font-size: 10.5px; color: #c2b895; font-weight: 700; }
+.dClaim { flex: none; min-width: 62px; }
+.dClaim:disabled { opacity: 0.45; box-shadow: none; filter: grayscale(0.5); }
+.dRow.done .dClaim:disabled { opacity: 1; background: #3b4560; color: #ffe27a; filter: none; }
+#attendGrid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; }
+.aCell {
+  display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 6px 2px; border-radius: 10px;
+  background: rgba(255, 255, 255, 0.055); border: 1.5px solid transparent; text-align: center;
+}
+.aCell .aDay { font-size: 9px; font-weight: 800; color: #b9b096; white-space: nowrap; }
+.aCell .aRew { font-size: 11px; font-weight: 900; color: #ffe27a; white-space: nowrap; }
+.aCell.today { border-color: #ffd45c; background: rgba(255, 212, 92, 0.16); box-shadow: 0 0 10px rgba(255, 212, 92, 0.35); }
+.aCell.done { background: rgba(90, 130, 70, 0.32); border-color: rgba(140, 220, 120, 0.5); }
+.aCell.done .aRew { color: #b9f0a4; }
+.aCell.jackpot .aRew { color: #ffd0f0; }
+.attendBtns { display: flex; gap: 8px; align-items: center; justify-content: center; flex-wrap: wrap; margin-top: 2px; }
+.miniBtn.attendClaim { flex: 1 1 auto; padding: 9px 14px; font-size: 13px; }
+.miniBtn.attendClaim.done, .miniBtn.attendClaim:disabled { background: #3b4560; color: #ffe27a; box-shadow: none; opacity: 1; }
+.miniBtn.attendAd { background: linear-gradient(180deg, #d9f0ff, #8fc9ff); color: #14304a; box-shadow: 0 3px 0 #2f6a9c; }
+
+/* expedition modal */
+.expCard { width: min(440px, 94vw); }
+#expBody { gap: 7px; }
+.expRow, .expCond {
+  display: flex; align-items: center; gap: 9px; padding: 8px 10px; border-radius: 12px; background: rgba(255, 255, 255, 0.055);
+}
+.expCond { border: 1.5px solid rgba(255, 140, 90, 0.45); background: rgba(255, 120, 70, 0.10); }
+.expIco { font-size: 20px; width: 26px; text-align: center; flex: none; }
+.expTxt { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.expLbl { font-size: 11px; color: #b9b096; font-weight: 700; }
+.expVal { font-size: 14px; color: #ffe7ad; font-weight: 900; }
+.expCondsHead { font-size: 13px; font-weight: 900; color: #ffe27a; margin-top: 3px; }
+.expNote { font-size: 11.5px; color: #d9ccff; font-weight: 700; padding: 2px 4px; line-height: 1.3; }
+.expFoot { padding: 4px 18px 16px; }
+.bigBtn.expStart {
+  width: 100%; font-size: 17px; color: #2a1c4a; padding: 12px 16px;
+  background: linear-gradient(180deg, #f1e6ff 0%, #c9a6ff 50%, #9a6fe8 100%);
+  border: 2.5px solid #f6eeff; box-shadow: 0 4px 0 #4e2f96, 0 8px 18px rgba(0, 0, 0, 0.4);
+}
+.bigBtn.expStart:active { transform: translateY(2px); }
+
 /* ------------------------------------------------- small screens / short */
 @media (max-height: 620px) {
   #hud { padding-top: calc(env(safe-area-inset-top, 0px) + 5px); gap: 4px; }
@@ -534,6 +654,20 @@ b { font-weight: 800; }
   #updNotes { max-height: 110px; font-size: 11px; }
   .bigBtn.updateGo { padding: 10px 12px; font-size: 15px; }
   .titleVer { display: none; }
+  #guideTip { padding: 6px 9px 6px 6px; max-width: calc(100vw - 92px); }
+  #guideTip .gTxt { font-size: 11.5px; }
+  .dSecHead b { font-size: 12px; }
+  .dRow { padding: 6px 7px; gap: 7px; }
+  .dIco { font-size: 18px; width: 22px; }
+  .dName { font-size: 12px; }
+  .aCell { padding: 4px 1px; }
+  .aCell .aDay { font-size: 8px; }
+  .aCell .aRew { font-size: 9.5px; }
+  .defeatCrowns { padding: 3px 10px; }
+}
+@media (max-width: 390px) {
+  .titleBtns { gap: 6px; }
+  .titleBtns .ghostBtn { padding: 7px 10px; font-size: 11.5px; }
 }
 @media (min-width: 900px) and (min-height: 600px) {
   #hud { padding-left: 16px; padding-right: 16px; }
@@ -543,6 +677,14 @@ b { font-weight: 800; }
   .adBtn .adIco { font-size: 28px; }
   .adBtn .adLbl { font-size: 10.5px; max-width: 70px; }
   #hint { bottom: 26px; }
+}
+
+/* v1.2.0 — guide tip: on shorter screens sit near the top so it never covers the spotlighted slot/hero */
+@media (max-height: 800px) {
+  #guideTip { top: calc(env(safe-area-inset-top, 0px) + 180px); bottom: auto; }
+}
+@media (max-height: 620px) {
+  #guideTip { top: calc(env(safe-area-inset-top, 0px) + 146px); bottom: auto; }
 }
 </style>
 </head>
@@ -574,9 +716,13 @@ b { font-weight: 800; }
       <div class="bbTop"><span id="bossName">☠ Giant Rider</span><b id="bossHp">0</b></div>
       <div class="bbTrack"><i id="bossFill"></i></div>
     </div>
+    <div id="expTag" class="hidden"><span id="expTagTxt">🏆 Expedition</span></div>
   </div>
 
   <div id="buffRow"></div>
+
+  <div id="gateIntro" class="hidden"><b id="gateIntroTxt">HOLD THE GATE!</b></div>
+  <div id="guideTip" class="hidden" data-step="0"><span class="gStep" id="guideStepTxt">Step 1/3</span><span class="gIco" id="guideIco">🕹️</span><span class="gTxt" id="guideTxt"></span></div>
 
   <div id="banner" class="hidden"><b id="bannerTitle"></b><span id="bannerSub"></span></div>
   <div id="pauseTag" class="hidden"><b id="pauseTagTxt">PAUSED</b><span id="pauseTip">tap ▶ to resume</span></div>
@@ -612,9 +758,11 @@ b { font-weight: 800; }
       <div class="titleBtns">
         <button id="btnChapters" class="ghostBtn" type="button">🗺️ <span id="chapLbl">Chapters</span></button>
         <button id="btnBless" class="ghostBtn" type="button">👑 <span id="blessLbl">Royal Blessings</span></button>
+        <button id="btnDaily" class="ghostBtn" type="button">📜 <span id="dailyLbl">Daily</span><i class="dotBadge hidden" id="dailyDot"></i></button>
+        <button id="btnExpedition" class="ghostBtn" type="button">🏆 <span id="expLbl">Expedition</span></button>
         <button id="btnSettings2" class="ghostBtn" type="button">⚙️ <span id="setLbl">Settings</span><i class="dotBadge hidden gearDot" id="gearDot2"></i></button>
       </div>
-      <div class="titleVer" id="titleVer">v1.1.0</div>
+      <div class="titleVer" id="titleVer">v1.2.0</div>
     </div>
   </div>
 
@@ -639,11 +787,16 @@ b { font-weight: 800; }
         <div><span id="dKillsLbl">Enemies defeated</span><b id="dKills">0</b></div>
         <div><span id="dCoinsLbl">Coins collected</span><b id="dCoins">0</b></div>
       </div>
+      <div class="defeatCrowns"><span id="dCrownsLbl">Crowns earned this run</span><b id="dCrowns">👑 0</b></div>
+      <div id="defeatExp" class="defeatExp hidden"><span id="defeatExpLbl"></span></div>
       <button id="btnRevive" class="bigBtn revive" type="button"><span class="rvIco">🎬</span><span id="reviveTxt">Revive · 50% HP</span><span class="adTag" id="reviveAd">AD</span></button>
+      <button id="btnAdCrowns2x" class="bigBtn doubleCrowns" type="button"><span class="rvIco">👑</span><span id="adCrowns2xTxt">2× Crowns</span><span class="adTag" id="crowns2xAd">AD</span></button>
       <div class="defeatBtns">
         <button id="btnAgain" class="bigBtn again" type="button">Try Again</button>
         <button id="btnBless2" class="ghostBtn" type="button">👑 <span id="blessLbl2">Royal Blessings</span></button>
+        <button id="btnExitExp" class="ghostBtn hidden" type="button">🏰 <span id="expLeaveTxt">Leave Expedition</span></button>
       </div>
+      <div id="retryHint" class="retryHint"></div>
     </div>
   </div>
 
@@ -660,7 +813,7 @@ b { font-weight: 800; }
         </div>
         <div class="mRow versionRow"><span id="verLbl">Version</span>
           <div class="verBox">
-            <b id="verBadge" class="verBadge">v1.1.0</b>
+            <b id="verBadge" class="verBadge">v1.2.0</b>
             <button id="btnUpdate" class="miniBtn updBtn" type="button"><span id="updTxt">Check for Update</span><i class="dotBadge hidden" id="updDot"></i></button>
           </div>
         </div>
@@ -701,13 +854,42 @@ b { font-weight: 800; }
       <div class="mSub" id="updSub"></div>
       <div class="mBody">
         <div class="verCompare">
-          <div class="verItem"><span class="verLbl2" id="updCurLbl">Current version</span><b class="verCur" id="updCur">v1.1.0</b></div>
+          <div class="verItem"><span class="verLbl2" id="updCurLbl">Current version</span><b class="verCur" id="updCur">v1.2.0</b></div>
           <span class="verArrow">→</span>
-          <div class="verItem"><span class="verLbl2" id="updNewLbl">Latest version</span><b class="verNew" id="updNew">v1.1.0</b></div>
+          <div class="verItem"><span class="verLbl2" id="updNewLbl">Latest version</span><b class="verNew" id="updNew">v1.2.0</b></div>
         </div>
         <div class="updNotesWrap"><b id="updNotesLbl">What's New</b><ul id="updNotes"></ul></div>
         <button id="btnUpdateGo" class="bigBtn updateGo" type="button"><span id="updGoTxt">Update Now</span></button>
       </div>
+    </div>
+  </div>
+
+  <!-- ============================================================ DAILY -->
+  <div id="dailyModal" class="modal hidden">
+    <div class="mCard dailyCard">
+      <div class="mHead"><b id="dailyTitle">Daily &amp; Attendance</b><button class="xBtn" id="dailyClose" type="button" aria-label="Close">✕</button></div>
+      <div class="mSub" id="dailySub">Come back every day for crowns</div>
+      <div class="mBody">
+        <div class="dSecHead"><b id="dailyMissionsLbl">Daily Expedition Missions</b><span id="dailyResetLbl"></span></div>
+        <div id="dailyBody"></div>
+        <div class="dSecHead"><b id="attendTitle">7-Day Attendance</b><span id="attendStreakLbl"></span></div>
+        <div id="attendGrid"></div>
+        <div class="attendBtns">
+          <button id="btnAttendClaim" class="miniBtn attendClaim" type="button"></button>
+          <button id="btnAttendAd" class="miniBtn attendAd" type="button">📺 <span id="attendAdTxt">2× (AD)</span></button>
+        </div>
+      </div>
+      <div class="mFoot"><span>👑</span><b id="dailyCrowns">0</b></div>
+    </div>
+  </div>
+
+  <!-- ============================================================ EXPEDITION -->
+  <div id="expModal" class="modal hidden">
+    <div class="mCard expCard">
+      <div class="mHead"><b id="expTitle">Royal Expedition</b><button class="xBtn" id="expClose" type="button" aria-label="Close">✕</button></div>
+      <div class="mSub" id="expSub"></div>
+      <div class="mBody" id="expBody"></div>
+      <div class="expFoot"><button id="btnExpStart" class="bigBtn expStart" type="button"><span id="expStartTxt">Start Expedition</span></button></div>
     </div>
   </div>
 
@@ -734,16 +916,21 @@ b { font-weight: 800; }
   'use strict';
   var C = window.CROWN = window.CROWN || {};
 
-  C.VERSION = '1.1.0';
-  C.APP_VERSION = '1.1.0';
+  C.VERSION = '1.2.0';
+  C.APP_VERSION = '1.2.0';
   C.RELEASE = {
-    version: '1.1.0',
-    releasedAt: '2027-01-01',
-    notesEn: 'NEW: 3 chapters (Greenfield Keep / Sunstone Oasis / Frostpeak Citadel) with unlock milestones. Boss patterns at waves 10 / 20 / 30 (charge, slam, summon) with warning marks. Pause & 1x/2x speed buttons, free card reroll, 3 new permanent upgrades (start coins, tower speed, coin magnet). Sharper graphics: projectile trails, crit popups, staged castle damage, boss aura. NEW: Check for Update button in Settings.',
-    notesKo: '신규: 3개 챕터(초원 성채 / 사막 오아시스 요새 / 설산 철벽 성채)와 해금 마일스톤. 10·20·30웨이브 보스 패턴(돌진·광역·소환)과 예고 표시. 일시정지 및 1×/2× 배속 버튼, 무료 카드 리롤 1회, 영구 강화 3종 추가(시작 코인·타워 연사·코인 자석). 그래픽 강화: 투사체 궤적/잔상, 크리티컬 팝업, 성벽 단계별 파손, 보스 오라. 신규: 설정의 업데이트 확인 버튼.'
+    version: '1.2.0',
+    releasedAt: '2027-01-02',
+    notesEn: 'NEW: Chapter 4 — Lava Forge and two new foes: Bombers (fuse then blast your towers) and Healing Priests (mend nearby enemies). NEW: Royal Expedition — a weekly fixed-seed challenge with its own rules and best score. NEW: Daily Expedition missions (3) and a 7-day Attendance board with crown rewards. NEW: First-run guide, retry coin bonus (+6), Chapter 1 boss relief, and 2 more optional rewarded ad slots (2x crowns, 2x attendance).',
+    notesKo: '신규: 챕터 4 — 용암 대장간과 새 적 2종(자폭병 — 예고 후 폭발, 치유 사제 — 주변 적 회복). 신규: 왕실 원정 — 매주 고정 시드 도전 모드와 주간 최고 기록. 신규: 일일 원정 미션 3종과 7일 출석 보상. 신규: 첫 플레이 가이드, 재도전 코인 +6, 챕터 1 보스 완충, 보상형 광고 슬롯 2종 추가(왕관 2배·출석 2배).'
   };
   C.MAX_LEVEL = 3;                       // tower max level (Lv.1 -> Lv.2 -> Lv.3)
   C.SAVE_KEY = 'crownrush.meta.v1';
+  C.META_VERSION = 3;                    // v1.2.0 save schema (v1.0/v1.1 saves auto-migrate)
+  C.TAGLINE = 'Hold the gate. Watch the gold rain.';
+  C.GUIDE_GIFT = 18;                     // first-run starter purse (first tower within 15s)
+  C.RETRY_BONUS = 6;                     // coins granted once after a defeat
+  C.GUIDE_DONE_CROWNS = 3;               // small reward for finishing the 3-step guide
   C.WORLD = { W: 1000, H: 1500 };
   C.CASTLE = { x: 630, y: 455 };         // gate / base point of the keep
   C.CONTACT = 'stockbasic78@gmail.com';
@@ -795,8 +982,106 @@ b { font-weight: 800; }
       desc: { en: 'Snowbound peaks · armored foes & bosses, rich rewards', ko: '눈 덮인 설산 · 장갑/보스 강화, 고보상' },
       unlock: { chapter: 'ch2', wave: 20 },
       mod: { spd: 1.0, armorHp: 1.25, armorAdd: 0.1, bossHp: 1.2, coinMul: 1.25, crownMul: 2, snow: true }
+    },
+    {
+      id: 'ch4', num: 4, icon: '🌋',
+      name: { en: 'Lava Forge', ko: '용암 대장간' },
+      tag: { en: 'Chapter 4 · Lava', ko: '챕터 4 · 용암' },
+      desc: { en: 'Molten foundry · bombers & healing priests, rich loot', ko: '끓는 대장간 · 자폭병과 치유 사제, 풍부한 전리품' },
+      unlock: { chapter: 'ch3', wave: 30 },
+      mod: { spd: 1.0, bossHp: 1.3, coinMul: 1.5, crownMul: 2.5, burner: true, bomberFrom: 2, healerFrom: 4 }
     }
   ];
+
+  /* v1.2.0 — "Royal Expedition": weekly fixed-seed challenge conditions.
+   * Each week picks 2 conditions + a start purse from the week key (deterministic). */
+  C.EXP_CONDITIONS = [
+    { id: 'swift', icon: '💨', name: { en: 'Swift Horde', ko: '날랜 무리' }, desc: { en: 'Enemies move 12% faster', ko: '적 이동속도 +12%' }, mod: { spd: 1.12 } },
+    { id: 'armored', icon: '🛡️', name: { en: 'Iron Shields', ko: '강철 방패' }, desc: { en: 'Shieldbearers +30% HP, +8% armor', ko: '방패병 HP +30%, 방어 +8%p' }, mod: { armorHp: 1.3, armorAdd: 0.08 } },
+    { id: 'toughBoss', icon: '☠️', name: { en: 'Tyrant Bosses', ko: '폭군 보스' }, desc: { en: 'Bosses +35% HP', ko: '보스 HP +35%' }, mod: { bossHp: 1.35 } },
+    { id: 'frugal', icon: '💰', name: { en: 'Tight Purse', ko: '인색한 주머니' }, desc: { en: 'Coin value -15%', ko: '코인 가치 -15%' }, mod: { coinMul: 0.85 } },
+    { id: 'fragile', icon: '🏚️', name: { en: 'Old Ramparts', ko: '낡은 성벽' }, desc: { en: 'Castle max HP -20', ko: '성채 최대 HP -20' }, mod: { castleHp: -20 } },
+    { id: 'bombers', icon: '💣', name: { en: 'Powder Kegs', ko: '화약통' }, desc: { en: 'Bombers join from wave 3', ko: '웨이브 3부터 자폭병 등장' }, mod: { bomberFrom: 3 } }
+  ];
+  C.EXP_START_COINS = [16, 24, 30];
+
+  /* ------------------------------------------------- daily missions (v1.2.0) */
+  C.DAILY_MISSIONS = [
+    { id: 'm_wave', icon: '🌊', type: 'wave', target: 15, reward: 3, name: { en: 'Reach Wave 15', ko: '웨이브 15 도달' }, desc: { en: 'Reach wave 15 in any run', ko: '아무 런에서나 웨이브 15에 도달' } },
+    { id: 'm_boss', icon: '☠️', type: 'boss', target: 1, reward: 4, name: { en: 'Defeat a Boss', ko: '보스 1회 처치' }, desc: { en: 'Slay any boss or siege behemoth', ko: '보스 또는 공성 보스 처치' } },
+    { id: 'm_coins', icon: '🪙', type: 'coins', target: 600, reward: 3, name: { en: 'Collect 600 coins in a run', ko: '한 판에서 코인 600개 모으기' }, desc: { en: 'Gather 600 coins in a single run', ko: '한 런에서 코인 600개 수집' } }
+  ];
+  /* 7-day attendance board: crowns for day 1..7 (day 7 = jackpot) */
+  C.ATTEND_REWARDS = [2, 3, 4, 5, 6, 8, 20];
+
+  /* ------------------------------------------------------------ date / week */
+  function pad2(n) { return n < 10 ? '0' + n : '' + n; }
+  C.dateStr = function (offsetDays) {
+    var d = new Date();
+    if (offsetDays) d.setDate(d.getDate() + offsetDays);
+    return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate());
+  };
+  C.dayNum = function (s) {
+    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(s || ''));
+    if (!m) return NaN;
+    return Math.floor(Date.UTC(+m[1], +m[2] - 1, +m[3]) / 86400000);
+  };
+  /* ISO-8601 week key like 2027-W01 (weeks start Monday) */
+  C.weekKey = function (d) {
+    var dt = new Date((d || new Date()).getTime());
+    dt.setHours(0, 0, 0, 0);
+    var day = (dt.getDay() + 6) % 7;               // Mon=0 .. Sun=6
+    dt.setDate(dt.getDate() - day + 3);            // nearest Thursday decides the year
+    var year = dt.getFullYear();
+    var jan4 = new Date(year, 0, 4);
+    var jan4Day = (jan4.getDay() + 6) % 7;
+    jan4.setDate(jan4.getDate() - jan4Day);        // Monday of week 1
+    var week = 1 + Math.round((dt - jan4) / (7 * 86400000));
+    return year + '-W' + pad2(week);
+  };
+  function strHash(s) {
+    var h = 2166136261;
+    for (var i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = (h * 16777619) >>> 0; }
+    return h >>> 0;
+  }
+  function seedRng(seed) {
+    var a = seed >>> 0;
+    return function () {
+      a = (a + 0x6D2B79F5) >>> 0;
+      var t = a;
+      t = Math.imul(t ^ (t >>> 15), t | 1);
+      t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+  C.expeditionFor = function (date) {
+    var wk = C.weekKey(date);
+    var seed = strHash('crownrush-expedition-' + wk) % 90000000 + 10000000;
+    var rng = seedRng(seed);
+    var startCoins = C.EXP_START_COINS[Math.floor(rng() * C.EXP_START_COINS.length)];
+    var pool = C.EXP_CONDITIONS.slice();
+    var picked = [];
+    for (var i = 0; i < 2; i++) picked.push(pool.splice(Math.floor(rng() * pool.length), 1)[0]);
+    var mod = { spd: 1, coinMul: 1, crownMul: 1 };
+    for (var k = 0; k < picked.length; k++) {
+      var mm = picked[k].mod;
+      for (var key in mm) if (Object.prototype.hasOwnProperty.call(mm, key)) {
+        if (key === 'spd' || key === 'coinMul') mod[key] = (mod[key] || 1) * mm[key];
+        else mod[key] = mm[key];
+      }
+    }
+    return {
+      week: wk, seed: seed, startCoins: startCoins,
+      conds: picked.map(function (c) { return c.id; }),
+      mod: mod
+    };
+  };
+  /* Royal Expedition run state (set by the engine while an expedition run is active) */
+  C.expedition = { active: false, info: null };
+  C.currentMod = function () {
+    if (C.expedition.active && C.expedition.info) return C.expedition.info.mod;
+    return (C.chapterDef(C.chapter).mod) || {};
+  };
   C.chapter = 'ch1';
   C.chapterDef = function (id) {
     var want = id || C.chapter;
@@ -940,18 +1225,26 @@ b { font-weight: 800; }
     soldier: { key: 'soldier', hp: 20, speed: 52, dmg: 6, coin: 3, radius: 11, name: { en: 'Red Soldier', ko: '빨간 병사' } },
     scout: { key: 'scout', hp: 13, speed: 80, dmg: 5, coin: 2, radius: 10, name: { en: 'Red Scout', ko: '정찰병' } },
     shield: { key: 'shield', hp: 60, speed: 38, dmg: 10, coin: 6, radius: 13, armor: 0.25, name: { en: 'Shieldbearer', ko: '방패병' } },
+    bomber: { key: 'bomber', hp: 34, speed: 64, dmg: 14, coin: 4, radius: 12, explodeR: 96, stun: 2.2, fuse: 0.9, fuseDist: 122, name: { en: 'Bomber', ko: '자폭병' } },
+    healer: { key: 'healer', hp: 46, speed: 36, dmg: 8, coin: 5, radius: 11, healR: 130, heal: 0.10, healCd: 2.8, name: { en: 'Healing Priest', ko: '치유 사제' } },
     boss: { key: 'boss', hp: 300, speed: 27, dmg: 34, coin: 42, radius: 24, boss: true, name: { en: 'Giant Rider', ko: '거대 기병' } },
     siege: { key: 'siege', hp: 520, speed: 23, dmg: 52, coin: 64, radius: 28, boss: true, name: { en: 'Siege Behemoth', ko: '공성 보스' } }
   };
 
   /* ----------------------------------------------------------- WAVE SPECS  */
-  /* v1.1.0: smoothed 1-30 curve — punchier early waves (1-3), steadier ramp. */
+  /* v1.1.0: smoothed 1-30 curve — punchier early waves (1-3), steadier ramp.
+   * v1.2.0: chapter 1 first-boss relief (waves 6-10 slightly easier), chapter 4
+   *         Bombers / Healing Priests, and Royal Expedition conditions. */
+  C.CH1_RELIEF = { 6: 0.92, 7: 0.90, 8: 0.88, 9: 0.86, 10: 0.90 };
+  C.CH1_BOSS_RELIEF = 0.9;
   C.waveSpec = function (n) {
     n = Math.max(1, n | 0);
-    var ch = C.chapterDef();
-    var mod = ch.mod || {};
+    var exp = !!(C.expedition.active && C.expedition.info);
+    var chId = exp ? 'ch1' : C.chapter;
+    var mod = C.currentMod();
     var early = n === 1 ? 0.72 : (n === 2 ? 0.8 : (n === 3 ? 0.9 : 1));
     var hpMul = Math.pow(1.15, n - 1) * early;
+    if (chId === 'ch1' && !exp && C.CH1_RELIEF[n]) hpMul *= C.CH1_RELIEF[n];
     var spdMul = (1 + Math.min(0.4, (n - 1) * 0.013)) * (mod.spd || 1);
     var groups = [];
     var soldiers = Math.min(56, Math.round(6 + (n - 1) * 1.9));
@@ -964,6 +1257,16 @@ b { font-weight: 800; }
     }
     var shields = n >= 2 ? Math.min(22, Math.floor(n * 0.95)) : 0;
     if (shields) groups.push({ type: 'shield', count: shields, gap: 1.05, start: n >= 5 ? 4.4 : 3.0 });
+
+    /* v1.2.0 — Bombers (fuse & blast towers) and Healing Priests (mend the horde) */
+    if (mod.bomberFrom && n >= mod.bomberFrom) {
+      var bombers = Math.min(8, 2 + Math.floor(n / 3));
+      groups.push({ type: 'bomber', count: bombers, gap: 1.8, start: 3.4 });
+    }
+    if (mod.healerFrom && n >= mod.healerFrom) {
+      var healers = Math.min(5, 1 + Math.floor(n / 7));
+      groups.push({ type: 'healer', count: healers, gap: 3.6, start: 1.8 });
+    }
 
     if (n % 5 === 0) {
       var bossType = (n % 10 === 0) ? 'siege' : 'boss';
@@ -1007,7 +1310,7 @@ b { font-weight: 800; }
   C.I18N = {
     en: {
       title1: 'CROWN', title2: 'RUSH', subtitle: 'BALLISTA DEFENSE',
-      tagline: 'Hold the gate. Rain gold.',
+      tagline: 'Hold the gate. Watch the gold rain.',
       play: 'PLAY', best: 'Best Wave', crowns: 'Crowns', waveShort: 'Wave {n}',
       blessings: 'Royal Blessings', settings: 'Settings',
       hintMove: 'Drag to move', hintBuild: 'Stand on a dashed slot to build · Stand on a tower to upgrade',
@@ -1056,7 +1359,43 @@ b { font-weight: 800; }
       combo: 'COMBO ×{n}',
       bossChargeTel: 'Boss is charging!', bossSlamTel: 'Boss slam incoming!', bossSummonTel: 'Boss is summoning!',
       bossCharge: 'CHARGE!', bossSlam: 'SLAM!', bossSummon: 'SUMMON!',
-      chapterRunBanner: '{name}'
+      chapterRunBanner: '{name}',
+      /* ---- v1.2.0 ---- */
+      gateIntro: 'HOLD THE GATE!',
+      guideStep: 'Step {a}/{b}',
+      guideMove: 'Drag on the field (or WASD) to move your cavalier!',
+      guideBuild: 'Stand on the glowing slot — your coins build a Ballista Tower ({n} coins)',
+      guideUpgrade: 'Stay on your tower to upgrade it to Lv.3!',
+      guideDone: 'Guide complete! +{n} crowns',
+      guideDoneToast: 'You are ready. Hold the gate!',
+      retryBonus: 'Retry bonus: +{n} coins',
+      retryHint: 'Next run: +{n} coins retry bonus',
+      crownsEarned: 'Crowns earned this run',
+      adCrowns2x: '2× Crowns', adCrowns2xTitle: 'Double Your Crowns', adCrowns2xSub: 'Watch an ad to double the crowns earned this run',
+      adAttend2xTitle: 'Double Today\'s Attendance', adAttend2xSub: 'Watch an ad to double today\'s crown reward',
+      toastCrowns2x: 'Crowns doubled! +{n}',
+      toastAttend2x: 'Attendance doubled! +{n} crowns',
+      crownsDoubled: '✓ Doubled!',
+      daily: 'Daily', dailyTitle: 'Daily & Attendance', dailySub: 'Come back every day for crowns',
+      dailyMissions: 'Daily Expedition Missions', dailyReset: 'Resets daily · {n} left',
+      dailyClaim: 'Claim', dailyClaimed: '✓ Claimed', dailyDone: '✓ Done',
+      dailyClaimedToast: 'Mission reward: +{n} crowns',
+      missionDoneToast: 'Daily mission complete: {name}',
+      attendTitle: '7-Day Attendance', attendDay: 'Day {n}', attendToday: 'TODAY',
+      attendClaim: 'Claim Day {n} · 👑 {r}', attendClaimed: 'Come back tomorrow',
+      attendAd2x: '2× (AD)', attendStreak: 'Day {n} of 7', attendCycle: 'Next cycle starts tomorrow',
+      attendClaimedToast: 'Attendance Day {n}: +{r} crowns',
+      attendAlready: 'Already claimed today — come back tomorrow!',
+      expTitle: 'Royal Expedition', expChip: 'Expedition', expSub: 'Weekly fixed-seed challenge · resets Monday (local time)',
+      expStart: 'Start Expedition', expBest: 'Best this week', expWeek: 'Week', expSeed: 'Seed',
+      expStartCoins: 'Start purse', expConditions: 'This week\'s rules', expNoBless: 'No Royal Blessings — fixed start purse only',
+      expRuns: 'Runs', expScore: 'Score = wave reached', expTag: '🏆 Expedition · Best W{n}',
+      expBestLine: 'Expedition best: Wave {n}', expNewBest: 'New weekly record! Wave {n}',
+      expLeave: 'Leave Expedition', expJoinToast: 'Royal Expedition started!',
+      expScoreLine: 'Expedition score: Wave {n}', expBestUpdated: 'Weekly best: Wave {n}',
+      bomberWarn: 'Bomber fuse lit!', healerPulse: 'Healing pulse!',
+      enemyBomber: 'Bomber', enemyHealer: 'Healing Priest',
+      defeatCrowns2xDone: 'Crowns doubled'
     },
     ko: {
       title1: 'CROWN', title2: 'RUSH', subtitle: '발리스타 디펜스',
@@ -1109,7 +1448,43 @@ b { font-weight: 800; }
       combo: '콤보 ×{n}',
       bossChargeTel: '보스가 돌진합니다!', bossSlamTel: '보스 광역 공격 예고!', bossSummonTel: '보스가 소환합니다!',
       bossCharge: '돌진!', bossSlam: '광역 강타!', bossSummon: '소환!',
-      chapterRunBanner: '{name}'
+      chapterRunBanner: '{name}',
+      /* ---- v1.2.0 ---- */
+      gateIntro: '성문을 지켜라!',
+      guideStep: '{a}/{b} 단계',
+      guideMove: '필드를 드래그(또는 WASD)해서 기사를 움직이세요!',
+      guideBuild: '빛나는 슬롯 위에 서세요 — 코인으로 발리스타 타워가 지어집니다 ({n} 코인)',
+      guideUpgrade: '타워 위에 계속 서 있으면 Lv.3까지 업그레이드!',
+      guideDone: '가이드 완료! 왕관 +{n}',
+      guideDoneToast: '준비 완료. 성문을 지켜라!',
+      retryBonus: '재도전 보너스: 코인 +{n}',
+      retryHint: '다음 도전: 코인 +{n} 재도전 보너스',
+      crownsEarned: '이번 판 획득 왕관',
+      adCrowns2x: '왕관 2배', adCrowns2xTitle: '왕관 두 배 받기', adCrowns2xSub: '광고를 보고 이번 판 왕관을 두 배로 받으세요',
+      adAttend2xTitle: '출석 보상 두 배', adAttend2xSub: '광고를 보고 오늘 출석 왕관을 두 배로 받으세요',
+      toastCrowns2x: '왕관 2배! +{n}',
+      toastAttend2x: '출석 2배! 왕관 +{n}',
+      crownsDoubled: '✓ 2배 완료',
+      daily: '일일', dailyTitle: '일일 미션 · 출석', dailySub: '매일 들어오면 왕관이 쌓입니다',
+      dailyMissions: '일일 원정 미션', dailyReset: '매일 초기화 · {n}개 남음',
+      dailyClaim: '받기', dailyClaimed: '✓ 받음', dailyDone: '✓ 완료',
+      dailyClaimedToast: '미션 보상: 왕관 +{n}',
+      missionDoneToast: '일일 미션 완료: {name}',
+      attendTitle: '7일 출석 보상', attendDay: '{n}일차', attendToday: '오늘',
+      attendClaim: '{n}일차 받기 · 👑 {r}', attendClaimed: '내일 또 오세요',
+      attendAd2x: '2배 (광고)', attendStreak: '7일 중 {n}일차', attendCycle: '내일부터 새 사이클',
+      attendClaimedToast: '출석 {n}일차: 왕관 +{r}',
+      attendAlready: '오늘은 이미 받았어요 — 내일 다시 오세요!',
+      expTitle: '왕실 원정', expChip: '원정', expSub: '매주 고정 시드 도전 · 월요일(현지 시간) 갱신',
+      expStart: '원정 시작', expBest: '이번 주 최고', expWeek: '주차', expSeed: '시드',
+      expStartCoins: '시작 군자금', expConditions: '이번 주 규칙', expNoBless: '왕실 축복 없이 고정 군자금으로 시작',
+      expRuns: '도전 횟수', expScore: '점수 = 도달 웨이브', expTag: '🏆 원정 · 최고 W{n}',
+      expBestLine: '원정 최고: 웨이브 {n}', expNewBest: '주간 신기록! 웨이브 {n}',
+      expLeave: '원정 나가기', expJoinToast: '왕실 원정 시작!',
+      expScoreLine: '원정 점수: 웨이브 {n}', expBestUpdated: '주간 최고: 웨이브 {n}',
+      bomberWarn: '자폭병 도화선 점화!', healerPulse: '치유 파동!',
+      enemyBomber: '자폭병', enemyHealer: '치유 사제',
+      defeatCrowns2xDone: '왕관 2배 완료'
     }
   };
 
@@ -1373,6 +1748,13 @@ b { font-weight: 800; }
 
   S.rewardDrop = function () { S.adReward(); };
 
+  /* v1.2.0 — Healing Priest pulse: soft rising chime */
+  S.heal = function () {
+    tone({ freq: 659, dur: 0.12, type: 'sine', vol: 0.05 });
+    tone({ freq: 880, dur: 0.14, type: 'sine', vol: 0.05, when: 0.07 });
+    tone({ freq: 1175, dur: 0.18, type: 'sine', vol: 0.04, when: 0.14 });
+  };
+
   C.audio = {
     sfx: S,
     unlock: unlock,
@@ -1525,8 +1907,52 @@ b { font-weight: 800; }
       crate: '#8a7a6c', crateLine: '#5f5248', sign: ['#c9d6e2', '#5f5248'],
       edge: 'rgba(16,32,60,0.42)', vignette: 'rgba(12,26,48,0.34)', groundFill: '#c8d9ea',
       deco: 'pine', snowCap: true, ambient: 'snow'
+    },
+    ch4: {
+      ground: ['#463032', '#37262c', '#2a1c26'],
+      patchL: 'rgba(255,150,60,0.10)', patchD: 'rgba(8,4,10,0.30)',
+      blades: ['#ff8a3c', '#ffb347', '#d9541f', '#ffd27a', '#b3401a', '#ff6b2c'],
+      flowers: ['#ffb347', '#ffe27a', '#ff7a3c', '#ffd9a0'], flowerCore: 'rgba(255,240,180,0.95)',
+      road: ['rgba(10,6,8,0.55)', '#4a3838', '#5a4440', '#6b5048', '#7a5a4c', 'rgba(255,150,80,0.32)'],
+      ruts: 'rgba(255,120,50,0.32)', peb1: '#ff9a4a', peb2: '#9a7a66', pebShadow: 'rgba(10,6,8,0.5)',
+      tufts: ['rgba(255,140,60,0.9)', 'rgba(200,90,40,0.9)'],
+      cliff: ['#5a4048', '#3e2c36', '#2a1e28', '#160e16'],
+      cliffShadow: 'rgba(6,2,6,0.55)', cliffStrata: ['rgba(255,120,50,0.42)', 'rgba(255,190,120,0.20)'],
+      cliffCap: ['#ff9a3c', '#c9481a'],
+      pine: ['#4a3a44', '#33262e', '#1f161e'], pineLight: 'rgba(255,140,70,0.30)', pineTrunk: '#2a1c1c', pineShadow: 'rgba(8,4,8,0.45)',
+      bush: ['#6a4a48', '#4a3238', '#2e1e26'], bushSpark: 'rgba(255,150,70,0.75)', bushShadow: 'rgba(8,4,8,0.45)',
+      rockWarm: ['#7a5a58', '#523840', '#2e1e26'], rockCool: ['#6a5560', '#463844', '#2a2028'],
+      propWood: '#3a2a26', propWoodL: '#4a3630', propWoodH: '#6a4a3a',
+      barrel: ['#4a3a38', '#6a5048', '#3a2c2c'], barrelTop: '#ff9a4a', barrelBand: '#8a7a70',
+      crate: '#5a4440', crateLine: '#2e2024', sign: ['#7a5a4c', '#2e2024'],
+      edge: 'rgba(10,2,4,0.62)', vignette: 'rgba(20,4,2,0.46)', groundFill: '#241820',
+      deco: 'spire', snowCap: false, ambient: 'ember'
     }
   };
+
+  /* v1.2.0 chapter 4 scenery: basalt spire with glowing magma cracks */
+  function drawSpire(g, x, y, s) {
+    g.fillStyle = P.pineShadow;
+    ell(g, x + 8 * s, y + 2 * s, 30 * s, 10 * s); g.fill();
+    var gr = g.createLinearGradient(x - 22 * s, y, x + 22 * s, y - 100 * s);
+    gr.addColorStop(0, P.pine[0]); gr.addColorStop(0.6, P.pine[1]); gr.addColorStop(1, P.pine[2]);
+    g.fillStyle = gr;
+    g.beginPath();
+    g.moveTo(x - 22 * s, y);
+    g.lineTo(x - 12 * s, y - 42 * s);
+    g.lineTo(x - 6 * s, y - 86 * s);
+    g.lineTo(x + 2 * s, y - 108 * s);
+    g.lineTo(x + 9 * s, y - 74 * s);
+    g.lineTo(x + 15 * s, y - 40 * s);
+    g.lineTo(x + 24 * s, y);
+    g.closePath(); g.fill();
+    g.strokeStyle = 'rgba(255,140,60,0.85)'; g.lineWidth = 2.4 * s; g.lineCap = 'round';
+    g.beginPath();
+    g.moveTo(x - 2 * s, y - 4 * s); g.lineTo(x + 2 * s, y - 26 * s); g.lineTo(x - 4 * s, y - 44 * s); g.lineTo(x + 1 * s, y - 64 * s);
+    g.moveTo(x + 2 * s, y - 26 * s); g.lineTo(x + 10 * s, y - 34 * s);
+    g.stroke();
+    g.fillStyle = 'rgba(255,190,110,0.30)'; ell(g, x, y - 2 * s, 26 * s, 8 * s); g.fill();
+  }
 
   function drawPine(g, x, y, s) {
     g.fillStyle = P.pineShadow;
@@ -1724,18 +2150,51 @@ b { font-weight: 800; }
       ell(g, x, y, rx, ry); g.fill();
     }
 
-    /* 3 — blades / ripples (batched by tone) */
-    for (var ci = 0; ci < P.blades.length; ci++) {
+    /* 3 — blades / ripples (batched by tone) — chapter 4 draws lava seams instead */
+    for (var ci = 0; ci < P.blades.length && chId !== 'ch4'; ci++) {
       g.strokeStyle = P.blades[ci]; g.lineWidth = 1.15; g.beginPath();
       for (var n = 0; n < 1500; n++) {
         var gx = rnd() * W, gy = rnd() * H, len = 3.5 + rnd() * 5.5;
         if (chId === 'ch2') {
           g.moveTo(gx - len, gy); g.lineTo(gx + len, gy + (rnd() - 0.5) * 2.2);
+        } else if (chId === 'ch4') {
+          /* glowing magma cracks in the basalt */
+          g.moveTo(gx, gy); g.lineTo(gx + (rnd() - 0.5) * 6, gy + len * 0.75); g.lineTo(gx + (rnd() - 0.5) * 11, gy + len * 1.5);
         } else {
           g.moveTo(gx, gy); g.lineTo(gx + (rnd() - 0.5) * 3.4, gy - len);
         }
       }
       g.stroke();
+    }
+    if (chId === 'ch4') {
+      /* molten seams: jagged glowing cracks scattered over the basalt */
+      for (var ck = 0; ck < 380; ck++) {
+        var cxx = rnd() * W, cyy = rnd() * H;
+        var ang = rnd(0, Math.PI * 2), segs = 3 + ((rnd() * 3) | 0), clen = 5 + rnd() * 13;
+        g.beginPath(); g.moveTo(cxx, cyy);
+        var qx = cxx, qy = cyy;
+        for (var sg = 0; sg < segs; sg++) { ang += (rnd() - 0.5) * 1.4; qx += Math.cos(ang) * clen; qy += Math.sin(ang) * clen; g.lineTo(qx, qy); }
+        var hot = rnd() < 0.22;
+        g.strokeStyle = hot ? 'rgba(255,176,84,0.80)' : (rnd() < 0.55 ? 'rgba(255,110,44,0.52)' : 'rgba(140,58,32,0.55)');
+        g.lineWidth = hot ? 1.6 + rnd() * 1.1 : 1.0 + rnd() * 0.8;
+        g.stroke();
+      }
+      for (var sm = 0; sm < 26; sm++) {
+        var sx0 = rnd() * W, sy0 = rnd() * H;
+        var sa = rnd(0, Math.PI * 2), sn = 5 + ((rnd() * 4) | 0), sl = 12 + rnd() * 16;
+        var path = [{ x: sx0, y: sy0 }];
+        var tx0 = sx0, ty0 = sy0;
+        for (var sk = 0; sk < sn; sk++) { sa += (rnd() - 0.5) * 1.2; tx0 += Math.cos(sa) * sl; ty0 += Math.sin(sa) * sl; path.push({ x: tx0, y: ty0 }); }
+        g.lineJoin = 'round'; g.lineCap = 'round';
+        for (var pass = 0; pass < 2; pass++) {
+          g.beginPath(); g.moveTo(path[0].x, path[0].y);
+          for (var pk = 1; pk < path.length; pk++) g.lineTo(path[pk].x, path[pk].y);
+          g.strokeStyle = pass === 0 ? 'rgba(255,96,30,0.20)' : 'rgba(255,196,110,0.88)';
+          g.lineWidth = pass === 0 ? 11 : 2.6;
+          g.stroke();
+        }
+      }
+      g.lineCap = 'butt';
     }
 
     /* 4 — tiny flowers / crystals */
@@ -1788,6 +2247,7 @@ b { font-weight: 800; }
     ];
     for (var pi = 0; pi < pines.length; pi++) {
       if (P.deco === 'cactus') drawCactus(g, pines[pi][0], pines[pi][1], pines[pi][2] * 0.95);
+      else if (P.deco === 'spire') drawSpire(g, pines[pi][0], pines[pi][1], pines[pi][2]);
       else drawPine(g, pines[pi][0], pines[pi][1], pines[pi][2]);
     }
 
@@ -1935,9 +2395,34 @@ b { font-weight: 800; }
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     drawEdgeArrows(ctx, S);
     drawJoystick(ctx);
+    drawGuide(ctx, S);
     drawAmbient(ctx, pal, S, dt);
     drawVignette(ctx, pal);
     if (S.flash > 0) { ctx.fillStyle = 'rgba(255,242,205,' + (S.flash * 0.6) + ')'; ctx.fillRect(0, 0, cw, ch); }
+  }
+
+  /* ------------------------------------------------ v1.2.0 guide spotlight */
+  function drawGuide(g, S) {
+    var G = S && S.guide;
+    if (!G || !G.active) return;
+    var tx, ty, baseR;
+    if (G.step === 0) { tx = S.hero.x; ty = S.hero.y - 18; baseR = 46; }
+    else if (G.step === 1) { tx = C.SLOTS[0].x; ty = C.SLOTS[0].y; baseR = 56; }
+    else { var t = S.towers[0]; if (!t) return; tx = t.x; ty = t.y - 26; baseR = 62; }
+    var p = worldToScreen(tx, ty);
+    var rr = baseR * zoom * (0.94 + 0.07 * Math.sin(rt * 5));
+    g.save();
+    g.strokeStyle = 'rgba(255,226,122,' + (0.72 + 0.26 * Math.sin(rt * 5)) + ')'; g.lineWidth = 4;
+    g.beginPath(); g.arc(p.x, p.y, rr, 0, PI2); g.stroke();
+    g.strokeStyle = 'rgba(255,255,255,0.55)'; g.lineWidth = 2; g.setLineDash([8, 8]); g.lineDashOffset = -rt * 30;
+    g.beginPath(); g.arc(p.x, p.y, rr + 9, 0, PI2); g.stroke(); g.setLineDash([]);
+    var ay = p.y - rr - 46 - Math.abs(Math.sin(rt * 4)) * 9;
+    g.fillStyle = '#ffe27a'; g.strokeStyle = 'rgba(60,30,4,0.92)'; g.lineWidth = 2.5;
+    g.beginPath();
+    g.moveTo(p.x, ay + 16); g.lineTo(p.x - 12, ay + 1); g.lineTo(p.x - 4.5, ay + 1); g.lineTo(p.x - 4.5, ay - 9);
+    g.lineTo(p.x + 4.5, ay - 9); g.lineTo(p.x + 4.5, ay + 1); g.lineTo(p.x + 12, ay + 1);
+    g.closePath(); g.fill(); g.stroke();
+    g.restore();
   }
 
   function drawVignette(g, pal) {
@@ -1980,6 +2465,18 @@ b { font-weight: 800; }
         var py = (((p.y + Math.sin(rt * 0.5 + p.ph) * 0.01) % 1) + 1) % 1 * ch;
         g.fillStyle = 'rgba(255,226,160,' + p.a + ')';
         g.beginPath(); g.arc(px, py, p.s, 0, PI2); g.fill();
+      }
+    } else if (mode === 'ember') {
+      /* rising lava embers (chapter 4) */
+      var ae = D.dust;
+      for (var k = 0; k < ae.length; k++) {
+        var pe = ae[k];
+        var ya = (pe.y - rt * pe.sp * 0.9) % 1; if (ya < 0) ya += 1;
+        var ey = (1 - ya) * (ch + 20) - 10;
+        var ex = (((pe.x + Math.sin(rt * 0.9 + pe.ph) * 0.02 + 1) % 1)) * cw;
+        var fl = 0.55 + 0.45 * Math.sin(rt * 6 + pe.ph * 3);
+        g.fillStyle = 'rgba(255,' + (130 + Math.round(70 * fl)) + ',60,' + (pe.a * 1.5 * fl) + ')';
+        g.beginPath(); g.arc(ex, ey, pe.s * (0.8 + 0.4 * fl), 0, PI2); g.fill();
       }
     }
   }
@@ -2763,6 +3260,48 @@ b { font-weight: 800; }
       g.strokeStyle = '#7e8794'; g.lineWidth = 2; rr(g, 4, -36, 18, 28, 6); g.stroke();
       g.fillStyle = '#b3261c'; ell(g, 13, -22, 4.4, 4.4); g.fill();
       g.fillStyle = '#ffd45c'; ell(g, 13, -22, 1.8, 1.8); g.fill();
+    } else if (e.type === 'bomber') {
+      var l4 = moving ? Math.sin(walk * 11) * 2.6 : 0;
+      g.strokeStyle = '#2a1410'; g.lineWidth = 3.8; g.lineCap = 'round';
+      g.beginPath(); g.moveTo(-3, -9); g.lineTo(-3 + l4, -1); g.moveTo(3, -9); g.lineTo(3 - l4, -1); g.stroke();
+      var bg4 = g.createLinearGradient(0, -28, 0, -6);
+      bg4.addColorStop(0, '#5a4a58'); bg4.addColorStop(1, '#2e2430');
+      g.fillStyle = bg4; rr(g, -8, -27, 16, 19, 5); g.fill();
+      g.fillStyle = '#ff8a3c'; g.fillRect(-8, -15, 16, 3);
+      g.fillStyle = '#f0c69c'; ell(g, 0, -31, 5.4, 5.4); g.fill();
+      g.fillStyle = '#3a2c3a'; g.beginPath(); g.arc(0, -32, 6, Math.PI, PI2); g.closePath(); g.fill();
+      /* bomb barrel strapped on the back */
+      g.fillStyle = '#1c161c'; ell(g, -7, -21, 8.5, 9.5); g.fill();
+      g.strokeStyle = '#4a4048'; g.lineWidth = 1.6; ell(g, -7, -21, 8.5, 9.5); g.stroke();
+      /* fuse spark (brighter while the fuse burns) */
+      var fuseLit = e.fuseT > 0;
+      var spk = fuseLit ? (0.7 + 0.3 * Math.sin(rt * 30)) : 0.35;
+      g.strokeStyle = '#c9a36a'; g.lineWidth = 2;
+      g.beginPath(); g.moveTo(-6, -30); g.quadraticCurveTo(-2, -38, 3, -37); g.stroke();
+      g.fillStyle = fuseLit ? 'rgba(255,240,150,' + spk + ')' : 'rgba(255,150,70,' + spk + ')';
+      ell(g, 4, -37, fuseLit ? 4.2 : 2.6, fuseLit ? 4.2 : 2.6); g.fill();
+      if (fuseLit) { g.fillStyle = 'rgba(255,90,40,' + (0.35 + 0.3 * Math.sin(rt * 22)) + ')'; ell(g, 0, -20, 18, 20); g.fill(); }
+    } else if (e.type === 'healer') {
+      var l5 = moving ? Math.sin(walk * 8) * 2 : 0;
+      var hf = e.healFx > 0 ? e.healFx / 0.5 : 0;
+      if (hf > 0) { g.fillStyle = 'rgba(125,255,154,' + (0.22 * hf) + ')'; ell(g, 0, -20, 24, 26); g.fill(); }
+      g.strokeStyle = '#2e2a44'; g.lineWidth = 4; g.lineCap = 'round';
+      g.beginPath(); g.moveTo(-3, -8); g.lineTo(-3 + l5, -1); g.moveTo(3, -8); g.lineTo(3 - l5, -1); g.stroke();
+      /* long robe */
+      var hg = g.createLinearGradient(0, -36, 0, -4);
+      hg.addColorStop(0, '#f4f1ff'); hg.addColorStop(0.55, '#cfc6f0'); hg.addColorStop(1, '#8a7ec0');
+      g.fillStyle = hg;
+      g.beginPath(); g.moveTo(-5, -30); g.lineTo(5, -30); g.lineTo(11, -4); g.lineTo(-11, -4); g.closePath(); g.fill();
+      g.fillStyle = '#7dff9a'; g.fillRect(-1.6, -28, 3.2, 22);
+      g.fillStyle = '#f0c69c'; ell(g, 0, -35, 5.8, 5.8); g.fill();
+      /* hood with green trim */
+      g.fillStyle = '#e8e2ff'; g.beginPath(); g.arc(0, -36, 6.6, Math.PI, PI2); g.lineTo(7, -29); g.lineTo(-7, -29); g.closePath(); g.fill();
+      g.strokeStyle = '#4fd27a'; g.lineWidth = 1.8; g.beginPath(); g.arc(0, -36, 6.6, Math.PI, PI2); g.stroke();
+      /* staff with glowing emerald */
+      g.strokeStyle = '#6a5a44'; g.lineWidth = 2.6; g.beginPath(); g.moveTo(9, -6); g.lineTo(12, -42); g.stroke();
+      var gl = 0.65 + 0.35 * Math.sin(rt * 5 + e.id);
+      g.fillStyle = 'rgba(125,255,154,' + (0.35 * gl) + ')'; ell(g, 12.5, -45, 8.5, 8.5); g.fill();
+      g.fillStyle = 'rgba(190,255,205,' + (0.7 + 0.3 * gl) + ')'; ell(g, 12.5, -45, 4, 4); g.fill();
     } else if (e.boss) {
       var big = e.type === 'siege' ? 2.5 : 2.15;
       g.scale(big, big);
@@ -2941,6 +3480,22 @@ b { font-weight: 800; }
         g.strokeStyle = 'rgba(255,230,170,' + (alpha * 0.9) + ')'; g.lineWidth = 3; g.setLineDash([14, 12]); g.lineDashOffset = rt * 60;
         ell(g, tx, ty, rr2 * (0.35 + pr * 0.65), rr2 * 0.72 * (0.35 + pr * 0.65)); g.stroke();
         g.setLineDash([]);
+        g.restore();
+      } else if (t.kind === 'fuse') {
+        var eb = findEnemyById(S, t.enemyId);
+        var fx = eb ? eb.x : t.x, fy = eb ? eb.y : t.y;
+        var rr4 = t.r || 96;
+        var pulse = 0.5 + 0.5 * Math.sin(rt * 26);
+        g.save();
+        g.fillStyle = 'rgba(255,90,40,' + (0.10 + pr * 0.24 + pulse * 0.06) + ')';
+        ell(g, fx, fy, rr4 * (0.45 + 0.55 * pr), rr4 * 0.72 * (0.45 + 0.55 * pr)); g.fill();
+        g.strokeStyle = 'rgba(255,90,40,' + (0.55 + 0.45 * pulse) + ')'; g.lineWidth = 4.5;
+        ell(g, fx, fy, rr4, rr4 * 0.72); g.stroke();
+        g.strokeStyle = 'rgba(255,230,150,' + (0.5 + 0.5 * pulse) + ')'; g.lineWidth = 3; g.setLineDash([10, 9]); g.lineDashOffset = -rt * 80;
+        ell(g, fx, fy, rr4 * (1 - pr * 0.5), rr4 * 0.72 * (1 - pr * 0.5)); g.stroke(); g.setLineDash([]);
+        g.fillStyle = 'rgba(255,240,170,' + (0.7 + 0.3 * pulse) + ')';
+        g.font = 'bold 26px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+        g.fillText('!', fx, fy - 36 - Math.abs(Math.sin(rt * 18)) * 5);
         g.restore();
       } else if (t.kind === 'summon') {
         var e2 = findEnemyById(S, t.enemyId);
@@ -3141,10 +3696,20 @@ b { font-weight: 800; }
 
   /* ------------------------------------------------------------------ META */
   var BLESS_IDS = ['hp', 'atk', 'coin', 'start', 'tower', 'magnet'];
+  var ZERO_BLESS = { hp: 0, atk: 0, coin: 0, start: 0, tower: 0, magnet: 0 };
   var lastSpeed = 1;
   function freshBless() { var b = {}; for (var i = 0; i < BLESS_IDS.length; i++) b[BLESS_IDS[i]] = 0; return b; }
-  function freshChapters() { return { ch1: { bestWave: 0 }, ch2: { bestWave: 0 }, ch3: { bestWave: 0 } }; }
-  var META = { v: 2, bestWave: 0, totalKills: 0, crowns: 0, runs: 0, bless: freshBless(), lang: null, sound: true, chapter: 'ch1', chapters: freshChapters() };
+  function freshChapters() { return { ch1: { bestWave: 0 }, ch2: { bestWave: 0 }, ch3: { bestWave: 0 }, ch4: { bestWave: 0 } }; }
+  function todayStr() { return C.dateStr(0); }
+  function freshDaily(date) {
+    return { date: date || todayStr(), missions: C.DAILY_MISSIONS.map(function (m) { return { id: m.id, prog: 0, claimed: false }; }) };
+  }
+  function freshAttend() { return { lastDate: null, lastDay: 0, total: 0, cycle: 0 }; }
+  function freshExpedition(week) { return { week: week || '', bestWave: 0, runs: 0 }; }
+  var META = {
+    v: 3, bestWave: 0, totalKills: 0, crowns: 0, runs: 0, bless: freshBless(), lang: null, sound: true, chapter: 'ch1',
+    chapters: freshChapters(), daily: freshDaily(), attend: freshAttend(), expedition: freshExpedition(''), guideDone: false, retryBonus: false
+  };
 
   function isChapterUnlocked(id) {
     var def = null;
@@ -3183,7 +3748,37 @@ b { font-weight: 800; }
       if (!isChapterUnlocked(META.chapter)) META.chapter = 'ch1';
       META.lang = (m.lang === 'ko' || m.lang === 'en') ? m.lang : null;
       META.sound = m.sound !== false;
-      META.v = 2;
+      /* ---- v1.2.0 fields (missing in v1.0.0 / v1.1.0 saves -> safe defaults) ---- */
+      if (m.daily && typeof m.daily === 'object' && m.daily.date === todayStr() && Array.isArray(m.daily.missions)) {
+        var dd = freshDaily(todayStr());
+        for (var di = 0; di < dd.missions.length; di++) {
+          for (var dj = 0; dj < m.daily.missions.length; dj++) {
+            var sm = m.daily.missions[dj];
+            if (sm && sm.id === dd.missions[di].id) {
+              dd.missions[di].prog = Math.max(0, Number(sm.prog) || 0);
+              dd.missions[di].claimed = !!sm.claimed;
+            }
+          }
+        }
+        META.daily = dd;
+      } else META.daily = freshDaily(todayStr());
+      if (m.attend && typeof m.attend === 'object') {
+        META.attend = {
+          lastDate: (typeof m.attend.lastDate === 'string') ? m.attend.lastDate : null,
+          lastDay: clamp(m.attend.lastDay | 0, 0, 7),
+          total: Math.max(0, m.attend.total | 0),
+          cycle: Math.max(0, m.attend.cycle | 0)
+        };
+      } else META.attend = freshAttend();
+      var wkNow = C.weekKey();
+      if (m.expedition && typeof m.expedition === 'object' && m.expedition.week === wkNow) {
+        META.expedition = freshExpedition(wkNow);
+        META.expedition.bestWave = Math.max(0, m.expedition.bestWave | 0);
+        META.expedition.runs = Math.max(0, m.expedition.runs | 0);
+      } else META.expedition = freshExpedition(wkNow);
+      META.guideDone = !!m.guideDone;
+      META.retryBonus = !!m.retryBonus;
+      META.v = C.META_VERSION || 3;
     } catch (e) { /* corrupted or blocked storage → defaults */ }
   }
 
@@ -3195,6 +3790,11 @@ b { font-weight: 800; }
     META.bestWave = 0; META.totalKills = 0; META.crowns = 0; META.runs = 0;
     META.bless = freshBless();
     META.chapters = freshChapters();
+    META.daily = freshDaily(todayStr());
+    META.attend = freshAttend();
+    META.expedition = freshExpedition(C.weekKey());
+    META.guideDone = false; META.retryBonus = false;
+    C.expedition.active = false; C.expedition.info = null;
     META.chapter = 'ch1';
     C.chapter = 'ch1';
     saveMeta();
@@ -3223,18 +3823,155 @@ b { font-weight: 800; }
     return out;
   }
 
+  /* ------------------------------------------------- daily missions (v1.2) */
+  function ensureDaily() {
+    if (!META.daily || META.daily.date !== todayStr()) {
+      META.daily = freshDaily(todayStr());
+      return true;
+    }
+    return false;
+  }
+  function dailyInfo() {
+    if (ensureDaily()) saveMeta();
+    var out = [];
+    for (var i = 0; i < C.DAILY_MISSIONS.length; i++) {
+      var def = C.DAILY_MISSIONS[i], st = META.daily.missions[i] || { prog: 0, claimed: false };
+      var prog = Math.min(def.target, Math.floor(st.prog || 0));
+      out.push({ id: def.id, type: def.type, target: def.target, reward: def.reward, prog: prog, claimed: !!st.claimed, done: prog >= def.target, claimable: prog >= def.target && !st.claimed });
+    }
+    return { date: META.daily.date, missions: out, left: out.filter(function (m) { return !m.claimed; }).length, claimable: out.filter(function (m) { return m.claimable; }).length };
+  }
+  function dailyProgress(type, value) {
+    if (!S || S.phase === 'title') return;
+    if (ensureDaily()) saveMeta();
+    var changed = false;
+    for (var i = 0; i < C.DAILY_MISSIONS.length; i++) {
+      var def = C.DAILY_MISSIONS[i];
+      if (def.type !== type) continue;
+      var st = META.daily.missions[i];
+      if (!st || st.claimed) continue;
+      var prog;
+      if (type === 'boss') prog = Math.min(def.target, (st.prog || 0) + (value || 1));
+      else prog = Math.min(def.target, Math.max(st.prog || 0, value || 0));
+      if (prog > (st.prog || 0)) {
+        st.prog = prog; changed = true;
+        if (prog >= def.target) {
+          toast(C.t('missionDoneToast', { name: C.L(def.name) }));
+          C.audio.sfx.upgrade();
+          emit('missionDone', { id: def.id });
+        }
+      }
+    }
+    if (changed) { saveMeta(); emit('meta'); }
+  }
+  function claimMission(id) {
+    if (ensureDaily()) saveMeta();
+    for (var i = 0; i < C.DAILY_MISSIONS.length; i++) {
+      var def = C.DAILY_MISSIONS[i];
+      if (def.id !== id) continue;
+      var st = META.daily.missions[i];
+      if (!st || st.claimed || (st.prog || 0) < def.target) { C.audio.sfx.deny(); return false; }
+      st.claimed = true; st.prog = def.target;
+      META.crowns += def.reward;
+      saveMeta();
+      C.audio.sfx.adReward();
+      toast(C.t('dailyClaimedToast', { n: def.reward }));
+      emit('meta'); emit('daily');
+      return true;
+    }
+    return false;
+  }
+
+  /* ------------------------------------------------ 7-day attendance (v1.2) */
+  function attendInfo() {
+    var today = todayStr(), a = META.attend;
+    var claimedToday = a.lastDate === today;
+    var cont = !!(a.lastDate && a.lastDay >= 1 && (C.dayNum(today) - C.dayNum(a.lastDate) === 1));
+    var nextDay, carry;
+    if (claimedToday) { nextDay = a.lastDay; carry = a.lastDay; }
+    else if (cont && a.lastDay < 7) { nextDay = a.lastDay + 1; carry = a.lastDay; }
+    else { nextDay = 1; carry = 0; }          /* streak broken or a fresh cycle after day 7 */
+    var done = [false, false, false, false, false, false, false];
+    for (var i = 0; i < carry; i++) done[i] = true;
+    return {
+      claimedToday: claimedToday, nextDay: nextDay, lastDay: a.lastDay, total: a.total, cycle: a.cycle,
+      reward: C.ATTEND_REWARDS[nextDay - 1], rewards: C.ATTEND_REWARDS, done: done, claimable: !claimedToday
+    };
+  }
+  function claimAttendance(mult) {
+    var info = attendInfo();
+    if (info.claimedToday) { C.audio.sfx.deny(); toast(C.t('attendAlready')); return false; }
+    var day = info.nextDay;
+    var reward = C.ATTEND_REWARDS[day - 1] * (mult === 2 ? 2 : 1);
+    META.attend.lastDate = todayStr();
+    META.attend.lastDay = day;
+    META.attend.total = (META.attend.total | 0) + 1;
+    if (day === 7) META.attend.cycle = (META.attend.cycle | 0) + 1;
+    META.crowns += reward;
+    saveMeta();
+    C.audio.sfx.adReward();
+    if (mult === 2) toast(C.t('toastAttend2x', { n: reward }));
+    else toast(C.t('attendClaimedToast', { n: day, r: reward }));
+    emit('meta'); emit('daily'); emit('attend', { day: day, reward: reward, mult: mult === 2 ? 2 : 1 });
+    return { day: day, reward: reward };
+  }
+
+  /* ----------------------------------------- Royal Expedition (v1.2, weekly) */
+  function expInfo() {
+    var info = C.expeditionFor(new Date());
+    if (!META.expedition || META.expedition.week !== info.week) META.expedition = freshExpedition(info.week);
+    info.bestWave = META.expedition.bestWave;
+    info.runs = META.expedition.runs;
+    info.conds = info.conds.map(function (cid) {
+      for (var i = 0; i < C.EXP_CONDITIONS.length; i++) if (C.EXP_CONDITIONS[i].id === cid) return C.EXP_CONDITIONS[i];
+      return null;
+    }).filter(Boolean);
+    return info;
+  }
+  function startExpedition() {
+    var info = expInfo();
+    C.expedition.active = true;
+    C.expedition.info = info;
+    META.expedition.runs = (META.expedition.runs | 0) + 1;
+    saveMeta();
+    startRun();
+    toast(C.t('expJoinToast'));
+    return info;
+  }
+  function exitExpedition() {
+    if (!C.expedition.active) return false;
+    C.expedition.active = false; C.expedition.info = null;
+    if (S) makeRun('title');
+    emit('meta'); emit('chapter', { id: C.chapter });
+    return true;
+  }
+  function expRecord(wave) {
+    if (!S || S.mode !== 'expedition') return false;
+    var info = C.expedition.info;
+    if (!info) return false;
+    if (!META.expedition || META.expedition.week !== info.week) META.expedition = freshExpedition(info.week);
+    var best = META.expedition.bestWave | 0;
+    if (wave > best) { META.expedition.bestWave = wave; saveMeta(); emit('meta'); return true; }
+    return false;
+  }
+
   /* ---------------------------------------------------------------- STATE  */
   var S = null;
 
   function makeRun(phase) {
-    var b = META.bless;
-    var maxHp = 100 + b.hp * 12;
+    var exp = (C.expedition.active && C.expedition.info) ? C.expedition.info : null;
+    var b = exp ? ZERO_BLESS : META.bless;
+    var chMod = exp ? exp.mod : ((C.chapterDef(C.chapter || 'ch1').mod) || {});
+    var maxHp = Math.max(40, 100 + (b.hp || 0) * 12 + (chMod.castleHp || 0));
     S = {
       phase: phase || 'title',
+      mode: exp ? 'expedition' : 'campaign',
       time: 0, paused: false, frozen: false, userPaused: false, speed: lastSpeed,
-      chapterId: C.chapter || 'ch1',
+      chapterId: exp ? 'ch1' : (C.chapter || 'ch1'),
       wave: 0, prepT: 0, prepTotal: 3, spawnT: 0,
-      coins: (b.start || 0) * 6, coinsRun: 0,
+      coins: (b.start || 0) * 6 + (exp ? exp.startCoins : 0), coinsRun: 0,
+      crownsRun: 0, crownsDoubled: false, retryBonus: 0, fuseToastT: -99,
+      guide: { active: false, step: 0, moved: 0, firstBuildT: null, finishT: null, completed: false },
       castleHp: maxHp, castleMaxHp: maxHp, castleFlash: 0,
       kills: 0, crits: 0,
       hero: { x: 300, y: 1176, facing: 1, walkT: 0, moving: false, atkCd: 0, meleeCd: 0, lungeT: 0, spearCd: 0, stepT: 0 },
@@ -3255,19 +3992,35 @@ b { font-weight: 800; }
   }
 
   /* ---------------------------------------------------------- derived stats */
-  function heroDmg() { return (14 + META.bless.atk * 2) * (1 + S.up.might * 0.25) * (S.buffs.atk2T > 0 ? 2 : 1); }
+  function effBless() { return (C.expedition.active && C.expedition.info) ? ZERO_BLESS : META.bless; }
+  function heroDmg() { return (14 + effBless().atk * 2) * (1 + S.up.might * 0.25) * (S.buffs.atk2T > 0 ? 2 : 1); }
   function heroRate() { return 1 + S.up.fury * 0.22; }
   function heroSpeed() { return 168 * (1 + S.up.steed * 0.12); }
-  function magnetR() { return 105 * (1 + S.up.magnet * 0.35) * (1 + (META.bless.magnet || 0) * 0.10); }
-  function coinMul() { return (1 + S.up.greed * 0.25) * (1 + META.bless.coin * 0.08) * ((C.chapterDef(S.chapterId).mod || {}).coinMul || 1); }
-  function towerRateMul() { return (1 + S.up.volley * 0.18) * (1 + (META.bless.tower || 0) * 0.06); }
+  function magnetR() { return 105 * (1 + S.up.magnet * 0.35) * (1 + (effBless().magnet || 0) * 0.10); }
+  function coinMul() { return (1 + S.up.greed * 0.25) * (1 + effBless().coin * 0.08) * ((C.currentMod().coinMul) || 1); }
+  function towerRateMul() { return (1 + S.up.volley * 0.18) * (1 + (effBless().tower || 0) * 0.06); }
   function towerDmgMul() { return 1 + S.up.forged * 0.20; }
 
   /* ------------------------------------------------------------ run control */
   function startRun() {
+    var exp = !!(C.expedition.active && C.expedition.info);
     makeRun('prep');
     S.wave = 1;
-    startPrep(3.6);
+    ensureDaily();
+    var firstEver = !exp && !META.guideDone;
+    if (firstEver) {
+      /* first-run guide: starter purse so the first tower can be raised within 15s */
+      S.guide.active = true; S.guide.step = 0;
+      S.coins += C.GUIDE_GIFT;
+    }
+    if (META.retryBonus) {
+      META.retryBonus = false;
+      S.retryBonus = C.RETRY_BONUS;
+      S.coins += C.RETRY_BONUS;
+      saveMeta();
+    }
+    if (firstEver) emit('gateIntro', { sec: 1.2 });
+    startPrep(firstEver ? 4.8 : 3.6);
     emit('runStart');
     emit('meta');
   }
@@ -3305,19 +4058,25 @@ b { font-weight: 800; }
     S.userPaused = false;
     var ch = C.chapterDef(S.chapterId);
     var baseBonus = 1 + (S.wave % 5 === 0 ? 4 : 0);
-    var bonus = Math.max(1, Math.round(baseBonus * ((ch.mod && ch.mod.crownMul) || 1)));
+    var bonus = Math.max(1, Math.round(baseBonus * ((C.currentMod().crownMul) || 1)));
     META.crowns += bonus;
-    if (S.wave > META.bestWave) META.bestWave = S.wave;
-    var cp = META.chapters[S.chapterId];
-    var prevBest = cp ? cp.bestWave : 0;
-    if (cp && S.wave > cp.bestWave) cp.bestWave = S.wave;
-    /* announce chapter unlocks on milestone clearing */
-    for (var i = 0; i < C.CHAPTERS.length; i++) {
-      var cd = C.CHAPTERS[i];
-      if (cd.unlock && cd.unlock.chapter === S.chapterId && prevBest < cd.unlock.wave && S.wave >= cd.unlock.wave) {
-        emit('unlock', { id: cd.id });
+    S.crownsRun += bonus;
+    if (S.mode !== 'expedition') {
+      if (S.wave > META.bestWave) META.bestWave = S.wave;
+      var cp = META.chapters[S.chapterId];
+      var prevBest = cp ? cp.bestWave : 0;
+      if (cp && S.wave > cp.bestWave) cp.bestWave = S.wave;
+      /* announce chapter unlocks on milestone clearing */
+      for (var i = 0; i < C.CHAPTERS.length; i++) {
+        var cd = C.CHAPTERS[i];
+        if (cd.unlock && cd.unlock.chapter === S.chapterId && prevBest < cd.unlock.wave && S.wave >= cd.unlock.wave) {
+          emit('unlock', { id: cd.id });
+        }
       }
     }
+    if (S.mode === 'expedition') expRecord(S.wave);
+    dailyProgress('wave', S.wave);
+    dailyProgress('coins', S.coinsRun);
     saveMeta();
     S.cardChoices = rollCards();
     S.cardsCleared++;
@@ -3365,7 +4124,7 @@ b { font-weight: 800; }
     } else if (id === 'rally') {
       S.castleHp = Math.min(S.castleMaxHp, S.castleHp + Math.round(S.castleMaxHp * 0.25));
     } else if (id === 'treasury') {
-      META.crowns += 12; saveMeta();
+      META.crowns += 12; S.crownsRun += 12; saveMeta();
     } else if (id === 'bounty') {
       S.coins += 15;
     }
@@ -3384,6 +4143,13 @@ b { font-weight: 800; }
     S.userPaused = false;
     META.totalKills += S.kills;
     META.runs += 1;
+    META.retryBonus = true;                 /* one-shot coin bonus for the next run */
+    dailyProgress('coins', S.coinsRun);
+    dailyProgress('wave', S.wave);
+    if (S.mode === 'expedition') {
+      var isNew = expRecord(S.wave);
+      emit('expedition', { wave: S.wave, best: META.expedition.bestWave, isNew: isNew });
+    }
     saveMeta();
     C.audio.sfx.defeat();
     emit('defeat', { wave: S.wave });
@@ -3395,7 +4161,7 @@ b { font-weight: 800; }
     S.castleHp = Math.max(1, Math.ceil(S.castleMaxHp * 0.5));
     S.phase = 'battle';
     var list = S.enemies.slice();
-    for (var i = 0; i < list.length; i++) { if (!list[i].dead) killEnemy(list[i], { noSound: i > 0 }); }
+    for (var i = 0; i < list.length; i++) { if (!list[i].dead) killEnemy(list[i], { noSound: i > 0, noCredit: true }); }
     S.enemies = [];
     S.rings.push({ x: C.CASTLE.x, y: C.CASTLE.y - 24, r: 20, rMax: 560, life: 0.75, maxLife: 0.75, color: '#ffe27a', lw: 16 });
     S.shake = 14; S.flash = 0.6;
@@ -3434,6 +4200,15 @@ b { font-weight: 800; }
       toast(C.t('toastCoins'));
     } else if (slot === 'revive') {
       if (doRevive()) C.audio.sfx.adReward();
+    } else if (slot === 'crowns2x') {
+      if (S.phase !== 'defeat' || S.crownsDoubled || S.crownsRun <= 0) return;
+      var extra = S.crownsRun;
+      META.crowns += extra; S.crownsDoubled = true; saveMeta();
+      C.audio.sfx.adReward();
+      toast(C.t('toastCrowns2x', { n: extra }));
+      emit('meta'); emit('crownsDoubled', { extra: extra });
+    } else if (slot === 'attend2x') {
+      claimAttendance(2);
     }
   }
 
@@ -3442,7 +4217,7 @@ b { font-weight: 800; }
     provider: 'local',
     busy: false,
     mockDur: 1.5,
-    placements: { atk2: 'atk2', coindrop: 'coindrop', revive: 'revive' },
+    placements: { atk2: 'atk2', coindrop: 'coindrop', revive: 'revive', crowns2x: 'crowns2x', attend2x: 'attend2x' },
     _timer: null,
 
     hasBridge: function () {
@@ -3503,9 +4278,13 @@ b { font-weight: 800; }
 
   function requestReward(slot) {
     if (!S || AD.busy) return false;
-    if (S.phase === 'title') return false;
+    if (slot === 'attend2x') {
+      /* daily attendance 2x: can be requested from the Daily modal in any phase */
+      if (attendInfo().claimedToday) { toast(C.t('attendAlready')); C.audio.sfx.deny(); return false; }
+    } else if (S.phase === 'title') return false;
     if (slot === 'revive' && (S.phase !== 'defeat' || S.reviveUsed)) return false;
     if ((slot === 'atk2' || slot === 'coindrop') && S.phase === 'defeat') return false;
+    if (slot === 'crowns2x' && (S.phase !== 'defeat' || S.crownsDoubled || S.crownsRun <= 0)) return false;
     var okGo = AD.show(slot, function (res) {
       if (res && res.ok) { grantReward(slot); emit('meta'); }
       else if (res && res.code === 'closed') toast(C.t('toastAdClosed'));
@@ -3552,6 +4331,7 @@ b { font-weight: 800; }
     if (S.shake > 0) S.shake = Math.max(0, S.shake - dt * 26);
     if (S.flash > 0) S.flash = Math.max(0, S.flash - dt * 2.4);
     if (S.hintT > 0) S.hintT = Math.max(0, S.hintT - dt);
+    updateGuide();
 
     if (S.phase === 'prep') {
       updateHero(dt);
@@ -3576,6 +4356,27 @@ b { font-weight: 800; }
       updateFx(dt);
       checkWaveEnd();
     }
+  }
+
+  /* -------------------------------------------------- first-run guide (v1.2) */
+  function updateGuide() {
+    var G = S.guide;
+    if (!G || !G.active) return;
+    if (G.step === 0 && G.moved >= 60) { G.step = 1; C.audio.sfx.click(); emit('guide', { step: 1 }); }
+    if (S.wave >= 4) finishGuide(false);
+  }
+  function finishGuide(completed) {
+    var G = S.guide;
+    if (!G || !G.active) return;
+    G.active = false; G.step = 3; G.finishT = S.time; G.completed = !!completed;
+    if (!META.guideDone) {
+      META.guideDone = true;
+      if (completed) { META.crowns += C.GUIDE_DONE_CROWNS; S.crownsRun += C.GUIDE_DONE_CROWNS; }
+      saveMeta();
+    }
+    if (completed) { toast(C.t('guideDone', { n: C.GUIDE_DONE_CROWNS })); C.audio.sfx.upgrade(); }
+    emit('guide', { step: 3, done: true, completed: !!completed });
+    emit('meta');
   }
 
   /* ------------------------------------------------------------------ hero */
@@ -3612,6 +4413,7 @@ b { font-weight: 800; }
       h.x += dx * sp * dt;
       h.y += dy * sp * dt;
       h.moving = true; h.walkT += dt * (0.8 + mag * 0.6);
+      if (S.guide && S.guide.active && S.guide.step === 0) S.guide.moved += sp * Math.min(1, mag) * dt;
       if (Math.abs(dx) > 0.2) h.facing = dx < 0 ? -1 : 1;
     } else {
       h.moving = false;
@@ -3702,6 +4504,10 @@ b { font-weight: 800; }
     S.shake = Math.max(S.shake, 4);
     C.audio.sfx.build();
     emit('build', { tower: t });
+    if (S.guide && S.guide.active) {
+      if (S.guide.firstBuildT === null) S.guide.firstBuildT = S.time;
+      if (S.guide.step <= 1) { S.guide.step = 2; emit('guide', { step: 2 }); }
+    }
     return t;
   }
 
@@ -3719,6 +4525,7 @@ b { font-weight: 800; }
     S.shake = Math.max(S.shake, 3.5);
     C.audio.sfx.upgrade();
     emit('upgrade', { tower: t });
+    if (S.guide && S.guide.active) finishGuide(true);
   }
 
   /* ----------------------------------------------------------------- towers */
@@ -3930,12 +4737,13 @@ b { font-weight: 800; }
 
   function spawnEnemy(type) {
     var def = C.ENEMIES[type];
-    var ch = C.chapterDef(S.chapterId);
-    var mod = ch.mod || {};
+    var mod = C.currentMod();
     var hp = Math.round(def.hp * S.waveHpMul);
     if (type === 'siege') hp = Math.round(def.hp * S.waveHpMul * 1.35);
     var armor = def.armor || 0;
     if (def.boss && mod.bossHp) hp = Math.round(hp * mod.bossHp);
+    /* v1.2.0 — chapter 1 first-boss relief (campaign only, not Royal Expedition) */
+    if (def.boss && S.chapterId === 'ch1' && S.mode !== 'expedition') hp = Math.round(hp * C.CH1_BOSS_RELIEF);
     if (type === 'shield' && mod.armorHp) { hp = Math.round(hp * mod.armorHp); armor = Math.min(0.6, armor + (mod.armorAdd || 0)); }
     var pattern = def.boss ? C.bossPattern(S.wave) : null;
     var e = {
@@ -3943,7 +4751,8 @@ b { font-weight: 800; }
       dist: 0, lane: def.boss ? rnd(-6, 6) : rnd(-15, 15), speed: def.speed * S.waveSpdMul * rnd(0.94, 1.08),
       hp: hp, maxHp: hp, slowT: 0, slowMul: 1, stunT: 0, hitT: 0, dead: false, critFx: 0,
       x: 0, y: 0, t: rnd(0, 10), bobPhase: rnd(0, 6.28), radius: def.radius, boss: !!def.boss, slowFx: 0,
-      pattern: pattern, abilCd: 3.4 + rnd(0, 1.2), teleT: 0, teleKind: null, dashT: 0, summoned: 0
+      pattern: pattern, abilCd: 3.4 + rnd(0, 1.2), teleT: 0, teleKind: null, dashT: 0, summoned: 0,
+      fuseT: 0, fuseMax: 0, healCd: 1.0 + rnd(0, 1.4), healFx: 0
     };
     var p = C.pathAt(0);
     e.x = p.x; e.y = p.y;
@@ -4034,6 +4843,73 @@ b { font-weight: 800; }
     }
   }
 
+  /* ------------------------------- v1.2.0 Bomber & Healing Priest behaviour */
+  function startFuse(e) {
+    var def = e.def;
+    e.fuseT = def.fuse || 0.9;
+    e.fuseMax = e.fuseT;
+    S.telegraphs.push({ kind: 'fuse', enemyId: e.id, x: e.x, y: e.y, r: def.explodeR || 96, dur: e.fuseT, maxDur: e.fuseT });
+    C.audio.sfx.warn();
+    if (S.time - (S.fuseToastT === undefined ? -99 : S.fuseToastT) > 4) { S.fuseToastT = S.time; toast(C.t('bomberWarn')); }
+    emit('fuse', { enemy: e });
+  }
+
+  function detonateBomber(e) {
+    if (e.dead) return;
+    var def = e.def, R = def.explodeR || 96;
+    e.fuseT = 0;
+    for (var t = S.telegraphs.length - 1; t >= 0; t--) if (S.telegraphs[t].enemyId === e.id) S.telegraphs.splice(t, 1);
+    S.rings.push({ x: e.x, y: e.y, r: 10, rMax: R * 1.3, life: 0.42, maxLife: 0.42, color: '#ff7a3c', lw: 12 });
+    S.rings.push({ x: e.x, y: e.y, r: 6, rMax: R * 0.8, life: 0.3, maxLife: 0.3, color: '#ffe9a8', lw: 6 });
+    for (var i = 0; i < 16; i++) {
+      var a = rnd(0, Math.PI * 2), sp = rnd(40, 180);
+      S.parts.push({ x: e.x, y: e.y, z: rnd(4, 20), vx: Math.cos(a) * sp, vy: Math.sin(a) * sp * 0.6, vz: rnd(50, 150), g: 250, life: rnd(0.25, 0.55), maxLife: 0.55, size: rnd(3, 8), color: i % 2 ? '#ff7a3c' : '#ffe27a', kind: 'spark' });
+    }
+    S.shake = Math.max(S.shake, 9);
+    C.audio.sfx.explode();
+    var stunned = 0;
+    for (var j = 0; j < S.towers.length; j++) {
+      var tw = S.towers[j];
+      if (dist(tw.x, tw.y, e.x, e.y) <= R + 12) {
+        tw.stunT = Math.max(tw.stunT || 0, def.stun || 2.0);
+        stunned++;
+        S.floats.push({ x: tw.x, y: tw.y - 70, text: 'STUN', color: '#ffb347', life: 0.9, maxLife: 0.9, size: 18, vy: -40 });
+      }
+    }
+    var atGate = e.dist >= C.PATH_LEN - 60;
+    if (atGate) {
+      S.castleHp = Math.max(0, S.castleHp - def.dmg);
+      S.castleFlash = 0.4; S.shake = Math.max(S.shake, 10);
+      S.floats.push({ x: C.CASTLE.x + rnd(-70, 70), y: C.CASTLE.y - 40, text: '-' + def.dmg, color: '#ff6b5a', life: 1.0, maxLife: 1.0, size: 24, vy: -56 });
+      C.audio.sfx.castleHit();
+    }
+    emit('bomberBoom', { stunned: stunned, atGate: atGate });
+    killEnemy(e, { half: true, noSound: true });
+    if (S.castleHp <= 0) onDefeat();
+  }
+
+  function updateHealer(e, dt) {
+    var def = e.def;
+    if (e.healFx > 0) e.healFx -= dt;
+    e.healCd -= dt;
+    if (e.healCd > 0) return;
+    e.healCd = def.healCd || 2.8;
+    var R = def.healR || 130;
+    var list = enemiesInRadius(e.x, e.y, R);
+    var healed = 0;
+    for (var i = 0; i < list.length; i++) {
+      var o = list[i];
+      if (o === e || o.dead || o.hp >= o.maxHp) continue;
+      var amt = Math.max(2, Math.round(o.maxHp * (def.heal || 0.10) * (o.boss ? 0.5 : 1)));
+      o.hp = Math.min(o.maxHp, o.hp + amt);
+      healed++;
+      if (S.floats.length < 40) S.floats.push({ x: o.x + rnd(-8, 8), y: o.y - (o.boss ? 80 : 40), text: '+' + amt, color: '#7dff9a', life: 0.6, maxLife: 0.6, size: 14, vy: -48 });
+    }
+    S.rings.push({ x: e.x, y: e.y, r: 10, rMax: R, life: 0.5, maxLife: 0.5, color: '#7dff9a', lw: 5 });
+    e.healFx = 0.5;
+    if (healed > 0) { C.audio.sfx.heal(); emit('heal', { healed: healed }); }
+  }
+
   function updateEnemies(dt) {
     for (var i = S.enemies.length - 1; i >= 0; i--) {
       var e = S.enemies[i];
@@ -4042,8 +4918,26 @@ b { font-weight: 800; }
       if (e.critFx > 0) e.critFx -= dt;
       if (e.slowT > 0) { e.slowT -= dt; if (e.slowT <= 0) e.slowMul = 1; }
       if (e.boss && e.pattern) updateBossAbility(e, dt);
+      var fused = false;
+      if (e.type === 'bomber') {
+        if (e.fuseT > 0) {
+          e.fuseT -= dt;
+          if (e.fuseT <= 0) { detonateBomber(e); if (S.phase !== 'battle') return; continue; }
+          fused = true;
+        } else if (e.stunT <= 0) {
+          /* light the fuse when close to a tower or at the gate */
+          var nearT = false;
+          for (var ti = 0; ti < S.towers.length; ti++) {
+            var tw0 = S.towers[ti];
+            if (tw0.riseT >= 1 && dist(e.x, e.y, tw0.x, tw0.y) < (e.def.fuseDist || 122)) { nearT = true; break; }
+          }
+          if (nearT || e.dist >= C.PATH_LEN - 46) startFuse(e);
+        }
+      } else if (e.type === 'healer' && e.stunT <= 0) {
+        updateHealer(e, dt);
+      }
       if (e.stunT > 0) e.stunT -= dt;
-      else if (!(e.teleT > 0)) {
+      else if (!(e.teleT > 0) && !fused) {
         var dashMul = e.dashT > 0 ? 4.6 : 1;
         e.dist += e.speed * e.slowMul * dashMul * dt;
       }
@@ -4103,15 +4997,17 @@ b { font-weight: 800; }
     e.dead = true;
     S.kills++;
     var def = e.def;
-    /* coin shower */
+    /* coin shower (guide run: coins home straight to the hero so the first tower lands fast) */
+    var homing = !!(S.guide && S.guide.active);
     var count = def.coin;
+    if (opt.half) count = Math.max(1, Math.ceil(count / 2));
     var cx = e.x, cy = e.y;
     for (var i = 0; i < count; i++) {
       var a = rnd(0, Math.PI * 2), sp = rnd(26, 96) * (def.boss ? 1.7 : 1);
       S.drops.push({
         x: cx + rnd(-6, 6), y: cy + rnd(-4, 4), z: rnd(6, 18),
         vx: Math.cos(a) * sp, vy: Math.sin(a) * sp * 0.72, vz: rnd(90, 175) + (def.boss ? 60 : 0),
-        spin: rnd(0, 6.28), v: 1, state: 0, age: 0
+        spin: rnd(0, 6.28), v: 1, state: homing ? 1 : 0, age: 0
       });
     }
     /* death burst */
@@ -4126,6 +5022,7 @@ b { font-weight: 800; }
       S.shake = Math.max(S.shake, 12);
       if (S.boss === e) S.boss = null;
       C.audio.sfx.bossDie();
+      if (!opt.noCredit) dailyProgress('boss', 1);
       emit('bossDead', { enemy: e });
     } else if (!opt.noSound) {
       C.audio.sfx.enemyDie();
@@ -4237,6 +5134,7 @@ b { font-weight: 800; }
     C.chapter = META.chapter || 'ch1';
     makeRun('title');
     C.lang = META.lang || 'en';
+    ensureDaily();
   }
 
   function advance(sec) {
@@ -4259,6 +5157,9 @@ b { font-weight: 800; }
     requestReward: requestReward, grantReward: grantReward, doRevive: doRevive,
     buyBlessing: buyBlessing, selectChapter: selectChapter, chapterInfo: chapterInfo, isChapterUnlocked: isChapterUnlocked,
     setUserPaused: setUserPaused, togglePause: togglePause, setSpeed: setSpeed,
+    dailyInfo: dailyInfo, claimMission: claimMission, dailyProgress: dailyProgress,
+    attendInfo: attendInfo, claimAttendance: claimAttendance,
+    expInfo: expInfo, startExpedition: startExpedition, exitExpedition: exitExpedition,
     AD: AD,
     stats: { heroDmg: heroDmg, heroRate: heroRate, heroSpeed: heroSpeed, magnetR: magnetR, coinMul: coinMul, towerRateMul: towerRateMul, towerDmgMul: towerDmgMul },
     toast: toast
@@ -4285,6 +5186,10 @@ b { font-weight: 800; }
         heroDmg: heroDmg(), magnetR: magnetR(), towerRateMul: towerRateMul(), coinMul: coinMul(),
         chapter: S.chapterId, chapterNow: C.chapter, chapters: chapterInfo(),
         speed: S.speed, userPaused: S.userPaused, rerollLeft: S.rerollLeft, rerolls: S.rerolls,
+        mode: S.mode, crownsRun: S.crownsRun, crownsDoubled: S.crownsDoubled, retryBonus: S.retryBonus,
+        guide: { active: S.guide.active, step: S.guide.step, moved: Math.round(S.guide.moved), firstBuildT: S.guide.firstBuildT, finishT: S.guide.finishT, completed: S.guide.completed },
+        expActive: !!C.expedition.active, expBest: META.expedition ? META.expedition.bestWave : 0, expWeek: META.expedition ? META.expedition.week : '',
+        guideDone: !!META.guideDone, retryPending: !!META.retryBonus,
         telegraphs: S.telegraphs.map(function (t) { return { kind: t.kind, dur: t.dur, r: t.r }; }),
         castleStage: C.castleStage(S.castleMaxHp > 0 ? S.castleHp / S.castleMaxHp : 1), crits: S.crits,
         towersDetail: S.towers.map(function (t) { return { id: t.id, type: t.type, level: t.level, stunT: t.stunT || 0, riseT: t.riseT } })
@@ -4322,6 +5227,21 @@ b { font-weight: 800; }
     togglePause: function () { return togglePause(); },
     saveNow: function () { saveMeta(); return true; },
     setChapterUnlockedForQA: function (id, best) { if (META.chapters[id]) { META.chapters[id].bestWave = Math.max(0, best | 0); saveMeta(); emit('meta'); } return true; },
+    daily: function () { return dailyInfo(); },
+    claimMission: function (id) { return claimMission(id); },
+    attend: function () { return attendInfo(); },
+    claimAttendance: function (mult) { return claimAttendance(mult); },
+    expedition: function () { var i = expInfo(); return { week: i.week, seed: i.seed, startCoins: i.startCoins, conds: i.conds.map(function (c) { return c.id; }), mod: JSON.parse(JSON.stringify(i.mod)), bestWave: i.bestWave, runs: i.runs }; },
+    startExpedition: function () { var i = startExpedition(); return { week: i.week, seed: i.seed, phase: S.phase, mode: S.mode }; },
+    exitExpedition: function () { return exitExpedition(); },
+    setRetryBonus: function (b) { META.retryBonus = !!b; saveMeta(); return META.retryBonus; },
+    setGuideDone: function (b) { META.guideDone = !!b; saveMeta(); return META.guideDone; },
+    setDaily: function (date, missions) {
+      META.daily = { date: date, missions: C.DAILY_MISSIONS.map(function (m, i) { var s = (missions && missions[i]) || {}; return { id: m.id, prog: s.prog || 0, claimed: !!s.claimed }; }) };
+      saveMeta(); emit('meta'); return META.daily;
+    },
+    setAttend: function (lastDate, lastDay) { META.attend = { lastDate: lastDate || null, lastDay: lastDay | 0, total: META.attend.total | 0, cycle: META.attend.cycle | 0 }; saveMeta(); emit('meta'); return META.attend; },
+    dateStr: function (offset) { return C.dateStr(offset); },
     castle: C.CASTLE
   };
 
@@ -4342,9 +5262,10 @@ b { font-weight: 800; }
   var $ = function (id) { return document.getElementById(id); };
 
   var d = {};
-  var ui = { modal: null, resetArmed: 0, adActive: false, adT0: 0, adDur: 1500, adSlot: null };
+  var ui = { modal: null, resetArmed: 0, adActive: false, adT0: 0, adDur: 1500, adSlot: null, gateHold: false };
   var upd = { available: false, latest: null, notes: null, source: null, busy: false, mode: null };
-  var lastHud = { wave: -1, coins: -1, hp: -1, maxhp: -1, crowns: -1, bossKey: '', buffSec: -1, prepSec: -1, hint: null, dim: null, pulse: null, lowCls: '', title: null, ctrlKey: '', ctrlHide: null };
+  var lastHud = { wave: -1, coins: -1, hp: -1, maxhp: -1, crowns: -1, bossKey: '', buffSec: -1, prepSec: -1, hint: null, dim: null, pulse: null, lowCls: '', title: null, ctrlKey: '', ctrlHide: null, exp: null, expTxt: '', guide: null, guideStep: -1 };
+  var gateTimer = 0;
   var VER = C.APP_VERSION || C.VERSION || '1.0.0';
   var bumpTimer = 0;
   var keys = { up: false, down: false, left: false, right: false };
@@ -4471,6 +5392,21 @@ b { font-weight: 800; }
     setText('blessSub', C.t('blessSub'));
     setText('adTitle', C.t('adTitle'));
     setText('btnGo', C.t('startNow'));
+    /* ---- v1.2.0 labels ---- */
+    setText('dailyLbl', C.t('daily'));
+    setText('expLbl', C.t('expChip'));
+    setText('dailyTitle', C.t('dailyTitle'));
+    setText('dailySub', C.t('dailySub'));
+    setText('dailyMissionsLbl', C.t('dailyMissions'));
+    setText('attendTitle', C.t('attendTitle'));
+    setText('attendAdTxt', C.t('attendAd2x'));
+    setText('expTitle', C.t('expTitle'));
+    setText('expSub', C.t('expSub'));
+    setText('expStartTxt', C.t('expStart'));
+    setText('dCrownsLbl', C.t('crownsEarned'));
+    setText('adCrowns2xTxt', C.t('adCrowns2x'));
+    setText('expLeaveTxt', C.t('expLeave'));
+    setText('gateIntroTxt', C.t('gateIntro'));
     refreshSettings();
     refreshMeta();
     refreshChapterTag();
@@ -4478,6 +5414,8 @@ b { font-weight: 800; }
     if (!d.defeatOverlay.classList.contains('hidden')) fillDefeat();
     if (ui.modal === 'bless') buildBless();
     if (ui.modal === 'chapters') buildChapters();
+    if (ui.modal === 'daily') buildDaily();
+    if (ui.modal === 'expedition') buildExp();
     if (ui.modal === 'update' && upd.mode) openUpdateModal(upd.mode, upd.latest, true);
     lastHud.wave = -1; lastHud.buffSec = -1; lastHud.prepSec = -1; lastHud.bossKey = '@';
   }
@@ -4503,7 +5441,134 @@ b { font-weight: 800; }
     setText('crownVal', m.crowns);
     setText('crownTxt', m.crowns);
     setText('blessCrowns', m.crowns);
+    var dc = $('dailyCrowns'); if (dc) dc.textContent = m.crowns;
+    /* daily / attendance reminder dot */
+    var dot = $('dailyDot');
+    if (dot) {
+      var alert = false;
+      try { alert = E.dailyInfo().claimable > 0 || E.attendInfo().claimable; } catch (e) { alert = false; }
+      dot.classList.toggle('hidden', !alert);
+    }
     refreshChapterTag();
+  }
+
+  /* ------------------------------------------------- daily & attendance (v1.2) */
+  function buildDaily() {
+    var info = E.dailyInfo();
+    var a = E.attendInfo();
+    var body = $('dailyBody');
+    if (!body) return;
+    body.innerHTML = '';
+    info.missions.forEach(function (m) {
+      var def = null;
+      for (var i = 0; i < C.DAILY_MISSIONS.length; i++) if (C.DAILY_MISSIONS[i].id === m.id) def = C.DAILY_MISSIONS[i];
+      var row = document.createElement('div');
+      row.className = 'dRow' + (m.claimable ? ' ready' : '') + (m.claimed ? ' done' : '');
+      row.setAttribute('data-mission', m.id);
+      var ico = document.createElement('span'); ico.className = 'dIco'; ico.textContent = def.icon;
+      var txt = document.createElement('span'); txt.className = 'dTxt';
+      var nm = document.createElement('b'); nm.className = 'dName'; nm.textContent = C.L(def.name);
+      var bar = document.createElement('span'); bar.className = 'dBar';
+      var fill = document.createElement('i'); fill.style.width = Math.round(Math.min(1, m.prog / m.target) * 100) + '%';
+      bar.appendChild(fill);
+      var pg = document.createElement('span'); pg.className = 'dProg'; pg.textContent = m.prog + ' / ' + m.target;
+      txt.appendChild(nm); txt.appendChild(bar); txt.appendChild(pg);
+      var btn = document.createElement('button'); btn.type = 'button';
+      btn.className = 'miniBtn dClaim';
+      btn.setAttribute('data-claim', m.id);
+      btn.textContent = m.claimed ? C.t('dailyClaimed') : (m.claimable ? ('👑 ' + m.reward + ' ' + C.t('dailyClaim')) : ('👑 ' + m.reward));
+      btn.disabled = !m.claimable;
+      btn.addEventListener('click', function () { C.audio.sfx.click(); E.claimMission(m.id); });
+      row.appendChild(ico); row.appendChild(txt); row.appendChild(btn);
+      body.appendChild(row);
+    });
+    setText('dailyResetLbl', C.t('dailyReset', { n: info.left }));
+    var grid = $('attendGrid');
+    if (grid) {
+      grid.innerHTML = '';
+      for (var day = 1; day <= 7; day++) {
+        var cell = document.createElement('div');
+        var st = a.done[day - 1] ? 'done' : (day === a.nextDay ? 'today' : '');
+        cell.className = 'aCell' + (st ? ' ' + st : '') + (day === 7 ? ' jackpot' : '');
+        cell.setAttribute('data-day', day);
+        var dn = document.createElement('span'); dn.className = 'aDay'; dn.textContent = C.t('attendDay', { n: day });
+        var rw = document.createElement('b'); rw.className = 'aRew'; rw.textContent = '👑 ' + C.ATTEND_REWARDS[day - 1];
+        cell.appendChild(dn); cell.appendChild(rw);
+        grid.appendChild(cell);
+      }
+    }
+    setText('attendStreakLbl', C.t('attendStreak', { n: a.claimedToday ? a.lastDay : a.nextDay }));
+    var cb = $('btnAttendClaim');
+    if (cb) {
+      cb.disabled = !!a.claimedToday;
+      cb.textContent = a.claimedToday ? C.t('attendClaimed') : C.t('attendClaim', { n: a.nextDay, r: a.reward });
+      cb.classList.toggle('done', !!a.claimedToday);
+    }
+    var ab = $('btnAttendAd');
+    if (ab) ab.classList.toggle('hidden', !!a.claimedToday);
+    setText('dailyCrowns', E.meta().crowns);
+  }
+
+  /* --------------------------------------------------- royal expedition (v1.2) */
+  function buildExp() {
+    var info = E.expInfo();
+    var body = $('expBody');
+    if (!body) return;
+    body.innerHTML = '';
+    function row(ico, label, val) {
+      var r = document.createElement('div'); r.className = 'expRow';
+      var i = document.createElement('span'); i.className = 'expIco'; i.textContent = ico;
+      var t = document.createElement('span'); t.className = 'expTxt';
+      var l = document.createElement('span'); l.className = 'expLbl'; l.textContent = label;
+      var v = document.createElement('b'); v.className = 'expVal'; v.textContent = val;
+      t.appendChild(l); t.appendChild(v);
+      r.appendChild(i); r.appendChild(t); body.appendChild(r);
+    }
+    row('📅', C.t('expWeek'), info.week);
+    row('🎲', C.t('expSeed'), String(info.seed));
+    row('🪙', C.t('expStartCoins'), '+' + info.startCoins);
+    row('🏆', C.t('expBest'), C.t('waveShort', { n: info.bestWave }) + ' · ' + C.t('expRuns') + ' ' + info.runs);
+    var head = document.createElement('div'); head.className = 'expCondsHead'; head.textContent = C.t('expConditions');
+    body.appendChild(head);
+    info.conds.forEach(function (c) {
+      var r = document.createElement('div'); r.className = 'expCond'; r.setAttribute('data-cond', c.id);
+      var i = document.createElement('span'); i.className = 'expIco'; i.textContent = c.icon;
+      var t = document.createElement('span'); t.className = 'expTxt';
+      var n = document.createElement('b'); n.className = 'expVal'; n.textContent = C.L(c.name);
+      var s = document.createElement('span'); s.className = 'expLbl'; s.textContent = C.L(c.desc);
+      t.appendChild(n); t.appendChild(s);
+      r.appendChild(i); r.appendChild(t); body.appendChild(r);
+    });
+    var note = document.createElement('div'); note.className = 'expNote';
+    note.textContent = '⚠ ' + C.t('expNoBless') + ' · ' + C.t('expScore');
+    body.appendChild(note);
+  }
+
+  /* -------------------------------------------------------- guide tip (v1.2) */
+  function updateGuideTip() {
+    var S = E.state();
+    if (!S || !S.guide || !S.guide.active) { hideGuideTip(); return; }
+    var ic = '🕹️', txt = C.t('guideMove');
+    if (S.guide.step === 1) { ic = '🏹'; txt = C.t('guideBuild', { n: C.SLOTS[0].cost }); }
+    else if (S.guide.step >= 2) { ic = '⭐'; txt = C.t('guideUpgrade'); }
+    d.guideTip.classList.remove('hidden');
+    d.guideTip.setAttribute('data-step', String(S.guide.step));
+    setText('guideStepTxt', C.t('guideStep', { a: Math.min(3, S.guide.step + 1), b: 3 }));
+    setText('guideIco', ic);
+    setText('guideTxt', txt);
+  }
+  function hideGuideTip() { if (d.guideTip) d.guideTip.classList.add('hidden'); }
+  function showGateIntro() {
+    d.gateIntro.classList.remove('hidden');
+    d.gateIntro.classList.remove('show'); void d.gateIntro.offsetWidth; d.gateIntro.classList.add('show');
+    ui.gateHold = true;
+    clearTimeout(gateTimer);
+    gateTimer = setTimeout(function () {
+      ui.gateHold = false;
+      d.gateIntro.classList.add('hidden');
+      var S = E.state();
+      if (S && S.phase === 'prep' && S.wave === 1) showBanner(C.t('wave', { n: 1 }), C.t('getReady'), false);
+    }, 1200);
   }
 
   /* ------------------------------------------------------------- chapters */
@@ -4714,8 +5779,24 @@ b { font-weight: 800; }
     setText('dWave', S.wave);
     setText('dKills', S.kills);
     setText('dCoins', S.coinsRun);
+    setText('dCrowns', '👑 ' + S.crownsRun);
     var rv = $('btnRevive');
     rv.classList.toggle('hidden', S.reviveUsed);
+    /* v1.2.0 — defeat rewards: 2x crowns (optional ad), retry bonus, expedition best */
+    var cb = $('btnAdCrowns2x');
+    if (cb) {
+      cb.classList.toggle('hidden', S.crownsRun <= 0);
+      cb.disabled = !(S.crownsRun > 0 && !S.crownsDoubled);
+      cb.classList.toggle('done', !!S.crownsDoubled);
+      setText('adCrowns2xTxt', S.crownsDoubled ? C.t('crownsDoubled') : C.t('adCrowns2x'));
+    }
+    setText('retryHint', C.t('retryHint', { n: C.RETRY_BONUS }));
+    var isExp = S.mode === 'expedition';
+    var ex = $('btnExitExp'); if (ex) ex.classList.toggle('hidden', !isExp);
+    if (d.defeatExp) {
+      d.defeatExp.classList.toggle('hidden', !isExp);
+      if (isExp) setText('defeatExpLbl', C.t('expBestLine', { n: E.meta().expedition.bestWave }) + ' · ' + C.t('expScoreLine', { n: S.wave }));
+    }
   }
 
   /* --------------------------------------------------------------- blessings */
@@ -4762,9 +5843,13 @@ b { font-weight: 800; }
     $('blessModal').classList.toggle('hidden', name !== 'bless');
     $('chapterModal').classList.toggle('hidden', name !== 'chapters');
     $('updateModal').classList.toggle('hidden', name !== 'update');
+    $('dailyModal').classList.toggle('hidden', name !== 'daily');
+    $('expModal').classList.toggle('hidden', name !== 'expedition');
     if (name === 'bless') buildBless();
     if (name === 'chapters') buildChapters();
     if (name === 'settings') refreshSettings();
+    if (name === 'daily') buildDaily();
+    if (name === 'expedition') buildExp();
     syncPause();
     C.audio.sfx.click();
   }
@@ -4774,6 +5859,8 @@ b { font-weight: 800; }
     $('blessModal').classList.add('hidden');
     $('chapterModal').classList.add('hidden');
     $('updateModal').classList.add('hidden');
+    $('dailyModal').classList.add('hidden');
+    $('expModal').classList.add('hidden');
     ui.resetArmed = 0;
     syncPause();
   }
@@ -4783,7 +5870,7 @@ b { font-weight: 800; }
     ui.adActive = true; ui.adSlot = slot;
     ui.adT0 = (window.performance && performance.now) ? performance.now() : Date.now();
     ui.adDur = Math.max(300, dur * 1000);
-    setText('adTitle', slot === 'atk2' ? C.t('adAtk2Title') : (slot === 'coindrop' ? C.t('adCoinsTitle') : C.t('revive')));
+    setText('adTitle', slot === 'atk2' ? C.t('adAtk2Title') : (slot === 'coindrop' ? C.t('adCoinsTitle') : (slot === 'revive' ? C.t('revive') : (slot === 'crowns2x' ? C.t('adCrowns2xTitle') : C.t('adAttend2xTitle')))));
     $('adFill').style.width = '0%';
     $('adOverlay').classList.remove('hidden');
   }
@@ -4791,7 +5878,7 @@ b { font-weight: 800; }
     ui.adActive = false;
     $('adOverlay').classList.add('hidden');
   }
-  C.ui = { showAdOverlay: showAdOverlay, hideAdOverlay: hideAdOverlay, toast: toast, openModal: openModal, closeModal: closeModal };
+  C.ui = { showAdOverlay: showAdOverlay, hideAdOverlay: hideAdOverlay, toast: toast, openModal: openModal, closeModal: closeModal, setLang: setLang, refreshMeta: refreshMeta };
 
   /* -------------------------------------------------------------------- HUD */
   function syncHud() {
@@ -4846,7 +5933,7 @@ b { font-weight: 800; }
       if (lastHud.prepSec !== ps) { lastHud.prepSec = ps; d.prepTxt.textContent = C.t('prepStart', { s: ps }); }
     } else lastHud.prepSec = -1;
 
-    var showHint = (S.phase === 'prep' || S.phase === 'battle') && S.hintT > 0 && S.kills < 1;
+    var showHint = (S.phase === 'prep' || S.phase === 'battle') && S.hintT > 0 && S.kills < 1 && !(S.guide && S.guide.active);
     if (lastHud.hint !== showHint) { lastHud.hint = showHint; d.hint.classList.toggle('hidden', !showHint); }
 
     var inRun = S.phase === 'prep' || S.phase === 'battle';
@@ -4858,6 +5945,17 @@ b { font-weight: 800; }
     }
     var pulse = inRun && S.buffs.atk2T <= 0 && (S.phase === 'prep' || S.waveSpawned === 0);
     if (lastHud.pulse !== pulse) { lastHud.pulse = pulse; d.btnAdAtk.classList.toggle('pulse', pulse); }
+
+    /* v1.2.0 — expedition tag + guide tip */
+    var isExp = S.mode === 'expedition';
+    if (lastHud.exp !== isExp) { lastHud.exp = isExp; if (d.expTag) d.expTag.classList.toggle('hidden', !isExp); }
+    if (isExp) {
+      var et = C.t('expTag', { n: E.meta().expedition.bestWave });
+      if (lastHud.expTxt !== et) { lastHud.expTxt = et; setText('expTagTxt', et); }
+    }
+    var gOn = !!(S.guide && S.guide.active) && inRun;
+    if (lastHud.guide !== gOn) { lastHud.guide = gOn; if (gOn) updateGuideTip(); else hideGuideTip(); }
+    if (gOn && lastHud.guideStep !== S.guide.step) { lastHud.guideStep = S.guide.step; updateGuideTip(); }
 
     /* pause / speed controls (prep & battle only) */
     if (lastHud.ctrlHide !== !inRun) {
@@ -4880,15 +5978,15 @@ b { font-weight: 800; }
   }
 
   /* --------------------------------------------------------------- start run */
-  function startGame() {
+  function startGame(expedition) {
     C.audio.unlock(); C.audio.sfx.click();
     d.title.classList.add('hidden');
     d.defeatOverlay.classList.add('hidden');
     d.cardOverlay.classList.add('hidden');
-    E.startRun();
+    if (expedition === true) E.startExpedition(); else E.startRun();
     C.render.snap();
     lastHud.wave = -1; lastHud.coins = -1; lastHud.bossKey = ''; lastHud.buffSec = -1; lastHud.hp = -1;
-    lastHud.ctrlKey = ''; lastHud.ctrlHide = null;
+    lastHud.ctrlKey = ''; lastHud.ctrlHide = null; lastHud.guide = null; lastHud.guideStep = -1; lastHud.exp = null; lastHud.expTxt = '';
   }
 
   /* ------------------------------------------------------------------ wiring */
@@ -4909,8 +6007,26 @@ b { font-weight: 800; }
     window.addEventListener('keyup', function (e) { var k = keyFor(e); if (k) keys[k] = false; });
     window.addEventListener('blur', function () { keys.up = keys.down = keys.left = keys.right = false; onPointerUp(); });
 
-    $('btnPlay').addEventListener('click', startGame);
-    $('btnAgain').addEventListener('click', startGame);
+    $('btnPlay').addEventListener('click', function () { startGame(false); });
+    $('btnAgain').addEventListener('click', function () { startGame(false); });
+    /* v1.2.0 — daily / attendance modal, royal expedition, guide, new ad slots */
+    $('btnDaily').addEventListener('click', function () { openModal('daily'); });
+    $('dailyClose').addEventListener('click', closeModal);
+    $('dailyModal').addEventListener('click', function (e) { if (e.target === $('dailyModal')) closeModal(); });
+    $('btnAttendClaim').addEventListener('click', function () { C.audio.unlock(); C.audio.sfx.click(); E.claimAttendance(1); if (ui.modal === 'daily') buildDaily(); });
+    $('btnAttendAd').addEventListener('click', function () { C.audio.unlock(); E.requestReward('attend2x'); });
+    $('btnExpedition').addEventListener('click', function () { openModal('expedition'); });
+    $('expClose').addEventListener('click', closeModal);
+    $('expModal').addEventListener('click', function (e) { if (e.target === $('expModal')) closeModal(); });
+    $('btnExpStart').addEventListener('click', function () { closeModal(); startGame(true); });
+    $('btnAdCrowns2x').addEventListener('click', function () { C.audio.unlock(); E.requestReward('crowns2x'); });
+    $('btnExitExp').addEventListener('click', function () {
+      C.audio.sfx.click();
+      E.exitExpedition();
+      d.defeatOverlay.classList.add('hidden');
+      d.title.classList.remove('hidden');
+      lastHud.wave = -1; lastHud.coins = -1; lastHud.hp = -1; lastHud.bossKey = ''; lastHud.exp = null;
+    });
     $('btnGo').addEventListener('click', function () { C.audio.sfx.click(); E.beginBattle(); });
     $('btnSettings').addEventListener('click', function () { openModal('settings'); });
     $('btnSettings2').addEventListener('click', function () { openModal('settings'); });
@@ -4976,14 +6092,21 @@ b { font-weight: 800; }
     E.on('toast', function (t) { toast(t.text); });
     E.on('prep', function (ev) {
       var spec = C.waveSpec(ev.wave);
+      if (ui.gateHold) return;   /* first-run "HOLD THE GATE!" intro owns the first 1.2s */
       showBanner(C.t('wave', { n: ev.wave }), spec.boss ? ('⚠ ' + C.t('bossWave')) : C.t('getReady'), !!spec.boss);
     });
+    E.on('gateIntro', function () { showGateIntro(); });
+    E.on('runStart', function () { lastHud.guide = null; lastHud.guideStep = -1; lastHud.exp = null; });
+    E.on('guide', function () { lastHud.guide = null; lastHud.guideStep = -1; });
+    E.on('daily', function () { if (ui.modal === 'daily') buildDaily(); refreshMeta(); });
+    E.on('attend', function () { if (ui.modal === 'daily') buildDaily(); });
+    E.on('crownsDoubled', function () { fillDefeat(); });
     E.on('battle', function () { showBanner(C.t('fight'), '', false); });
     E.on('card', function () { showCards(); });
     E.on('cardPicked', function () { d.cardOverlay.classList.add('hidden'); });
     E.on('defeat', function () { d.cardOverlay.classList.add('hidden'); fillDefeat(); d.defeatOverlay.classList.remove('hidden'); });
     E.on('revive', function () { d.defeatOverlay.classList.add('hidden'); });
-    E.on('meta', function () { refreshMeta(); if (ui.modal === 'bless') buildBless(); });
+    E.on('meta', function () { refreshMeta(); if (ui.modal === 'bless') buildBless(); if (ui.modal === 'daily') buildDaily(); if (ui.modal === 'expedition') buildExp(); });
     E.on('reroll', function () { showCards(); toast(C.t('rerollDone')); });
     E.on('chapter', function (ev) {
       C.render.setChapter(ev.id);
@@ -5029,7 +6152,11 @@ b { font-weight: 800; }
       'titleScreen', 'cardOverlay', 'cardRow', 'defeatOverlay', 'settingsModal', 'blessModal', 'adOverlay', 'adFill', 'adStatus',
       'ctrlBtns', 'btnPause', 'btnSpeed', 'pauseTag', 'pauseTagTxt', 'pauseTip', 'chapTag', 'chapLbl', 'chapBody', 'chapterModal', 'chapTitle', 'chapSub', 'chapClose', 'btnChapters',
       'updateModal', 'updTitle', 'updSub', 'updCur', 'updNew', 'updCurLbl', 'updNewLbl', 'updNotesLbl', 'updNotes', 'btnUpdateGo', 'updGoTxt', 'updClose', 'btnUpdate', 'updTxt', 'updDot',
-      'gearDot', 'gearDot2', 'verLbl', 'verBadge', 'titleVer', 'btnReroll', 'rerollTxt'
+      'gearDot', 'gearDot2', 'verLbl', 'verBadge', 'titleVer', 'btnReroll', 'rerollTxt',
+      'btnDaily', 'btnExpedition', 'dailyDot', 'dailyLbl', 'expLbl', 'dailyModal', 'dailyClose', 'dailyBody', 'dailyTitle', 'dailySub',
+      'dailyMissionsLbl', 'dailyResetLbl', 'attendTitle', 'attendStreakLbl', 'attendGrid', 'btnAttendClaim', 'btnAttendAd', 'attendAdTxt', 'dailyCrowns',
+      'expModal', 'expClose', 'expBody', 'expTitle', 'expSub', 'btnExpStart', 'expStartTxt', 'guideTip', 'guideStepTxt', 'guideIco', 'guideTxt',
+      'gateIntro', 'gateIntroTxt', 'expTag', 'expTagTxt', 'btnAdCrowns2x', 'adCrowns2xTxt', 'crowns2xAd', 'dCrowns', 'dCrownsLbl', 'defeatExp', 'defeatExpLbl', 'retryHint', 'btnExitExp', 'expLeaveTxt'
     ].forEach(function (id) { d[id] = $(id); });
     d.canvas = $('game');
     d.title = $('titleScreen');

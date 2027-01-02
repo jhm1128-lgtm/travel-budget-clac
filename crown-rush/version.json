@@ -1,6 +1,6 @@
 {
-  "version": "1.1.0",
-  "notesEn": "NEW: 3 chapters (Greenfield Keep / Sunstone Oasis / Frostpeak Citadel) with unlock milestones. Boss patterns at waves 10 / 20 / 30 (charge, slam, summon) with warning marks. Pause & 1x/2x speed buttons, free card reroll, 3 new permanent upgrades (start coins, tower speed, coin magnet). Sharper graphics: projectile trails, crit popups, staged castle damage, boss aura. NEW: Check for Update button in Settings.",
-  "notesKo": "신규: 3개 챕터(초원 성채 / 사막 오아시스 요새 / 설산 철벽 성채)와 해금 마일스톤. 10·20·30웨이브 보스 패턴(돌진·광역·소환)과 예고 표시. 일시정지 및 1×/2× 배속 버튼, 무료 카드 리롤 1회, 영구 강화 3종 추가(시작 코인·타워 연사·코인 자석). 그래픽 강화: 투사체 궤적/잔상, 크리티컬 팝업, 성벽 단계별 파손, 보스 오라. 신규: 설정의 업데이트 확인 버튼.",
-  "releasedAt": "2027-01-01"
+  "version": "1.2.0",
+  "notesEn": "NEW: Chapter 4 — Lava Forge and two new foes: Bombers (fuse then blast your towers) and Healing Priests (mend nearby enemies). NEW: Royal Expedition — a weekly fixed-seed challenge with its own rules and best score. NEW: Daily Expedition missions (3) and a 7-day Attendance board with crown rewards. NEW: First-run guide, retry coin bonus (+6), Chapter 1 boss relief, and 2 more optional rewarded ad slots (2x crowns, 2x attendance).",
+  "notesKo": "신규: 챕터 4 — 용암 대장간과 새 적 2종(자폭병 — 예고 후 폭발, 치유 사제 — 주변 적 회복). 신규: 왕실 원정 — 매주 고정 시드 도전 모드와 주간 최고 기록. 신규: 일일 원정 미션 3종과 7일 출석 보상. 신규: 첫 플레이 가이드, 재도전 코인 +6, 챕터 1 보스 완충, 보상형 광고 슬롯 2종 추가(왕관 2배·출석 2배).",
+  "releasedAt": "2027-01-02"
 }
