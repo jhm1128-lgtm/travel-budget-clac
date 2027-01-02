@@ -1,6 +1,6 @@
 {
-  "version": "1.1.0",
-  "notesEn": "v1.1.0 — Big Update: update check & one-tap update in Settings (save kept) · 3 tower themes (Cozy / Sakura / Neon) · new floors 11–12: Sky Penthouse & Sky Garden · stage milestones (Kitty Villa → Downtown Tower → Sky Palace) · Collect All & One-Tap Upgrade · smoother early game, tense late game · night window glow, starry sky, moonlit streets & cat speech bubbles",
-  "notesKo": "v1.1.0 — 대규모 업데이트: 설정 업데이트 확인·원탭 업데이트(세이브 유지) · 타워 테마 3종(코지/벚꽃/네온) · 11~12층 확장: 스카이 펜트하우스·하늘정원 · 스테이지 마일스톤(동네 냥이 빌라 → 다운타운 캣 타워 → 스카이 팰리스) · 전체 수금·원탭 업그레이드 · 초반 템포 개선 & 중후반 긴장감 · 야간 창문 글로우·별빛 하늘·달빛 거리·고양이 말풍선",
-  "releasedAt": "2027-01-01"
+  "version": "1.2.0",
+  "notesEn": "v1.2.0 — Cat Codex: 28 cat species to collect (rewards at 4/8/12/16/20/24/28) · VIP cats visit every 3 minutes: tap within 30s for 3× tips · Weekly Manager Missions (3 per week) · Renown Tree after renewal: 3 permanent upgrades (income · build speed · VIP) + renown points · First 30 seconds: 3 guest cats walk in, first Cozy Studio is FREE with a spotlight, 15-minute no-blackout grace · One-tap Power/Water fix button · first research free · ×2 check-in with an optional ad",
+  "notesKo": "v1.2.0 — 고양이 도감 28종 수집(4/8/12/16/20/24/28마리 보상) · VIP 고양이 3분마다 방문, 30초 안에 탭하면 팁 3배 · 주간 지배인 미션 3종 · 환생 후 명성 트리 3종(수익·건설 속도·VIP) + 명성 포인트 · 첫 30초: 손님 고양이 3마리 자동 입장, 첫 원룸 무료 건설 스포트라이트, 첫 15분 수요 페널티 완화 · 전력·물 부족 시 원탭 해결 버튼 · 첫 연구 1개 무료 · 출석 2배 광고 버튼",
+  "releasedAt": "2027-01-02"
 }

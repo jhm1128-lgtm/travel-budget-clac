@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#7fc9ea">
-<meta name="description" content="Meow Tower Tycoon (냐옹 타워 타이쿤) — a cozy pixel-art vertical tower idle tycoon: build cat rooms, cafés, spas, a rooftop garden, a 2-floor underground parking lot, water & power rooms, and a Cat Metro station. 100% offline HTML5 game.">
+<meta name="description" content="Meow Tower Tycoon (냐옹 타워 타이쿤) — a cozy pixel-art vertical tower idle tycoon: 8 room types · 12 floors · 28-cat codex · VIP cat visits · weekly missions. Build cat rooms, cafés, spas, a rooftop garden, a 2-floor underground parking lot, water & power rooms, and a Cat Metro station. 100% offline HTML5 game.">
 <title>Meow Tower Tycoon — 냐옹 타워 타이쿤</title>
 <style>/* ============================================================================
    MEOW TOWER TYCOON — style.css
@@ -88,7 +88,7 @@ button { font-family: inherit; }
 .iconBtn:active { transform: scale(.94); }
 #warnRow { display: flex; flex-wrap: wrap; gap: 4px; min-height: 0; }
 .warnChip {
-  font-size: 10px; font-weight: 900; padding: 3px 9px; border-radius: 999px;
+  font-size: 10px; font-weight: 900; padding: 3px 9px; border-radius: 999px; pointer-events: auto;
   background: rgba(229, 72, 77, .95); color: #fff; border: 1.5px solid rgba(255, 255, 255, .25);
   white-space: nowrap; animation: pulse 1s infinite alternate;
 }
@@ -421,7 +421,73 @@ body.cover #foreman, body.cover #toasts, body.cover #popup, body.cover .dCard { 
 body.cover #app { padding: 0; }
 body.cover #stage { width: 100vw; height: 100dvh; max-width: none; box-shadow: none; }
 
+/* ---------------- v1.2.0: HUD chips (grace / fix / VIP) ---------------- */
+.warnChip.wGrace { background: rgba(46, 160, 110, .92); color: #eafff4; animation: none; }
+button.warnChip { font-family: inherit; cursor: pointer; line-height: 1.2; }
+button.warnChip:active { transform: scale(.96); }
+.warnChip.wFix { background: linear-gradient(180deg, #ffd166, #ff9f2e); color: #3a2200; border-color: #fff3c4; animation: pulse .8s infinite alternate; }
+.warnChip.wVip { background: linear-gradient(180deg, #ffe28a, #f0a81c); color: #3a2200; border-color: #fff7d6; animation: pulse .7s infinite alternate; }
+.warnChip.wVip.on { background: linear-gradient(180deg, #ffe28a, #f0a81c); }
+.warnChip.wVip.buffing { background: linear-gradient(180deg, #ffe066, #e0a92e); animation: none; }
+
+/* ---------------- v1.2.0: first-run spotlight ---------------- */
+#spot { position: absolute; inset: 0; z-index: 26; pointer-events: none; }
+#spot .spotRing {
+  position: absolute; border: 3px solid #ffd166; border-radius: 10px; pointer-events: none;
+  box-shadow: 0 0 0 3px rgba(255, 209, 102, .28), 0 0 22px rgba(255, 220, 120, .9);
+  animation: spotPulse .8s infinite alternate;
+}
+#spot .spotBtn {
+  position: absolute; pointer-events: auto; display: flex; flex-direction: column; align-items: center;
+  justify-content: center; gap: 1px; background: linear-gradient(180deg, #ffe28a, #f0a81c); color: #3a2200;
+  border: 2px solid #fff3c4; border-radius: 14px; padding: 6px 12px; cursor: pointer;
+  box-shadow: 0 4px 0 #b0730e, 0 8px 22px rgba(10, 15, 35, .35); white-space: nowrap;
+  max-width: calc(100% - 16px); animation: spotBounce .55s infinite alternate;
+}
+#spot .spotBtn b { font-size: 13px; font-weight: 900; }
+#spot .spotBtn small { font-size: 10px; font-weight: 800; opacity: .85; }
+#spot .spotBtn.locked { pointer-events: none; }
+#spot .spotBtn.hidden { display: none !important; }
+
+/* ---------------- v1.2.0: Cat Codex ---------------- */
+.dexTop { background: rgba(255, 255, 255, .06); border: 1.5px solid rgba(255, 255, 255, .12); border-radius: 14px; padding: 9px 10px 8px; margin-bottom: 7px; }
+.dexTopRow { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 5px; }
+.dexTopRow b { font-size: 14.5px; font-weight: 900; }
+.dexTopRow span { font-size: 11px; font-weight: 800; color: var(--gold); white-space: nowrap; }
+.dexBar { height: 8px; border-radius: 4px; background: rgba(255, 255, 255, .13); overflow: hidden; }
+.dexBar i { display: block; height: 100%; border-radius: 4px; background: linear-gradient(90deg, #ffd166, #ff9f2e); }
+.dexNext { font-size: 10px; color: var(--muted); font-weight: 800; margin-top: 5px; }
+.dexMiles { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; }
+.dexMile { font-size: 9px; font-weight: 900; border-radius: 7px; padding: 2px 6px; background: rgba(255, 255, 255, .08); color: #c7d3e8; white-space: nowrap; }
+.dexMile.got { background: rgba(88, 208, 108, .26); color: #b9f7c6; }
+.dexGrid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin: 4px 0 6px; }
+.dexCard { position: relative; background: rgba(255, 255, 255, .06); border: 1.5px solid rgba(255, 255, 255, .12); border-radius: 12px; padding: 6px 3px 5px; display: flex; flex-direction: column; align-items: center; gap: 2px; min-width: 0; text-align: center; }
+.dexCard img { width: 36px; height: 36px; image-rendering: pixelated; display: block; }
+.dexCard b { font-size: 9.5px; font-weight: 900; line-height: 1.12; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dexCard small { font-size: 8.5px; font-weight: 800; line-height: 1.1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+.dexCard.locked { opacity: .62; }
+.dexCard.locked b { color: #8f9cba; }
+.dexCard.rar-common { border-color: rgba(199, 211, 232, .42); }
+.dexCard.rar-rare { border-color: rgba(111, 183, 255, .62); }
+.dexCard.rar-epic { border-color: rgba(199, 155, 255, .72); }
+.dexCard.rar-legend { border-color: rgba(255, 209, 102, .9); box-shadow: 0 0 10px rgba(255, 209, 102, .22); }
+.dexCard .dNew { position: absolute; left: 3px; top: 3px; font-size: 8px; font-weight: 900; color: #0d3318; background: #8ff0a0; border-radius: 5px; padding: 0 3px; }
+
+/* ---------------- v1.2.0: weekly missions & renown tree ---------------- */
+.wkCard { display: flex; align-items: center; gap: 8px; background: rgba(255, 255, 255, .06); border: 1.5px solid rgba(255, 255, 255, .12); border-radius: 13px; padding: 8px 10px; margin-bottom: 6px; }
+.wkCard.done { border-color: rgba(125, 240, 160, .55); }
+.wkCard .qIco { flex: 0 0 22px; }
+.rnTop { display: flex; align-items: center; justify-content: space-between; gap: 8px; background: rgba(255, 209, 102, .12); border: 1.5px solid rgba(255, 209, 102, .38); border-radius: 13px; padding: 8px 10px; margin-bottom: 6px; }
+.rnTop b { font-size: 13px; font-weight: 900; color: var(--gold); }
+.rnTop span { font-size: 10.5px; font-weight: 800; color: #e7dcc0; }
+.rnPips { display: flex; gap: 3px; margin-top: 3px; }
+.rnPips i { width: 16px; height: 5px; border-radius: 3px; background: rgba(255, 255, 255, .16); display: block; }
+.rnPips i.on { background: var(--gold); }
+.rnLock { opacity: .8; }
+
 /* ---------------- animations ---------------- */
+@keyframes spotPulse { from { box-shadow: 0 0 0 3px rgba(255, 209, 102, .22), 0 0 14px rgba(255, 220, 120, .7); } to { box-shadow: 0 0 0 5px rgba(255, 209, 102, .4), 0 0 26px rgba(255, 220, 120, 1); } }
+@keyframes spotBounce { from { transform: translateY(0); } to { transform: translateY(-5px); } }
 @keyframes popIn { from { transform: scale(.92); opacity: 0; } to { transform: scale(1); opacity: 1; } }
 @keyframes sheetUp { from { transform: translateY(18px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
 @keyframes toastIn { from { transform: translateY(-8px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
@@ -482,8 +548,11 @@ body.cover #stage { width: 100vw; height: 100dvh; max-width: none; box-shadow: n
         <button id="btnSettings" class="iconBtn" type="button" aria-label="Settings" data-i18n-title="btn.settings">⚙️<i class="dot hidden" id="setDot"></i></button>
       </div>
       <div id="warnRow">
+        <div class="warnChip wGrace hidden" id="warnGrace"></div>
         <div class="warnChip wWater hidden" id="warnWater"></div>
         <div class="warnChip wPower hidden" id="warnPower"></div>
+        <button class="warnChip wFix hidden" id="btnFixSupply" type="button"></button>
+        <button class="warnChip wVip hidden" id="vipChip" type="button"></button>
         <div class="warnChip wRush hidden" id="warnRush"></div>
       </div>
     </header>
@@ -508,9 +577,16 @@ body.cover #stage { width: 100vw; height: 100dvh; max-width: none; box-shadow: n
     <div id="toasts" aria-live="polite"></div>
     <div id="popup" class="hidden" role="dialog"></div>
 
+    <!-- v1.2.0: first-run spotlight (free studio guide) -->
+    <div id="spot" class="hidden" aria-live="polite">
+      <div class="spotRing" id="spotRing"></div>
+      <button class="spotBtn" id="spotBtn" type="button"><b id="spotTitle"></b><small id="spotSub"></small></button>
+    </div>
+
     <nav id="dock" aria-label="menu">
       <button class="dBtn" id="tabBuild" type="button"><span class="dIco">🔨</span><b data-i18n="dock.build">Build</b></button>
       <button class="dBtn" id="tabOverview" type="button"><span class="dIco">📊</span><b data-i18n="dock.overview">Tower</b><i class="badge hidden" id="ovBadge">0</i><i class="dot dotGold hidden" id="ovDot"></i></button>
+      <button class="dBtn" id="tabDex" type="button"><span class="dIco">🐈</span><b data-i18n="dock.dex">Cats</b><i class="dot hidden" id="dexDot"></i></button>
       <button class="dBtn" id="tabTech" type="button"><span class="dIco">🧪</span><b data-i18n="dock.tech">Research</b></button>
       <button class="dBtn" id="tabDaily" type="button"><span class="dIco">📅</span><b data-i18n="dock.daily">Daily</b><i class="dot hidden" id="dailyDot"></i></button>
     </nav>
@@ -560,9 +636,9 @@ body.cover #stage { width: 100vw; height: 100dvh; max-width: none; box-shadow: n
   'use strict';
   var D = {};
 
-  D.VERSION = '1.1.0';
-  D.APP_VERSION = '1.1.0';
-  D.RELEASED_AT = '2027-01-01';
+  D.VERSION = '1.2.0';
+  D.APP_VERSION = '1.2.0';
+  D.RELEASED_AT = '2027-01-02';
   D.MAX_LEVEL = 10;
   D.ABOVE_FLOORS = 12;
   D.UNDER_MAX = 12;
@@ -582,6 +658,16 @@ body.cover #stage { width: 100vw; height: 100dvh; max-width: none; box-shadow: n
   D.AD_SEC = 3.4;
   D.OWNER_EMAIL = 'stockbasic78@gmail.com';
   D.SAVE_KEY = 'mtt.save.v1';
+
+  /* ---------- v1.2.0: first-run hook, VIP visits, weekly missions ---------- */
+  D.GRACE_SEC = 15 * 60;      // first 15 minutes: demand > supply no longer blacks out rooms
+  D.VIP_FIRST = 45;           // first VIP cat arrives soon after the tower has a room
+  D.VIP_INTERVAL = 180;       // then every 3 minutes
+  D.VIP_WINDOW = 30;          // seconds to tap the VIP cat
+  D.VIP_BUFF = 30;            // seconds of 3x tips after tapping
+  D.VIP_MULT = 3;
+  D.VIP_RETRY = 12;           // retry delay while the tower has no room yet
+  D.WEEK_TARGETS = { build: 8, upgrade: 12, cust: 20, car: 15, rush: 3, vip: 2, dig: 2, speed: 1 };
 
   /* Art-pixel geometry (shared by engine simulation and renderer) */
   D.GEO = {
@@ -705,25 +791,127 @@ body.cover #stage { width: 100vw; height: 100dvh; max-width: none; box-shadow: n
   D.TYPE_STAGE = {};
   D.STAGES.forEach(function (s) { (s.reward.unlock || []).forEach(function (tid) { D.TYPE_STAGE[tid] = s.id; }); });
 
-  /* ---------- What's new (v1.1.0) ---------- */
+  /* ---------- What's new (v1.2.0) ---------- */
   D.NOTES = {
     en: [
-      'Update check in ⚙️ Settings with one-tap update (save kept)',
-      '3 tower themes: Cozy · Sakura · Neon',
-      'New floors 11–12: Sky Penthouse & Sky Garden',
-      'Stage milestones: Kitty Villa → Downtown Tower → Sky Palace',
-      'Collect All & One-Tap Upgrade quick actions',
-      'Smoother early game, tense late game · night window glow, stars & moon, cat speech bubbles'
+      'Cat Codex: 28 cat species to collect — each new resident registers a cat (rewards at 4/8/12/16/20/24/28)',
+      'VIP cats visit every 3 minutes: tap the golden VIP within 30s for 3× tips for 30 seconds',
+      'Weekly Manager Missions (3 per week) + daily quests & 30-day check-in',
+      'Renown Tree after renewal: 3 permanent upgrades (income · build speed · VIP) + renown points from every renewal',
+      'First 30 seconds: 3 guest cats walk right in, first Cozy Studio is FREE with a spotlight, 15-minute no-blackout grace',
+      'One-tap Power/Water fix button when a shortage hits · first research is free · one-tap instant supply room',
+      'Info card fixed: 8 room types · 12 floors · ×2 check-in with an optional ad'
     ],
     ko: [
-      '⚙️ 설정에 업데이트 확인·원탭 업데이트 추가 (세이브 유지)',
-      '타워 테마 3종: 코지 · 벚꽃 · 네온',
-      '11~12층 확장: 스카이 펜트하우스 · 하늘정원',
-      '스테이지 마일스톤: 동네 냥이 빌라 → 다운타운 캣 타워 → 스카이 팰리스',
-      '전체 수금 · 원탭 업그레이드 편의 기능',
-      '초반 템포 개선 & 중후반 긴장감 · 야간 창문 글로우, 별·달빛, 고양이 말풍선'
+      '고양이 도감 28종 — 새 입주 고양이가 도감에 등록되고 4/8/12/16/20/24/28마리마다 보상',
+      'VIP 고양이 3분마다 방문 — 30초 안에 탭하면 30초간 팁 3배',
+      '주간 지배인 미션 3종 + 일일 퀘스트 · 30일 출석 보드',
+      '환생 후 명성 트리 3종(수익 · 건설 속도 · VIP) + 환생마다 명성 포인트 지급',
+      '첫 30초: 손님 고양이 3마리 자동 입장 · 첫 원룸 무료 건설 스포트라이트 · 첫 15분 수요 페널티 완화',
+      '전력·물 부족 시 원탭 해결 버튼 · 첫 연구 1개 무료 · 설비실 즉시 건설',
+      '정보 카드 문구 수정: 방 8종 · 12층 · 출석 2배 광고 버튼'
     ]
   };
+
+  /* ---------- v1.2.0: Cat Codex — 28 species (palettes shared with render.js) ---------- */
+  D.CAT_PAL = {
+    /* legacy v1.1.0 room palettes */
+    cheese: { B: '#f6a83c', D: '#a8611c', W: '#fff3da', P: '#e8737a', E: '#3a2a22' },
+    calico: { B: '#fff6e8', D: '#c96f3a', W: '#ffffff', P: '#e8737a', E: '#3a2a22' },
+    tuxedo: { B: '#3c3946', D: '#221f2b', W: '#ffffff', P: '#e8737a', E: '#ffe066' },
+    russian: { B: '#8b97ad', D: '#5b667c', W: '#dbe3ef', P: '#e8737a', E: '#2f2a35' },
+    black: { B: '#3a3646', D: '#211d2c', W: '#6b6580', P: '#e8737a', E: '#ffe066' },
+    cream: { B: '#f6dfb4', D: '#b98a54', W: '#fff8ea', P: '#e8737a', E: '#4a3a2a' },
+    golden: { B: '#ffd24a', D: '#c48a12', W: '#fff6cc', P: '#e8737a', E: '#5a3d00' },
+    white: { B: '#f4f1ea', D: '#b9b2a6', W: '#ffffff', P: '#e8737a', E: '#3a2a22' },
+    /* new v1.2.0 species palettes */
+    cocoa: { B: '#b07a4f', D: '#6b4426', W: '#f7e6cf', P: '#e8737a', E: '#2e1f14' },
+    ashy: { B: '#a8a8b4', D: '#6a6a78', W: '#ececf4', P: '#e8737a', E: '#2f2f3a' },
+    ginger: { B: '#ff8c42', D: '#c24f0a', W: '#ffe3c4', P: '#e8737a', E: '#3a2114' },
+    siamese: { B: '#efe0c0', D: '#7a5a3a', W: '#e8d2a8', P: '#d98a8a', E: '#3d7bd9' },
+    tortie: { B: '#6e4a3a', D: '#3a2119', W: '#d9a066', P: '#e8737a', E: '#ffd166' },
+    silver: { B: '#c8ccd4', D: '#7c8290', W: '#f3f5f8', P: '#e8737a', E: '#2f3540' },
+    bluebell: { B: '#7f9de0', D: '#3f5aa8', W: '#e6edff', P: '#e8737a', E: '#1f2a52' },
+    cinnamon: { B: '#d98a5f', D: '#8c4a29', W: '#ffeede', P: '#e8737a', E: '#3a2016' },
+    moss: { B: '#7aa86a', D: '#41663a', W: '#e2f2d8', P: '#e8737a', E: '#283d24' },
+    peach: { B: '#ffb3a7', D: '#d96a5a', W: '#fff0ea', P: '#e8737a', E: '#5a2a24' },
+    sakura: { B: '#ffb3d1', D: '#d15a92', W: '#fff0f7', P: '#e8737a', E: '#6a2a52' },
+    lavender: { B: '#b39ddb', D: '#6a4fa3', W: '#f0e9ff', P: '#e8737a', E: '#3a2a6a' },
+    ember: { B: '#ff6b4a', D: '#a12f1a', W: '#ffd9c9', P: '#ffe066', E: '#ffe066' },
+    ocean: { B: '#4fb3d9', D: '#1f6a91', W: '#d9f3ff', P: '#e8737a', E: '#0f3b52' },
+    forest: { B: '#3f8a5a', D: '#1f4a30', W: '#d9f2e2', P: '#e8737a', E: '#ffe066' },
+    sunset: { B: '#ff9c6b', D: '#b3542a', W: '#ffe0c2', P: '#e8737a', E: '#5a2a1a' },
+    royal: { B: '#ffd24a', D: '#a16a0a', W: '#fff8d9', P: '#e8737a', E: '#6a1b9a' },
+    prism: { B: '#ff9ef0', D: '#8a3a9a', W: '#c9f7ff', P: '#ffe066', E: '#ffe066' },
+    ghost: { B: '#dfe8ff', D: '#8a9ac2', W: '#ffffff', P: '#9fb8ff', E: '#7df9ff' },
+    emperor: { B: '#ffe066', D: '#b8860b', W: '#fffbe0', P: '#ff6b8a', E: '#3a2a00' }
+  };
+
+  /* rarities: weight = base drop weight, tierBoost = extra weight per room tier (0..7) */
+  D.RARITY = {
+    common: { w: 60, boost: 0.00, col: '#c7d3e8' },
+    rare: { w: 24, boost: 0.40, col: '#6fb7ff' },
+    epic: { w: 8, boost: 0.40, col: '#c79bff' },
+    legend: { w: 2, boost: 0.40, col: '#ffd166' }
+  };
+  D.CAT_SPECIES = [
+    { id: 'cheese', pal: 'cheese', rar: 'common', en: 'Cheese Tabby', ko: '치즈 태비' },
+    { id: 'calico', pal: 'calico', rar: 'common', en: 'Calico', ko: '삼색이' },
+    { id: 'tuxedo', pal: 'tuxedo', rar: 'common', en: 'Tuxedo', ko: '턱시도' },
+    { id: 'snow', pal: 'white', rar: 'common', en: 'Snowball', ko: '눈송이' },
+    { id: 'cream', pal: 'cream', rar: 'common', en: 'Cream Puff', ko: '크림 퍼프' },
+    { id: 'russian', pal: 'russian', rar: 'common', en: 'Russian Blue', ko: '러시안 블루' },
+    { id: 'midnight', pal: 'black', rar: 'common', en: 'Midnight', ko: '미드나잇' },
+    { id: 'sunny', pal: 'golden', rar: 'common', en: 'Sunny Gold', ko: '골든 선샤인' },
+    { id: 'cocoa', pal: 'cocoa', rar: 'common', en: 'Cocoa', ko: '코코아' },
+    { id: 'ashy', pal: 'ashy', rar: 'common', en: 'Ash Gray', ko: '애쉬 그레이' },
+    { id: 'ginger', pal: 'ginger', rar: 'rare', en: 'Ginger', ko: '진저' },
+    { id: 'siamese', pal: 'siamese', rar: 'rare', en: 'Siamese', ko: '샴' },
+    { id: 'tortie', pal: 'tortie', rar: 'rare', en: 'Tortie', ko: '토터 셸' },
+    { id: 'silver', pal: 'silver', rar: 'rare', en: 'Silver Tabby', ko: '실버 태비' },
+    { id: 'bluebell', pal: 'bluebell', rar: 'rare', en: 'Bluebell', ko: '블루벨' },
+    { id: 'cinnamon', pal: 'cinnamon', rar: 'rare', en: 'Cinnamon', ko: '시나몬' },
+    { id: 'moss', pal: 'moss', rar: 'rare', en: 'Moss', ko: '모스 그린' },
+    { id: 'peach', pal: 'peach', rar: 'rare', en: 'Peach', ko: '피치' },
+    { id: 'sakura', pal: 'sakura', rar: 'epic', en: 'Sakura', ko: '벚꽃' },
+    { id: 'lavender', pal: 'lavender', rar: 'epic', en: 'Lavender', ko: '라벤더' },
+    { id: 'ember', pal: 'ember', rar: 'epic', en: 'Ember', ko: '엠버' },
+    { id: 'ocean', pal: 'ocean', rar: 'epic', en: 'Ocean', ko: '오션' },
+    { id: 'forest', pal: 'forest', rar: 'epic', en: 'Forest', ko: '포레스트' },
+    { id: 'sunset', pal: 'sunset', rar: 'epic', en: 'Sunset', ko: '선셋' },
+    { id: 'royal', pal: 'royal', rar: 'legend', en: 'Royal Crown', ko: '로열 크라운' },
+    { id: 'prism', pal: 'prism', rar: 'legend', en: 'Prism', ko: '프리즘' },
+    { id: 'ghost', pal: 'ghost', rar: 'legend', en: 'Moon Ghost', ko: '달빛 유령' },
+    { id: 'emperor', pal: 'emperor', rar: 'legend', en: 'Emperor Gold', ko: '황제 금고양이' }
+  ];
+  D.SPECIES_DEF = {};
+  D.CAT_SPECIES.forEach(function (sp) { D.SPECIES_DEF[sp.id] = sp; });
+  D.DEX_TOTAL = D.CAT_SPECIES.length;
+  D.DEX_MILESTONES = [
+    { n: 4, gems: 1, pm: 20 }, { n: 8, gems: 1, pm: 40 }, { n: 12, gems: 2, pm: 70 },
+    { n: 16, gems: 2, pm: 100 }, { n: 20, gems: 3, pm: 150 }, { n: 24, gems: 3, pm: 220 }, { n: 28, gems: 5, pm: 400 }
+  ];
+  D.speciesName = function (id) { var sp = D.SPECIES_DEF[id]; if (!sp) return id; return D.lang === 'ko' ? sp.ko : sp.en; };
+  /* room tier: which of the 8 room types (higher tier = better odds for rare cats) */
+  D.ROOM_TIER = {};
+  D.ROOM_TYPES.forEach(function (t, i) { D.ROOM_TIER[t.id] = i; });
+
+  /* ---------- v1.2.0: Renown Tree (after renewal) ---------- */
+  D.RENOWN = [
+    { id: 'income', icon: '🌟', max: 5, val: 0.25, cost: [1, 2, 3, 4, 5] },
+    { id: 'speed', icon: '⏱️', max: 3, val: 0.10, cost: [1, 2, 3] },
+    { id: 'vip', icon: '👑', max: 3, val: 0.15, extra: 5, cost: [1, 2, 3] }
+  ];
+  D.RENOWN_DEF = {};
+  D.RENOWN.forEach(function (r) { D.RENOWN_DEF[r.id] = r; });
+
+  /* ---------- v1.2.0: Weekly manager missions (3 of 8 each week) ---------- */
+  D.WEEKLY_POOL = [
+    { ev: 'build', icon: '🔨' }, { ev: 'upgrade', icon: '⬆️' }, { ev: 'cust', icon: '🐾' }, { ev: 'car', icon: '🚕' },
+    { ev: 'rush', icon: '🌟' }, { ev: 'vip', icon: '👑' }, { ev: 'dig', icon: '⛏️' }, { ev: 'speed', icon: '⚡' }
+  ];
+  D.WEEKLY_ICON = {};
+  D.WEEKLY_POOL.forEach(function (w) { D.WEEKLY_ICON[w.ev] = w.icon; });
 
   /* ---------- Daily quests ---------- */
   D.QUESTS = [
@@ -785,7 +973,7 @@ body.cover #stage { width: 100vw; height: 100dvh; max-width: none; box-shadow: n
   D.STR = {
     en: {
       brand: 'Meow Tower Tycoon',
-      tagline: 'Cozy pixel tower tycoon',
+      tagline: '8 room types · 12 floors · a tower full of cats',
       'hud.rate': '+{v}/m',
       'hud.catnip': 'Catnip',
       'hud.catnipTip': '+15% income per catnip, forever',
@@ -922,10 +1110,10 @@ body.cover #stage { width: 100vw; height: 100dvh; max-width: none; box-shadow: n
       'ad.sim': 'Simulated ad · web / itch.io build',
       'desk.title': '🐱 Meow Tower Tycoon',
       'desk.sub': 'Build a cozy vertical cat tower — rooms, cafés, spas, rooftop garden and an underground garage — all in warm pixel art.',
-      'desk.f1': '🏠 6 room types · 10 floors · Lv.1–10 upgrades',
+      'desk.f1': '🏠 8 room types · 12 floors · Lv.1–10 upgrades',
       'desk.f2': '🅿️ Multi-floor Parking Lot (5 wide · 2 floors) with taxis & vans',
       'desk.f3': '💧⚡ Water & Power rooms keep every floor at 100%',
-      'desk.f4': '🐾 VIP Rush · Offline cash · 30-day check-in · Daily quests · Renewal',
+      'desk.f4': '🐾 Cat Codex 28 species · VIP cat visits · Weekly missions · VIP Rush · 30-day check-in · Renewal + Renown Tree',
       'desk.tips': 'Controls',
       'desk.t1': 'Drag vertically to scroll the tower (mouse wheel works too)',
       'desk.t2': 'Tap a room to upgrade · tap an empty cell to build',
@@ -935,7 +1123,7 @@ body.cover #stage { width: 100vw; height: 100dvh; max-width: none; box-shadow: n
     },
     ko: {
       brand: '냐옹 타워 타이쿤',
-      tagline: '아기자기 픽셀 타워 타이쿤',
+      tagline: '방 8종 · 12층 · 고양이 가득한 타워',
       'hud.rate': '+{v}/분',
       'hud.catnip': '캣닢',
       'hud.catnipTip': '캣닢 1개당 영구 수익 +15%',
@@ -1072,10 +1260,10 @@ body.cover #stage { width: 100vw; height: 100dvh; max-width: none; box-shadow: n
       'ad.sim': '모의 광고 · 웹/itch.io 빌드',
       'desk.title': '🐱 냐옹 타워 타이쿤',
       'desk.sub': '아기자기한 수직 고양이 타워를 지어 보세요 — 방, 카페, 스파, 루프탑 정원, 지하 주차장까지 따뜻한 픽셀 아트로!',
-      'desk.f1': '🏠 방 6종 · 10개 층 · Lv.1~10 업그레이드',
+      'desk.f1': '🏠 방 8종 · 12개 층 · Lv.1~10 업그레이드',
       'desk.f2': '🅿️ 2층 지하 주차장 (가로 5칸 · 2층), 택시·밴 출입',
       'desk.f3': '💧⚡ 급수·전력 설비실로 모든 층 100% 효율',
-      'desk.f4': '🐾 VIP 러시 · 오프라인 수익 · 30일 출석 · 일일 퀘스트 · 환생',
+      'desk.f4': '🐾 고양이 도감 28종 · VIP 고양이 방문 · 주간 미션 · VIP 러시 · 30일 출석 · 환생 + 명성 트리',
       'desk.tips': '조작 방법',
       'desk.t1': '위아래로 드래그해 타워를 스크롤 (마우스 휠도 OK)',
       'desk.t2': '방을 탭하면 업그레이드 · 빈 칸을 탭하면 건설',
@@ -1153,7 +1341,7 @@ body.cover #stage { width: 100vw; height: 100dvh; max-width: none; box-shadow: n
     'set.musicNote': 'Gentle chiptune loop',
     'att.claimNow': 'Check in!',
     'cover.title': 'Meow Tower Tycoon', 'cover.sub': '냐옹 타워 타이쿤 · Cozy pixel tower tycoon',
-    'cover.b1': '6 room types · 10 floors', 'cover.b2': 'Parking lot · Cat Metro',
+    'cover.b1': '8 room types · 12 floors', 'cover.b2': 'A tower full of cats',
     'cover.b3': 'Free HTML5 idle game',
     'dig.title': 'Dig B{n}', 'pop.digSection': 'Excavation'
   });
@@ -1206,7 +1394,7 @@ body.cover #stage { width: 100vw; height: 100dvh; max-width: none; box-shadow: n
     'set.musicNote': '잔잔한 칩튠 루프',
     'att.claimNow': '출석 체크!',
     'cover.title': '냐옹 타워 타이쿤', 'cover.sub': 'Meow Tower Tycoon · Cozy pixel tower tycoon',
-    'cover.b1': '방 6종 · 10개 층', 'cover.b2': '지하 주차장 · 고양이 지하철',
+    'cover.b1': '방 8종 · 12층', 'cover.b2': '고양이 가득한 타워',
     'cover.b3': '무료 HTML5 방치형',
     'dig.title': '지하 {n}층 굴착', 'pop.digSection': '지하 굴착'
   });
@@ -1330,6 +1518,161 @@ body.cover #stage { width: 100vw; height: 100dvh; max-width: none; box-shadow: n
     'toast.themeSet': '테마: {name}',
     'build.lockedStage': '스테이지 {n}에서 해금',
     'build.needStage': '스테이지 {n}을(를) 먼저 달성하세요'
+  });
+
+  /* ============================================================================
+     v1.2.0 additions — Cat Codex · VIP visits · Weekly missions · Renown Tree ·
+     first-30-seconds hook · one-tap supply fix · check-in ×2 ad
+     ========================================================================== */
+  Object.assign(D.STR.en, {
+    'dock.dex': 'Cats', 'sheet.dex': 'Cat Codex',
+    'dex.count': '{n} / {t} collected', 'dex.locked': 'Not yet met',
+    'dex.rar.common': 'Common', 'dex.rar.rare': 'Rare', 'dex.rar.epic': 'Epic', 'dex.rar.legend': 'Legend',
+    'dex.new': '🆕 New cat in the codex: {name}!',
+    'dex.milestone': '🎁 Codex reward — {n} cats: +{v}',
+    'dex.hint': 'Each new room brings resident cats — every species you meet joins the codex for good.',
+    'dex.next': 'Next codex reward at {n} cats',
+    'dex.allDone': 'Codex complete! All 28 cat species met 🏆',
+    'dex.none': 'Build your first room to meet your first cat!',
+    'dex.met': 'Met {n}×',
+    'dex.bonus': '+{v}',
+    'toast.freeStudio': '🎁 First Cozy Studio — FREE!',
+    'guide.cats': '🐾 3 guest cats are strolling in — watch them tip!',
+    'guide.spot': 'FREE Studio', 'guide.spotSub': 'Tap to build!',
+    'guide.buildingSub': 'Building…',
+    'guide.roomSub': 'Tap the room to upgrade!',
+    'guide.done': 'Nice! Your first cat moved in. Tap the room to upgrade it.',
+    'guide.grace': '🎁 New-tower bonus {t}',
+    'guide.graceEnd': 'New-tower bonus ended — build 💧 Water & ⚡ Power rooms to keep every room earning',
+    'guide.graceTip': 'No blackouts for the first 15 minutes!',
+    'warn.fixPower': '⚡ Fix power {c}', 'warn.fixWater': '💧 Fix water {c}',
+    'wf.done': '🔌 {name} built at B{n} — supply fixed!',
+    'wf.doneDig': '⛏ Dug B{d} + {name} built — supply fixed!',
+    'wf.needCoins': 'Need 🪙 {v} to build a {name}',
+    'wf.max': 'Deepest floor reached — upgrade a utility room instead',
+    'wf.none': 'No shortage right now',
+    'wf.button': '⚡ One-tap fix: build a Power Room now ({c})',
+    'wf.buttonWater': '💧 One-tap fix: build a Water Room now ({c})',
+    'wf.instant': 'Instant build',
+    'vip.btn': '👑 VIP cat! Tap for 3× tips',
+    'vip.btnT': '👑 VIP cat! {t}',
+    'vip.buff': '👑 3× tips {t}',
+    'vip.arrive': '👑 A VIP cat is here! Tap it within 30s for 3× tips!',
+    'vip.leave': 'The VIP cat wandered off… next visit soon',
+    'vip.tapToast': '👑 VIP treat! 3× tips for {t}!',
+    'vip.end': '👑 VIP tip bonus ended',
+    'vip.next': 'Next VIP visit {t}', 'vip.soon': 'Arriving soon!',
+    'vip.window': '{t} left to tap',
+    'ov.vip': 'Next VIP cat',
+    'wk.title': 'Weekly Manager Missions',
+    'wk.reset': 'New weekly missions every Monday',
+    'wk.left': '{t} left',
+    'wk.claim': 'Claim', 'wk.claimed': 'Claimed',
+    'wk.all': 'Clear all 3 weekly missions for a big bonus!',
+    'wk.bonus': 'Weekly all-clear bonus',
+    'wk.upgrade': 'Upgrade rooms {n} times', 'wk.vip': 'Tap the VIP cat {n} times',
+    'wk.build': 'Build {n} rooms', 'wk.cust': 'Serve {n} guests', 'wk.car': 'Park {n} cars',
+    'wk.rush': 'Start VIP Rush {n} times', 'wk.dig': 'Dig {n} basement floors', 'wk.speed': 'Instant-finish with an ad {n} time',
+    'wk.done': '📅 Weekly mission complete: +{v}',
+    'wk.allDone': '📅 Weekly missions all clear! Bonus +{v}',
+    'wk.reward': 'Reward',
+    'rn.title': 'Renown Tree',
+    'rn.pts': '🏅 Renown {n}',
+    'rn.locked': 'Renew your tower once to open the Renown Tree. Every renewal grants Renown points.',
+    'rn.income': 'Golden Touch', 'rn.speed': 'Swift Paws', 'rn.vip': 'Royal Favor',
+    'rn.incomeD': 'All room income +25% per level',
+    'rn.speedD': 'Build & upgrade time −10% per level',
+    'rn.vipD': 'VIP visits 15% sooner & VIP tip bonus +5s per level',
+    'rn.buy': 'Unlock', 'rn.max': 'MAX', 'rn.soon': 'Need {n} more 🏅',
+    'rn.got': '🏅 Renown +{n} from renewal!',
+    'rn.bought': '🏅 {name} Lv{lv}!',
+    'rn.rebirths': 'Renewals {n}',
+    'renew.renown': '+{n} 🏅 Renown',
+    'renew.renownFirst': 'Your first renewal opens the Renown Tree — 3 permanent upgrades!',
+    'renew.renownNow': 'Renown tree: income +{i}% · build −{s}% · VIP +{v}s',
+    'tech.freeHint': '🎁 Free starter research: All room income +10% (Lv1)',
+    'tech.hint': 'Permanent boosts for the whole tower — buy with coins. Renown upgrades sit at the bottom.',
+    'att.claim2x': '×2 Check-in (Ad)', 'att.claim1x': 'Check in · Day {n}',
+    'toast.attDone2x': 'Check-in day {d} ×2: +{v}',
+    'off.firstHint': 'First time? Your cats keep earning while you are away (up to 4 hours). Watch the optional ad to double it.',
+    'qb.fixPower': '⚡ One-Tap Fix', 'qb.fixWater': '💧 One-Tap Fix',
+    'qb.fixHint': 'No power? Builds a Power Room instantly at the best spot.',
+    'toast.freeTech': '🎁 Free research: {name} Lv1!'
+  });
+  Object.assign(D.STR.ko, {
+    'dock.dex': '도감', 'sheet.dex': '고양이 도감',
+    'dex.count': '{n} / {t}마리 수집', 'dex.locked': '아직 만나지 못했어요',
+    'dex.rar.common': '일반', 'dex.rar.rare': '희귀', 'dex.rar.epic': '에픽', 'dex.rar.legend': '전설',
+    'dex.new': '🆕 도감 등록: {name}!',
+    'dex.milestone': '🎁 도감 보상 — {n}마리: +{v}',
+    'dex.hint': '새 방에 입주한 고양이가 도감에 영구히 등록돼요. 28종을 모두 만나 보세요!',
+    'dex.next': '다음 도감 보상: {n}마리',
+    'dex.allDone': '도감 완성! 28종 고양이를 모두 만났어요 🏆',
+    'dex.none': '첫 방을 지으면 첫 고양이를 만날 수 있어요!',
+    'dex.met': '{n}마리 만남',
+    'dex.bonus': '+{v}',
+    'toast.freeStudio': '🎁 첫 고양이 원룸 — 무료!',
+    'guide.cats': '🐾 손님 고양이 3마리가 입장 중 — 팁을 남길 거예요!',
+    'guide.spot': '무료 원룸', 'guide.spotSub': '탭해서 짓기!',
+    'guide.buildingSub': '건설 중…',
+    'guide.roomSub': '방을 탭하면 업그레이드!',
+    'guide.done': '좋아요! 첫 고양이가 입주했어요. 방을 탭해 업그레이드해 보세요.',
+    'guide.grace': '🎁 초보 보호 {t}',
+    'guide.graceEnd': '초보 보호 종료 — 💧 급수·⚡ 전력 설비실을 지어 모든 방이 수익을 내게 하세요',
+    'guide.graceTip': '첫 15분은 전력·물이 부족해도 방이 멈추지 않아요!',
+    'warn.fixPower': '⚡ 전력 해결 {c}', 'warn.fixWater': '💧 물 해결 {c}',
+    'wf.done': '🔌 지하 {n}층에 {name} 완공 — 공급 해결!',
+    'wf.doneDig': '⛏ 지하 {d}층 굴착 + {name} 완공 — 공급 해결!',
+    'wf.needCoins': '{name} 건설에 🪙 {v}이(가) 필요해요',
+    'wf.max': '최대 깊이에 도달했어요 — 설비실을 업그레이드하세요',
+    'wf.none': '지금은 부족한 공급이 없어요',
+    'wf.button': '⚡ 원탭 해결: 전력실 즉시 건설 ({c})',
+    'wf.buttonWater': '💧 원탭 해결: 급수실 즉시 건설 ({c})',
+    'wf.instant': '즉시 건설',
+    'vip.btn': '👑 VIP 고양이! 탭하면 팁 3배',
+    'vip.btnT': '👑 VIP 고양이! {t}',
+    'vip.buff': '👑 팁 3배 {t}',
+    'vip.arrive': '👑 VIP 고양이 방문! 30초 안에 탭하면 팁 3배!',
+    'vip.leave': 'VIP 고양이가 돌아갔어요… 다음 방문을 기다려요',
+    'vip.tapToast': '👑 VIP 대접! {t} 동안 팁 3배!',
+    'vip.end': '👑 VIP 팁 보너스 종료',
+    'vip.next': '다음 VIP 방문 {t}', 'vip.soon': '곧 도착!',
+    'vip.window': '남은 시간 {t}',
+    'ov.vip': '다음 VIP 고양이',
+    'wk.title': '주간 지배인 미션',
+    'wk.reset': '매주 월요일 새 미션이 열려요',
+    'wk.left': '{t} 남음',
+    'wk.claim': '받기', 'wk.claimed': '완료',
+    'wk.all': '주간 미션 3개를 모두 완료하면 큰 보너스!',
+    'wk.bonus': '주간 올클리어 보너스',
+    'wk.upgrade': '방 업그레이드 {n}번', 'wk.vip': 'VIP 고양이 {n}번 탭하기',
+    'wk.build': '방 {n}개 건설하기', 'wk.cust': '손님 고양이 {n}명 응대하기', 'wk.car': '자동차 {n}대 주차하기',
+    'wk.rush': 'VIP 러시 {n}번 사용하기', 'wk.dig': '지하 {n}층 굴착하기', 'wk.speed': '광고로 건설 {n}번 즉시 완료하기',
+    'wk.done': '📅 주간 미션 완료: +{v}',
+    'wk.allDone': '📅 주간 미션 올클리어! 보너스 +{v}',
+    'wk.reward': '보상',
+    'rn.title': '명성 트리',
+    'rn.pts': '🏅 명성 {n}',
+    'rn.locked': '한 번 환생하면 명성 트리가 열려요. 환생할 때마다 명성 포인트를 받아요.',
+    'rn.income': '황금 손길', 'rn.speed': '날랜 발', 'rn.vip': '왕실의 총애',
+    'rn.incomeD': '모든 방 수익 레벨당 +25%',
+    'rn.speedD': '건설·업그레이드 시간 레벨당 -10%',
+    'rn.vipD': 'VIP 방문 주기 -15% · VIP 팁 보너스 +5초/레벨',
+    'rn.buy': '해금', 'rn.max': '최대', 'rn.soon': '🏅 {n}개 더 필요',
+    'rn.got': '🏅 환생 보상: 명성 +{n}!',
+    'rn.bought': '🏅 {name} Lv{lv} 달성!',
+    'rn.rebirths': '환생 {n}회',
+    'renew.renown': '+{n} 🏅 명성',
+    'renew.renownFirst': '첫 환생! 명성 트리 3종(영구 강화)이 열려요!',
+    'renew.renownNow': '명성 트리: 수익 +{i}% · 건설 -{s}% · VIP +{v}초',
+    'tech.freeHint': '🎁 무료 시작 연구: 모든 방 수익 +10% (Lv1)',
+    'tech.hint': '타워 전체에 영구 적용되는 연구 — 코인으로 구매해요. 맨 아래에는 명성 트리가 있어요.',
+    'att.claim2x': '×2 출석 (광고)', 'att.claim1x': '출석 체크 · {n}일차',
+    'toast.attDone2x': '출석 {d}일차 ×2: +{v}',
+    'off.firstHint': '처음이세요? 자리를 비운 동안에도 고양이들이 최대 4시간까지 수익을 모아 둬요. 광고를 보면 2배!',
+    'qb.fixPower': '⚡ 원탭 해결', 'qb.fixWater': '💧 원탭 해결',
+    'qb.fixHint': '전력이 부족할 때 가장 좋은 자리에 전력실을 즉시 지어요.',
+    'toast.freeTech': '🎁 무료 연구: {name} Lv1!'
   });
 
   window.MTT_DATA = D;
@@ -1502,18 +1845,27 @@ body.cover #stage { width: 100vw; height: 100dvh; max-width: none; box-shadow: n
   /* ============================ STATE ============================ */
   E.newState = function () {
     var s = {
-      v: 1,
+      v: 2,
       coins: D.START_COINS, gems: 2, catnip: 0,
       totalEarned: 0, lifetimeEarned: 0,
       clockMin: 9 * 60,
       dug: 1, buildings: [], nextId: 1, parkingCount: 0,
-      tech: { income: 0, build: 0, tips: 0, power: 0, offline: 0, rush: 0 },
+      /* v1.2.0: the first research (income +10%) is free for a brand-new tower */
+      tech: { income: 1, build: 0, tips: 0, power: 0, offline: 0, rush: 0 },
       rushLeft: 0, rushCd: 0,
       att: { day: 0, lastDate: '' },
       mis: { date: '', list: [], allDone: false },
-      stats: { builds: 0, upgrades: 0, cars: 0, customers: 0, digs: 0, ads: 0, demolished: 0, collects: 0, oneTaps: 0, stages: 0 },
+      wk: { key: '', list: [], allDone: false },
+      stats: { builds: 0, upgrades: 0, cars: 0, customers: 0, digs: 0, ads: 0, demolished: 0, collects: 0, oneTaps: 0, stages: 0, dexs: 0, fixes: 0, vipTaps: 0 },
       lang: 'en', sfx: true, bgm: true,
       theme: 'cozy', milestones: [],
+      /* v1.2.0 fields */
+      graceLeft: D.GRACE_SEC,
+      flags: { freeStudio: true, guided: false, seenOffline: false, welcome: false, freeTech: true },
+      dex: { got: {}, list: [], rw: [] },
+      vip: { next: D.VIP_FIRST, buff: 0, visits: 0, taps: 0 },
+      renown: { pts: 0, income: 0, speed: 0, vip: 0, total: 0 },
+      rebirths: 0,
       lastSeen: Date.now()
     };
     s.buildings.push({ id: s.nextId++, kind: 'above', type: 'lobby', col: 0, floor: 1, w: 2, h: 1, lv: 1, state: 'ready', rem: 0, dur: 0 });
@@ -1565,6 +1917,45 @@ body.cover #stage { width: 100vw; height: 100dvh; max-width: none; box-shadow: n
       });
     }
     out.lastSeen = isFinite(s.lastSeen) ? +s.lastSeen : Date.now();
+    /* ---- v1.2.0 fields: defaults for older saves (no grace, no free studio, no welcome) ---- */
+    out.graceLeft = isFinite(s.graceLeft) ? clamp(+s.graceLeft, 0, D.GRACE_SEC) : 0;
+    out.flags = { freeStudio: false, guided: true, seenOffline: false, welcome: true, freeTech: false };
+    if (s.flags && typeof s.flags === 'object') {
+      out.flags.freeStudio = !!s.flags.freeStudio;
+      out.flags.guided = !!s.flags.guided;
+      out.flags.seenOffline = !!s.flags.seenOffline;
+      out.flags.welcome = !!s.flags.welcome;
+      out.flags.freeTech = !!s.flags.freeTech;
+    }
+    out.dex = { got: {}, list: [], rw: [] };
+    if (s.dex && typeof s.dex === 'object') {
+      if (Array.isArray(s.dex.list)) s.dex.list.forEach(function (id) { if (D.SPECIES_DEF[id] && !out.dex.got[id]) { out.dex.got[id] = 1; out.dex.list.push(id); } });
+      if (s.dex.got && typeof s.dex.got === 'object') for (var dk in s.dex.got) if (D.SPECIES_DEF[dk] && s.dex.got[dk] && !out.dex.got[dk]) { out.dex.got[dk] = 1; out.dex.list.push(dk); }
+      if (Array.isArray(s.dex.rw)) s.dex.rw.forEach(function (n) { n = Math.floor(+n || 0); if (n > 0 && out.dex.rw.indexOf(n) < 0) out.dex.rw.push(n); });
+    }
+    out.vip = { next: D.VIP_FIRST, buff: 0, visits: 0, taps: 0 };
+    if (s.vip && typeof s.vip === 'object') {
+      out.vip.next = isFinite(s.vip.next) ? clamp(+s.vip.next, 0, 3600) : D.VIP_INTERVAL;
+      out.vip.buff = isFinite(s.vip.buff) ? clamp(+s.vip.buff, 0, 120) : 0;
+      out.vip.visits = isFinite(s.vip.visits) ? Math.max(0, Math.floor(s.vip.visits)) : 0;
+      out.vip.taps = isFinite(s.vip.taps) ? Math.max(0, Math.floor(s.vip.taps)) : 0;
+    }
+    out.renown = { pts: 0, income: 0, speed: 0, vip: 0, total: 0 };
+    if (s.renown && typeof s.renown === 'object') {
+      out.renown.pts = isFinite(s.renown.pts) ? Math.max(0, Math.floor(s.renown.pts)) : 0;
+      out.renown.total = isFinite(s.renown.total) ? Math.max(0, Math.floor(s.renown.total)) : out.renown.pts;
+      D.RENOWN.forEach(function (r) { if (isFinite(s.renown[r.id])) out.renown[r.id] = clamp(Math.floor(s.renown[r.id]), 0, r.max); });
+    }
+    out.rebirths = isFinite(s.rebirths) ? Math.max(0, Math.floor(s.rebirths)) : 0;
+    out.wk = { key: '', list: [], allDone: false };
+    if (s.wk && Array.isArray(s.wk.list)) {
+      out.wk.key = typeof s.wk.key === 'string' ? s.wk.key : '';
+      out.wk.allDone = !!s.wk.allDone;
+      out.wk.list = s.wk.list.filter(function (q) { return q && D.WEEK_TARGETS[q.id]; }).map(function (q) {
+        var tgt = isFinite(q.target) ? clamp(Math.floor(q.target), 1, 999) : D.WEEK_TARGETS[q.id];
+        return { id: q.id, target: tgt, prog: clamp(Math.floor(+q.prog || 0), 0, tgt), claimed: !!q.claimed };
+      });
+    }
     if (s.tech) for (var k in out.tech) if (isFinite(s.tech[k])) out.tech[k] = clamp(Math.floor(s.tech[k]), 0, D.TECH_DEF[k].max);
     if (s.att) { out.att.day = clamp(Math.floor(+s.att.day || 0), 0, D.ATT_DAYS); out.att.lastDate = typeof s.att.lastDate === 'string' ? s.att.lastDate : ''; }
     if (s.mis && Array.isArray(s.mis.list)) {
@@ -1597,6 +1988,11 @@ body.cover #stage { width: 100vw; height: 100dvh; max-width: none; box-shadow: n
       };
       if (b.targetLv != null) nb.targetLv = clamp(Math.floor(+b.targetLv || nb.lv + 1), 1, D.MAX_LEVEL);
       if (b.pcode != null) nb.pcode = Math.floor(+b.pcode || 0);
+      /* v1.2.0: resident cat species (kept stable across reloads) */
+      if (Array.isArray(b.dexIds) && def.cap > 0 && b.dexIds.length === def.cap) {
+        var okIds = b.dexIds.every(function (x) { return !!D.SPECIES_DEF[x]; });
+        if (okIds) nb.dexIds = b.dexIds.slice();
+      }
       if (nb.kind === 'above') {
         if (nb.floor > G.ABOVE) return;
         if (nb.type === 'lobby') { if (hasLobby) return; hasLobby = true; }
@@ -1623,9 +2019,11 @@ body.cover #stage { width: 100vw; height: 100dvh; max-width: none; box-shadow: n
     var raw = E.loadRaw();
     E.S = raw ? E.validate(raw) : E.newState();
     D.setLang(E.S.lang);
+    if (raw) E.migrateDex();
     E.rebuildOcc();
     E.rebuildRT();
     E.ensureQuests();
+    E.ensureWeekly();
     // offline progress
     var elapsed = clamp((Date.now() - (E.S.lastSeen || Date.now())) / 1000, 0, 12 * 3600);
     E.S.lastSeen = Date.now();
@@ -1661,7 +2059,7 @@ body.cover #stage { width: 100vw; height: 100dvh; max-width: none; box-shadow: n
   E.initFresh = function () {
     E.S = E.newState();
     D.setLang(E.S.lang);
-    E.rebuildOcc(); E.rebuildRT(); E.ensureQuests();
+    E.rebuildOcc(); E.rebuildRT(); E.ensureQuests(); E.ensureWeekly();
     E.RT.offline = null;
     E.save();
   };
@@ -1690,13 +2088,14 @@ body.cover #stage { width: 100vw; height: 100dvh; max-width: none; box-shadow: n
       elevator: { y: 0, st: 'idle', target: 0, stT: 0 },
       passCars: [], passT: 4,
       fx: [],
+      vip: { active: false, t: 0, dur: 0 },
       offline: RT_offline
     };
     RT_offline = null;
     S.buildings.forEach(function (b) {
       var def = D.DEF[b.type];
       if (b.state !== 'ready') return;
-      if (b.kind === 'above' && def.cap > 0) RT.cats[b.id] = E.makeCats(def, b.lv);
+      if (b.kind === 'above' && def.cap > 0) RT.cats[b.id] = E.makeCats(def, b.lv, b.dexIds);
       if (b.type === 'parking') { RT.bays[b.id] = E.makeBays(); RT.carT[b.id] = rnd(0.8, 2.2); }
       if (b.type === 'metro') RT.metro[b.id] = { st: 'idle', x: 150, t: rnd(4, 8), pax: [] };
     });
@@ -1704,12 +2103,13 @@ body.cover #stage { width: 100vw; height: 100dvh; max-width: none; box-shadow: n
   };
   var RT_offline = null;
 
-  E.makeCats = function (def, lv) {
+  E.makeCats = function (def, lv, ids) {
     var arr = [], wpx = def.w * G.COL_W, cap = def.cap;
     for (var i = 0; i < cap; i++) {
+      var sp = (ids && ids[i] && D.SPECIES_DEF[ids[i]]) ? ids[i] : null;
       arr.push({
         x: 6 + Math.random() * Math.max(4, wpx - 20), dir: Math.random() < 0.5 ? -1 : 1,
-        st: 'walk', t: rnd(0.5, 3), breed: def.breed || 'cheese', fxT: rnd(1, 4),
+        st: 'walk', t: rnd(0.5, 3), breed: sp ? D.SPECIES_DEF[sp].pal : (def.breed || 'cheese'), sp: sp, fxT: rnd(1, 4),
         slot: i
       });
     }
@@ -1751,10 +2151,10 @@ body.cover #stage { width: 100vw; height: 100dvh; max-width: none; box-shadow: n
     return Math.round(v);
   };
   E.isCoolSpot = function (kind, floor) { return kind === 'under' && floor >= 3; };
-  E.buildTimeOf = function (def) { return Math.max(3, Math.round(def.time * (1 - 0.08 * E.S.tech.build))); };
+  E.buildTimeOf = function (def) { return Math.max(3, Math.round(def.time * (1 - 0.08 * E.S.tech.build) * (1 - 0.10 * E.S.renown.speed))); };
   E.upgradeTimeOf = function (b) {
     var def = D.DEF[b.type];
-    return Math.max(4, Math.round((6 + def.time * 0.45 + (b.lv - 1) * def.time * 0.1) * (1 - 0.08 * E.S.tech.build)));
+    return Math.max(4, Math.round((6 + def.time * 0.45 + (b.lv - 1) * def.time * 0.1) * (1 - 0.08 * E.S.tech.build) * (1 - 0.10 * E.S.renown.speed)));
   };
   E.investedIn = function (b) {
     var def = D.DEF[b.type], total = def.cost || 0;
@@ -1792,12 +2192,18 @@ body.cover #stage { width: 100vw; height: 100dvh; max-width: none; box-shadow: n
         if (uw + needW > caps.water) shortW++; else shortP++;
       }
     }
+    /* v1.2.0: first-15-minutes grace — demand > supply never blacks out rooms during the opening */
+    if (E.graceActive()) {
+      for (i = 0; i < rooms.length; i++) ok[rooms[i].id] = true;
+      why = {}; shortW = 0; shortP = 0;
+    }
     return { caps: caps, usedW: uw, usedP: up, ok: ok, why: why, shortW: shortW, shortP: shortP, rooms: rooms };
   };
+  E.graceActive = function () { return !!(E.S && E.S.graceLeft > 0); };
 
   E.incomeMult = function () {
     var S = E.S;
-    return (1 + D.CATNIP_BONUS * S.catnip) * (1 + 0.10 * S.tech.income);
+    return (1 + D.CATNIP_BONUS * S.catnip) * (1 + 0.10 * S.tech.income) * (1 + 0.25 * S.renown.income);
   };
   E.rushMult = function () { return E.S.rushLeft > 0 ? D.RUSH_MULT : 1; };
   E.perMinBase = function (sup) {
@@ -1815,13 +2221,212 @@ body.cover #stage { width: 100vw; height: 100dvh; max-width: none; box-shadow: n
   E.perMin = function () { return E.perMinBase() * E.rushMult(); };
   E.perSec = function () { return E.perMin() / 60; };
   E.offlineRateEff = function () { return clamp(D.OFFLINE_RATE + 0.06 * E.S.tech.offline, 0, 0.95); };
-  E.tipMult = function () { return (1 + 0.20 * E.S.tech.tips) * (1 + D.CATNIP_BONUS * E.S.catnip) * E.rushMult(); };
+  E.tipMult = function () { return (1 + 0.20 * E.S.tech.tips) * (1 + D.CATNIP_BONUS * E.S.catnip) * E.rushMult() * (E.S.vip.buff > 0 ? D.VIP_MULT : 1); };
   E.tipAmount = function () { return Math.max(10, Math.round(E.perMinBase() / 60 * 1.3 * E.tipMult())); };
   E.carBonus = function (lv) { return Math.max(12, Math.round(30 * D.lvMul(lv) * E.tipMult())); };
 
   E.residents = function () {
     var n = 0; E.S.buildings.forEach(function (b) { var d = D.DEF[b.type]; if (b.state === 'ready' && d.cap) n += d.cap; });
     return n;
+  };
+
+  /* ============================ CAT CODEX (v1.2.0) ============================ */
+  E.pickSpecies = function (typeId) {
+    var tier = D.ROOM_TIER[typeId] || 0;
+    var cands = D.CAT_SPECIES, tot = 0, w = [], i;
+    for (i = 0; i < cands.length; i++) {
+      var r = D.RARITY[cands[i].rar];
+      var ww = r.w * (1 + r.boost * tier);
+      w.push(ww); tot += ww;
+    }
+    var roll = Math.random() * tot, acc = 0;
+    for (i = 0; i < cands.length; i++) { acc += w[i]; if (roll <= acc) return cands[i].id; }
+    return cands[cands.length - 1].id;
+  };
+  E.dexCount = function () { return (E.S && E.S.dex) ? E.S.dex.list.length : 0; };
+  E.dexMilestoneNext = function () {
+    var n = E.dexCount();
+    for (var i = 0; i < D.DEX_MILESTONES.length; i++) if (D.DEX_MILESTONES[i].n > n) return D.DEX_MILESTONES[i].n;
+    return 0;
+  };
+  E.registerSpecies = function (id, quiet) {
+    var S = E.S, dex = S.dex, sp = D.SPECIES_DEF[id];
+    if (!sp || !dex) return false;
+    if (dex.got[id]) return false;
+    dex.got[id] = 1; dex.list.push(id);
+    S.stats.dexs = (S.stats.dexs || 0) + 1;
+    var n = dex.list.length, ms = null, i;
+    for (i = 0; i < D.DEX_MILESTONES.length; i++) if (D.DEX_MILESTONES[i].n === n) ms = D.DEX_MILESTONES[i];
+    var got = { id: id, name: D.speciesName(id), n: n, milestone: null };
+    if (ms && dex.rw.indexOf(n) < 0) {
+      var coins = Math.max(300, Math.round(E.perMinBase() * ms.pm));
+      dex.rw.push(n);
+      S.coins += coins; S.totalEarned += coins; S.lifetimeEarned += coins; S.gems += ms.gems;
+      got.milestone = { n: n, coins: coins, gems: ms.gems };
+    }
+    if (!quiet) {
+      emit('dexNew', got);
+      if (got.milestone) emit('dexMilestone', got.milestone);
+    }
+    return true;
+  };
+  E.assignSpecies = function (b, quiet) {
+    var def = D.DEF[b.type];
+    if (!def || !(def.cap > 0)) return;
+    if (!b.dexIds || b.dexIds.length !== def.cap) {
+      b.dexIds = [];
+      for (var i = 0; i < def.cap; i++) b.dexIds.push(E.pickSpecies(b.type));
+    }
+    for (var j = 0; j < b.dexIds.length; j++) E.registerSpecies(b.dexIds[j], quiet);
+  };
+  /* every ready room gets its resident species registered — also fills the codex for v1.1.0 saves */
+  E.migrateDex = function () {
+    var S = E.S; if (!S) return 0;
+    var before = S.dex.list.length;
+    S.buildings.forEach(function (b) {
+      var def = D.DEF[b.type];
+      if (b.state !== 'ready' || b.kind !== 'above' || !(def && def.cap > 0)) return;
+      E.assignSpecies(b, true);
+    });
+    var added = S.dex.list.length - before;
+    if (added > 0) E.save();   /* persist at once so a reload can never re-grant the same codex rewards */
+    return added;
+  };
+
+  /* ============================ VIP CAT VISITS (v1.2.0) ============================ */
+  E.vipInterval = function () { return Math.max(90, Math.round(D.VIP_INTERVAL * (1 - 0.15 * E.S.renown.vip))); };
+  E.vipWindow = function () { return D.VIP_WINDOW; };
+  E.vipBuffDur = function () { return D.VIP_BUFF + 5 * E.S.renown.vip; };
+  E.vipInfo = function () {
+    var S = E.S, RT = E.RT, active = !!(RT && RT.vip && RT.vip.active);
+    return { active: active, t: active ? RT.vip.t : 0, buff: S.vip.buff, next: S.vip.next, visits: S.vip.visits, taps: S.vip.taps, interval: E.vipInterval(), dur: E.vipBuffDur() };
+  };
+  E.tapVip = function () {
+    var S = E.S, RT = E.RT;
+    if (!RT || !RT.vip || !RT.vip.active) return { ok: false, err: 'none' };
+    RT.vip.active = false; RT.vip.t = 0;
+    var dur = E.vipBuffDur();
+    S.vip.buff = dur;
+    S.vip.taps++; S.stats.vipTaps = (S.stats.vipTaps || 0) + 1;
+    E.questEvent('vip');
+    emit('vipTap', { dur: dur });
+    E.save();
+    return { ok: true, dur: dur };
+  };
+
+  /* ============================ RENOWN TREE (v1.2.0) ============================ */
+  E.renownUnlocked = function () { return (E.S.rebirths || 0) >= 1; };
+  E.renownGainFor = function (gain) { return 1 + (gain >= 3 ? 1 : 0) + (gain >= 10 ? 1 : 0); };
+  E.renownCost = function (id) {
+    var r = D.RENOWN_DEF[id]; if (!r) return 0;
+    var lv = E.S.renown[id] || 0;
+    return r.cost[Math.min(lv, r.cost.length - 1)];
+  };
+  E.buyRenown = function (id) {
+    var S = E.S, r = D.RENOWN_DEF[id];
+    if (!r) return { ok: false, err: 'id' };
+    if (!E.renownUnlocked()) return { ok: false, err: 'locked' };
+    var lv = S.renown[id] || 0;
+    if (lv >= r.max) return { ok: false, err: 'max' };
+    var cost = E.renownCost(id);
+    if (S.renown.pts < cost) return { ok: false, err: 'pts', need: cost - S.renown.pts };
+    S.renown.pts -= cost; S.renown[id] = lv + 1;
+    emit('renown', { id: id, lv: lv + 1, cost: cost });
+    E.save();
+    return { ok: true, id: id, lv: lv + 1, cost: cost };
+  };
+
+  /* ============================ ONE-TAP SUPPLY FIX (v1.2.0) ============================ */
+  E.supplyFixPreview = function () {
+    var S = E.S, sup = E.supply();
+    if (!S || (sup.shortP <= 0 && sup.shortW <= 0)) return { need: false };
+    var kind = sup.shortP > 0 ? 'power' : 'water';
+    var def = D.DEF[kind];
+    var spot = E.firstFreeSpot('under', def);
+    var dig = 0;
+    if (!spot) {
+      if (S.dug >= G.UNDER_MAX) return { need: true, kind: kind, err: 'max', name: kind };
+      dig = S.dug + 1;
+    }
+    var digCost = dig ? D.digCost(S.dug) : 0;
+    var roomCost = E.costFor(def);
+    var cost = digCost + roomCost;
+    return {
+      need: true, kind: kind, name: kind, dig: dig, digCost: digCost, roomCost: roomCost, cost: cost,
+      floor: spot ? spot.floor : dig, col: spot ? spot.col : 0, afford: S.coins >= cost
+    };
+  };
+  E.oneTapSupplyFix = function () {
+    var S = E.S, pv = E.supplyFixPreview();
+    if (!pv.need) return { ok: false, err: 'none' };
+    if (pv.err === 'max') return { ok: false, err: 'max' };
+    if (!pv.afford) return { ok: false, err: 'coins', need: pv.cost, kind: pv.kind };
+    var dug = false;
+    if (pv.dig) {
+      var dr = E.dig();
+      if (!dr.ok) return { ok: false, err: 'coins', need: pv.cost, kind: pv.kind };
+      dug = true;
+    }
+    var def = D.DEF[pv.kind];
+    var spot = E.firstFreeSpot('under', def);
+    if (!spot) return { ok: false, err: 'space' };
+    var r = E.build('under', pv.kind, spot.col, spot.floor);
+    if (!r.ok) return { ok: false, err: r.err };
+    E._finishWork(r.b, false); /* one-tap fix: the utility room is ready at once */
+    S.stats.fixes = (S.stats.fixes || 0) + 1;
+    emit('supplyFix', { kind: pv.kind, floor: r.b.floor, cost: pv.cost, dug: dug });
+    E.save();
+    return { ok: true, kind: pv.kind, floor: r.b.floor, dug: dug, cost: pv.cost, b: r.b };
+  };
+
+  /* ============================ WEEKLY MISSIONS (v1.2.0) ============================ */
+  E.weekKey = function (d) {
+    d = d || new Date();
+    var t = new Date(d.getFullYear(), d.getMonth(), d.getDate());
+    var day = (t.getDay() + 6) % 7;               /* Monday = 0 */
+    t.setDate(t.getDate() - day + 3);             /* Thursday of this week */
+    var firstThu = new Date(t.getFullYear(), 0, 4);
+    var fday = (firstThu.getDay() + 6) % 7;
+    firstThu.setDate(firstThu.getDate() - fday + 3);
+    var week = 1 + Math.round((t - firstThu) / (7 * 24 * 3600 * 1000));
+    return t.getFullYear() + '-W' + (week < 10 ? '0' : '') + week;
+  };
+  E.weekResetSec = function () {
+    var now = new Date();
+    var day = (now.getDay() + 6) % 7;             /* Mon 0 .. Sun 6 */
+    var next = new Date(now.getFullYear(), now.getMonth(), now.getDate() + (7 - day), 0, 0, 5);
+    return Math.max(0, Math.floor((next - now) / 1000));
+  };
+  E.ensureWeekly = function () {
+    var S = E.S; if (!S) return;
+    var key = E.weekKey();
+    if (S.wk.key === key && S.wk.list && S.wk.list.length) return;
+    var h = seedFromStr('mttwk' + key);
+    function nr() { h = (Math.imul(h, 1664525) + 1013904223) >>> 0; return h / 4294967296; }
+    var pool = D.WEEKLY_POOL.map(function (w) { return w.ev; });
+    var chosen = [];
+    while (chosen.length < 3 && pool.length) chosen.push(pool.splice(Math.floor(nr() * pool.length) % pool.length, 1)[0]);
+    S.wk = { key: key, list: chosen.map(function (ev) { return { id: ev, target: D.WEEK_TARGETS[ev], prog: 0, claimed: false }; }), allDone: false };
+  };
+  E.weeklyReward = function () { return Math.max(2500, Math.round(E.perMinBase() * 25)); };
+  E.weeklyBonus = function () { return Math.max(8000, Math.round(E.perMinBase() * 80)); };
+  E.claimWeekly = function (id, quiet) {
+    var S = E.S, it = null;
+    E.ensureWeekly();
+    S.wk.list.forEach(function (q) { if (q.id === id) it = q; });
+    if (!it) return { ok: false, err: 'missing' };
+    if (it.claimed || it.prog < it.target) return { ok: false, err: 'notdone' };
+    it.claimed = true;
+    var rew = E.weeklyReward(), gem = 1, bonus = 0, bgem = 0;
+    S.coins += rew; S.totalEarned += rew; S.lifetimeEarned += rew; S.gems += gem;
+    var all = S.wk.list.every(function (q) { return q.claimed; });
+    if (all && !S.wk.allDone) {
+      S.wk.allDone = true; bonus = E.weeklyBonus(); bgem = 2;
+      S.coins += bonus; S.totalEarned += bonus; S.lifetimeEarned += bonus; S.gems += bgem;
+    }
+    if (!quiet) emit('weeklyClaim', { id: id, coins: rew, gem: gem, bonus: bonus, bgem: bgem, all: all });
+    E.save();
+    return { ok: true, coins: rew, gem: gem, bonus: bonus, bgem: bgem, all: all };
   };
 
   /* ============================ STAGES / MILESTONES ============================ */
@@ -1885,10 +2490,12 @@ body.cover #stage { width: 100vw; height: 100dvh; max-width: none; box-shadow: n
 
   /* ============================ QUICK ACTIONS ============================ */
   E.collectibles = function () {
-    var S = E.S, out = { att: false, quests: [], stages: [], offline: 0, count: 0 };
+    var S = E.S, out = { att: false, quests: [], stages: [], weekly: [], offline: 0, count: 0 };
     if (!S) return out;
     if (E.attInfo().canClaim) { out.att = true; out.count++; }
     S.mis.list.forEach(function (q) { if (!q.claimed && q.prog >= D.QUEST_DEF[q.id].target) { out.quests.push(q.id); out.count++; } });
+    E.ensureWeekly();
+    S.wk.list.forEach(function (q) { if (!q.claimed && q.prog >= q.target) { out.weekly.push(q.id); out.count++; } });
     E.claimableStages().forEach(function (id) { out.stages.push(id); out.count++; });
     if (E.RT && E.RT.offline && E.RT.offline.amount >= 1) { out.offline = E.RT.offline.amount; out.count++; }
     return out;
@@ -1896,7 +2503,7 @@ body.cover #stage { width: 100vw; height: 100dvh; max-width: none; box-shadow: n
   E.collectAll = function () {
     var col = E.collectibles();
     if (!col.count) return { ok: false, err: 'none' };
-    var gained = { coins: 0, gems: 0, catnip: 0, att: 0, quests: 0, stages: 0, offline: 0 };
+    var gained = { coins: 0, gems: 0, catnip: 0, att: 0, quests: 0, stages: 0, weekly: 0, offline: 0 };
     if (col.att) {
       var r1 = E.claimAttendance(true);
       if (r1.ok) { gained.coins += r1.coins; gained.gems += r1.gems; gained.catnip += r1.catnip; gained.att++; }
@@ -1904,6 +2511,10 @@ body.cover #stage { width: 100vw; height: 100dvh; max-width: none; box-shadow: n
     col.quests.forEach(function (id) {
       var r2 = E.claimQuest(id, true);
       if (r2.ok) { gained.coins += r2.coins + (r2.bonus || 0); gained.gems += r2.gem || 0; gained.quests++; }
+    });
+    col.weekly.forEach(function (id) {
+      var r5 = E.claimWeekly(id, true);
+      if (r5.ok) { gained.coins += r5.coins + (r5.bonus || 0); gained.gems += (r5.gem || 0) + (r5.bgem || 0); gained.weekly++; }
     });
     col.stages.forEach(function (id) {
       var r3 = E.claimStage(id, true);
@@ -2000,14 +2611,22 @@ body.cover #stage { width: 100vw; height: 100dvh; max-width: none; box-shadow: n
   };
 
   /* ============================ ACTIONS ============================ */
+  /* v1.2.0: the very first Cozy Studio of a new tower is free */
+  E.costFor = function (def) {
+    if (def && def.id === 'studio' && E.S && E.S.flags && E.S.flags.freeStudio) return 0;
+    return def ? def.cost : 0;
+  };
   E.build = function (kind, typeId, col, floor) {
     var S = E.S, def = D.DEF[typeId];
     if (!def) return { ok: false, err: 'type' };
     if (!E.typeUnlocked(def)) return { ok: false, err: 'unlock' };
     if (!E.canPlaceAt(kind, def, col, floor)) return { ok: false, err: 'space' };
-    if (S.coins < def.cost) return { ok: false, err: 'coins' };
+    var cost = E.costFor(def);
+    if (S.coins < cost) return { ok: false, err: 'coins' };
     if (!E.capOkFor(def)) return { ok: false, err: 'cap' };
-    S.coins -= def.cost;
+    S.coins -= cost;
+    var wasFree = (cost === 0 && def.cost > 0);
+    if (def.id === 'studio' && S.flags.freeStudio) S.flags.freeStudio = false;
     var dur = E.buildTimeOf(def);
     var b = { id: S.nextId++, kind: kind, type: typeId, col: col, floor: floor, w: def.w, h: def.h, lv: 1, state: 'building', rem: dur, dur: dur };
     if (typeId === 'parking') { S.parkingCount++; b.pcode = S.parkingCount * 2 - 1; }
@@ -2016,9 +2635,9 @@ body.cover #stage { width: 100vw; height: 100dvh; max-width: none; box-shadow: n
     E.rebuildOcc();
     E.spawnBuilder(b);
     E.questEvent('build');
-    emit('buildStart', { b: b });
+    emit('buildStart', { b: b, free: wasFree, cost: cost });
     E.save();
-    return { ok: true, b: b };
+    return { ok: true, b: b, free: wasFree, cost: cost };
   };
 
   E.upgrade = function (bid) {
@@ -2043,7 +2662,10 @@ body.cover #stage { width: 100vw; height: 100dvh; max-width: none; box-shadow: n
     if (b.state === 'building') {
       b.state = 'ready'; b.rem = 0;
       var def = D.DEF[b.type];
-      if (b.kind === 'above' && def.cap > 0) E.RT.cats[b.id] = E.makeCats(def, b.lv);
+      if (b.kind === 'above' && def.cap > 0) {
+        E.assignSpecies(b, quiet);            /* v1.2.0: residents join the Cat Codex */
+        E.RT.cats[b.id] = E.makeCats(def, b.lv, b.dexIds);
+      }
       if (b.type === 'parking') { E.RT.bays[b.id] = E.makeBays(); E.RT.carT[b.id] = rnd(0.6, 1.8); }
       if (b.type === 'metro') E.RT.metro[b.id] = { st: 'idle', x: 150, t: rnd(3, 6), pax: [] };
       delete E.RT.builders[b.id];
@@ -2053,6 +2675,7 @@ body.cover #stage { width: 100vw; height: 100dvh; max-width: none; box-shadow: n
       delete b.targetLv;
       b.state = 'ready'; b.rem = 0;
       S.stats.upgrades++;
+      E.questEvent('upgrade');               /* v1.2.0 fix: the daily 'upgrade' quest now counts upgrades */
       delete E.RT.builders[b.id];
       if (!quiet) { emit('upgradeDone', { b: b }); }
     }
@@ -2143,7 +2766,7 @@ body.cover #stage { width: 100vw; height: 100dvh; max-width: none; box-shadow: n
     var streak = S.att.lastDate === today || S.att.lastDate === D.yesterdayKey() ? S.att.day : 0;
     return { canClaim: !claimedToday, nextDay: nextDay, claimedToday: claimedToday, cycleDone: cycleDone, streak: streak };
   };
-  E.claimAttendance = function (quiet) {
+  E.claimAttendance = function (quiet, mult) {
     var S = E.S, info = E.attInfo();
     if (!info.canClaim) return { ok: false, err: 'claimed' };
     var today = D.dateKey();
@@ -2153,14 +2776,16 @@ body.cover #stage { width: 100vw; height: 100dvh; max-width: none; box-shadow: n
     S.att.lastDate = today;
     var day = S.att.day;
     var r = D.attReward(day, E.perMinBase());
+    var mul = (mult === 2) ? 2 : 1;            /* v1.2.0: optional ad doubles the check-in coins */
+    var coins = Math.round(r.coins * mul);
     var gems = 0;
     if (day % 7 === 0 && day < 30) gems = 1;
     if (day === 30) gems = 2;
-    S.coins += r.coins; S.totalEarned += r.coins; S.lifetimeEarned += r.coins;
+    S.coins += coins; S.totalEarned += coins; S.lifetimeEarned += coins;
     S.catnip += r.catnip; S.gems += gems;
-    if (!quiet) emit('attClaim', { day: day, coins: r.coins, catnip: r.catnip, gems: gems });
+    if (!quiet) emit('attClaim', { day: day, coins: coins, catnip: r.catnip, gems: gems, mult: mul });
     E.save();
-    return { ok: true, day: day, coins: r.coins, catnip: r.catnip, gems: gems };
+    return { ok: true, day: day, coins: coins, catnip: r.catnip, gems: gems, mult: mul };
   };
 
   /* ---------- Daily quests ---------- */
@@ -2189,6 +2814,13 @@ body.cover #stage { width: 100vw; height: 100dvh; max-width: none; box-shadow: n
       var it = list[i], def = D.QUEST_DEF[it.id];
       if (it.id === ev && !it.claimed && it.prog < def.target) it.prog++;
     }
+    /* v1.2.0: weekly manager missions ride the same events */
+    E.ensureWeekly();
+    var wl = E.S.wk.list;
+    for (var j = 0; j < wl.length; j++) {
+      var w = wl[j];
+      if (w.id === ev && !w.claimed && w.prog < w.target) w.prog++;
+    }
   };
   E.questReward = function () { return Math.max(150, Math.round(E.perMinBase() * 2)); };
   E.questBonus = function () { return Math.max(400, Math.round(E.perMinBase() * 6)); };
@@ -2216,15 +2848,21 @@ body.cover #stage { width: 100vw; height: 100dvh; max-width: none; box-shadow: n
     var S = E.S;
     var gain = E.renewGain();
     if (gain < 1) return { ok: false, err: 'need' };
+    var rg = E.renownGainFor(gain);
+    var firstRn = (S.rebirths || 0) === 0;
     S.catnip += gain;
     S.gems += Math.min(6, gain);
+    S.rebirths = (S.rebirths || 0) + 1;
+    S.renown.pts += rg; S.renown.total += rg;
     S.buildings = [{ id: S.nextId++, kind: 'above', type: 'lobby', col: 0, floor: 1, w: 2, h: 1, lv: 1, state: 'ready', rem: 0, dur: 0 }];
     S.coins = D.START_COINS;
     S.dug = 1; S.parkingCount = 0; S.totalEarned = 0; S.rushLeft = 0; S.rushCd = 0; S.clockMin = 9 * 60;
+    S.graceLeft = 0; S.vip.buff = 0; S.vip.next = D.VIP_FIRST;
+    S.flags.freeStudio = false;
     E.rebuildOcc(); E.rebuildRT();
-    emit('renew', { gain: gain });
+    emit('renew', { gain: gain, renown: rg, firstRenown: firstRn });
     E.save();
-    return { ok: true, gain: gain };
+    return { ok: true, gain: gain, renown: rg, firstRenown: firstRn };
   };
 
   /* ---------- Offline ---------- */
@@ -2275,6 +2913,16 @@ body.cover #stage { width: 100vw; height: 100dvh; max-width: none; box-shadow: n
     RT.builders[b.id] = { bid: b.id, st: 'street', x: 236, y: 0, targetY: E.floorBottomY(b.kind, b.floor) - 20, t: 0 };
   };
 
+  /* v1.2.0 first-run hook: a few guest cats walk straight in when the game opens */
+  E.spawnGuests = function (n) {
+    var RT = E.RT; if (!RT) return;
+    n = n || 3;
+    for (var i = 0; i < n; i++) {
+      var q = Math.min(i, 2);
+      RT.customers.push({ id: RT.nextCustId++, x: 238 + (i % 3) * 5, q: q, qx: 197 + q * 12, st: 'walk', t: 0, vtype: pick(['taxi', 'van', 'car']), flip: true });
+    }
+  };
+
   /* ============================ SIMULATION ============================ */
   E.tick = function (dt) {
     var S = E.S, RT = E.RT;
@@ -2289,6 +2937,31 @@ body.cover #stage { width: 100vw; height: 100dvh; max-width: none; box-shadow: n
       if (S.rushLeft === 0) emit('rushEnd', {});
     }
     if (S.rushCd > 0) S.rushCd = Math.max(0, S.rushCd - dt);
+
+    /* v1.2.0: first-15-minutes grace, VIP cat visits & VIP tip buff */
+    if (S.graceLeft > 0) {
+      S.graceLeft = Math.max(0, S.graceLeft - dt);
+      if (S.graceLeft === 0) emit('graceEnd', {});
+    }
+    if (S.vip.buff > 0) {
+      S.vip.buff = Math.max(0, S.vip.buff - dt);
+      if (S.vip.buff === 0) emit('vipEnd', {});
+    }
+    var vp = RT.vip;
+    if (vp && vp.active) {
+      vp.t -= dt;
+      if (vp.t <= 0) { vp.active = false; vp.t = 0; emit('vipLeave', {}); }
+    } else {
+      S.vip.next -= dt;
+      if (S.vip.next <= 0) {
+        var hasReadyVip = S.buildings.some(function (x) { return x.kind === 'above' && x.state === 'ready' && x.type !== 'lobby'; });
+        if (hasReadyVip) {
+          RT.vip = { active: true, t: E.vipWindow(), dur: E.vipWindow() };
+          S.vip.visits++; S.vip.next = E.vipInterval();
+          emit('vipVisit', {});
+        } else { S.vip.next = D.VIP_RETRY; }
+      }
+    }
 
     var sup = E.supply();
     var rate = E.perSecBase() * E.rushMult();
@@ -2588,7 +3261,13 @@ body.cover #stage { width: 100vw; height: 100dvh; max-width: none; box-shadow: n
         night: E.isNight(), offline: E.RT.offline ? { amount: E.RT.offline.amount } : null,
         totalEarned: E.S.totalEarned, aboveCount: E.aboveCount(),
         theme: E.S.theme, milestones: E.S.milestones.slice(), collect: E.collectibles().count,
-        version: D.VERSION
+        version: D.VERSION,
+        /* v1.2.0 */
+        graceLeft: E.S.graceLeft, grace: E.graceActive(), freeStudio: !!E.S.flags.freeStudio,
+        dex: E.dexCount(), dexTotal: D.DEX_TOTAL, dexNext: E.dexMilestoneNext(),
+        vip: E.vipInfo(), renown: { pts: E.S.renown.pts, income: E.S.renown.income, speed: E.S.renown.speed, vip: E.S.renown.vip, total: E.S.renown.total, unlocked: E.renownUnlocked() },
+        rebirths: E.S.rebirths, weekly: E.S.wk.list.map(function (q) { return { id: q.id, prog: q.prog, target: q.target, claimed: q.claimed }; }),
+        weekKey: E.S.wk.key
       };
     },
     addCoins: function (n) { E.S.coins += n; E.S.totalEarned += Math.max(0, n); E.S.lifetimeEarned += Math.max(0, n); },
@@ -2609,7 +3288,10 @@ body.cover #stage { width: 100vw; height: 100dvh; max-width: none; box-shadow: n
       E.S.buildings.push(b);
       E.rebuildOcc();
       var df = def;
-      if (kind === 'above' && df.cap > 0) E.RT.cats[b.id] = E.makeCats(df, b.lv);
+      if (kind === 'above' && df.cap > 0) {
+        E.assignSpecies(b, true);
+        E.RT.cats[b.id] = E.makeCats(df, b.lv, b.dexIds);
+      }
       if (type === 'parking') { E.RT.bays[b.id] = E.makeBays(); E.RT.carT[b.id] = 0.2; }
       if (type === 'metro') E.RT.metro[b.id] = { st: 'idle', x: 152, t: 0.2, pax: [] };
       return b;
@@ -2624,7 +3306,19 @@ body.cover #stage { width: 100vw; height: 100dvh; max-width: none; box-shadow: n
     collectAll: function () { return E.collectAll(); },
     oneTapUpgrade: function () { return E.oneTapUpgrade(); },
     claimStage: function (id) { return E.claimStage(id); },
-    markSaved: function () { E.save(); }
+    markSaved: function () { E.save(); },
+    /* v1.2.0 test helpers */
+    endGrace: function () { E.S.graceLeft = 0; },
+    setGrace: function (n) { E.S.graceLeft = clamp(+n || 0, 0, D.GRACE_SEC); },
+    setVipNext: function (n) { E.S.vip.next = Math.max(0, +n || 0); },
+    grantSpecies: function (id) { return E.registerSpecies(id, true); },
+    tapVip: function () { return E.tapVip(); },
+    addRenown: function (n) { E.S.renown.pts += n; E.S.renown.total += n; },
+    buyRenown: function (id) { return E.buyRenown(id); },
+    supplyFix: function () { return E.oneTapSupplyFix(); },
+    supplyFixPreview: function () { return E.supplyFixPreview(); },
+    claimWeekly: function (id) { return E.claimWeekly(id); },
+    setRenewTotal: function (n) { E.S.totalEarned = n; }
   };
 
   /* expose geometry helper for slot hit-testing */
@@ -2773,6 +3467,20 @@ body.cover #stage { width: 100vw; height: 100dvh; max-width: none; box-shadow: n
     cream: { B: '#f6dfb4', D: '#b98a54', W: '#fff8ea', P: '#e8737a', E: '#4a3a2a' },
     golden: { B: '#ffd24a', D: '#c48a12', W: '#fff6cc', P: '#e8737a', E: '#5a3d00' },
     white: { B: '#f4f1ea', D: '#b9b2a6', W: '#ffffff', P: '#e8737a', E: '#3a2a22' }
+  };
+  /* v1.2.0: every Cat Codex species palette lives in D.CAT_PAL (data.js) */
+  if (D.CAT_PAL) { for (var pk in D.CAT_PAL) BREEDS[pk] = D.CAT_PAL[pk]; }
+  R.catSprite = function (palKey, scale, silhouette) {
+    var s = scale || 4;
+    var pal = silhouette ? { B: '#3d4767', D: '#2a3250', W: '#46527a', P: '#46527a', E: '#2a3250' } : (BREEDS[palKey] || BREEDS.cheese);
+    try {
+      var cv = document.createElement('canvas');
+      cv.width = 12 * s; cv.height = 12 * s;
+      var cc = cv.getContext('2d');
+      cc.scale(s, s);
+      drawSprite(cc, CAT_SIT, pal, 0, 0, false);
+      return cv.toDataURL('image/png');
+    } catch (e) { return ''; }
   };
   function drawSprite(c, spr, pal, x, y, flip) {
     var h = spr.length, w = spr[0].length;
@@ -3918,6 +4626,33 @@ body.cover #stage { width: 100vw; height: 100dvh; max-width: none; box-shadow: n
       px(c, gx + 5, gy - 4, 2, 2, '#fff7c2');
     }
 
+    // ---- VIP cat visit (v1.2.0): a royal cat waits on the sidewalk, pulsing until tapped ----
+    if (RT.vip && RT.vip.active) {
+      var vx0 = 207, vbob = Math.floor((R.time * 6) % 2);
+      var vpulse = 0.5 + 0.5 * Math.sin(R.time * 7);
+      c.fillStyle = 'rgba(255,214,80,' + (0.20 + 0.22 * vpulse).toFixed(3) + ')';
+      c.beginPath(); c.arc(vx0 + 6, -7, 13 + vpulse * 4, 0, 6.3); c.fill();
+      drawCat(c, vx0, -12 - vbob, 'royal', 'idle', false, false);
+      // little crown + sparkles
+      px(c, vx0 + 2, -16 - vbob, 2, 2, '#fff3a0'); px(c, vx0 + 6, -18 - vbob, 2, 2, '#ffe066'); px(c, vx0 + 10, -16 - vbob, 2, 2, '#fff3a0');
+      px(c, vx0 + 2, -14 - vbob, 10, 1, '#e0a92e');
+      for (i = 0; i < 4; i++) {
+        var vs = (R.time * 1.4 + i * 0.25) % 1;
+        px(c, vx0 + 2 + Math.sin(i * 2.3 + R.time * 4) * 12, -15 - vs * 20, 2, 2, '#fff3a0');
+      }
+      // countdown bar above the VIP
+      var vw = 22, vfill = clamp(RT.vip.t / Math.max(0.01, RT.vip.dur), 0, 1);
+      px(c, vx0 - 5, -26 - vbob, vw, 4, 'rgba(24,31,56,.75)');
+      px(c, vx0 - 4, -25 - vbob, Math.max(1, Math.round((vw - 2) * vfill)), 2, '#ffd166');
+    }
+    // ---- VIP tip buff (3x tips): golden sparkles rising from the street ----
+    if (S.vip && S.vip.buff > 0) {
+      for (i = 0; i < 6; i++) {
+        var bs = (R.time * 0.9 + i * 0.17) % 1;
+        px(c, 190 + ((i * 37) % 44), -6 - bs * 46, 2, 2, 'rgba(255,224,120,' + (0.75 * (1 - bs)).toFixed(2) + ')');
+      }
+    }
+
     // ---- plus buttons on buildable empty rows ----
     if (!R.cover) {
       var pulse = 1 + 0.07 * Math.sin(R.time * 4.5);
@@ -4715,6 +5450,21 @@ body.cover #stage { width: 100vw; height: 100dvh; max-width: none; box-shadow: n
     if (sup.shortP > 0) { wp.textContent = t('warn.power', { n: sup.shortP }); wp.classList.remove('hidden'); } else wp.classList.add('hidden');
     if (S.rushLeft > 0) { wr.textContent = t('warn.rush', { t: fmtClock(S.rushLeft) }); wr.classList.remove('hidden'); } else wr.classList.add('hidden');
 
+    // v1.2.0 chips: new-tower grace, one-tap supply fix, VIP cat visit / buff
+    var wg = $('warnGrace');
+    if (S.graceLeft > 0) { wg.textContent = t('guide.grace', { t: fmtClock(S.graceLeft) }); wg.classList.remove('hidden'); } else wg.classList.add('hidden');
+    var fxBtn = $('btnFixSupply');
+    var fxp = (sup.shortW > 0 || sup.shortP > 0) ? E.supplyFixPreview() : null;
+    if (fxp && fxp.need) {
+      fxBtn.textContent = t(fxp.kind === 'water' ? 'warn.fixWater' : 'warn.fixPower', { c: '🪙' + D.fmtCost(fxp.cost) });
+      fxBtn.classList.remove('hidden');
+    } else fxBtn.classList.add('hidden');
+    var vc = $('vipChip'), vinfo = E.vipInfo();
+    vc.classList.remove('buffing');
+    if (vinfo.active) { vc.textContent = t('vip.btnT', { t: fmtClock(vinfo.t) }); vc.classList.remove('hidden'); vc.disabled = false; }
+    else if (vinfo.buff > 0) { vc.textContent = t('vip.buff', { t: fmtClock(vinfo.buff) }); vc.classList.remove('hidden'); vc.classList.add('buffing'); vc.disabled = true; }
+    else vc.classList.add('hidden');
+
     // action bar
     var rushBtn = $('btnRush'), rushTxt = $('rushTxt');
     rushBtn.classList.remove('active', 'cooling');
@@ -4734,13 +5484,14 @@ body.cover #stage { width: 100vw; height: 100dvh; max-width: none; box-shadow: n
     if (short > 0) { badge.textContent = String(short); badge.classList.remove('hidden'); } else badge.classList.add('hidden');
     var att = E.attInfo();
     var qClaim = S.mis.list.some(function (q) { return !q.claimed && q.prog >= D.QUEST_DEF[q.id].target; });
-    $('dailyDot').classList.toggle('hidden', !(att.canClaim || qClaim));
+    var wClaim = S.wk.list.some(function (q) { return !q.claimed && q.prog >= q.target; });
+    $('dailyDot').classList.toggle('hidden', !(att.canClaim || qClaim || wClaim));
     var ovDot = $('ovDot');
     if (ovDot) ovDot.classList.toggle('hidden', E.collectibles().count === 0);
     var setBtn = $('btnSettings');
     if (setBtn) setBtn.setAttribute('aria-label', t('btn.settings') + (UI.update.available ? ' (update available)' : ''));
     // dock active state
-    ['build', 'overview', 'tech', 'daily'].forEach(function (k) {
+    ['build', 'overview', 'dex', 'tech', 'daily'].forEach(function (k) {
       $('tab' + k.charAt(0).toUpperCase() + k.slice(1)).classList.toggle('open', UI.sheet === k);
     });
   };
@@ -4777,6 +5528,7 @@ body.cover #stage { width: 100vw; height: 100dvh; max-width: none; box-shadow: n
     UI.popup = { kind: 'room', bid: b.id };
     UI.confirmDemo = false;
     renderPopup();
+    if (UI.guide && UI.guide.step === 'built' && UI.guide.bid === b.id) UI.guideComplete();
   };
   UI.openProgressPopup = function (b) {
     UI.popup = { kind: 'progress', bid: b.id };
@@ -4839,11 +5591,11 @@ body.cover #stage { width: 100vw; height: 100dvh; max-width: none; box-shadow: n
       if (p.cands.length > 1) {
         h += '<div class="popCands">';
         for (var i = 0; i < p.cands.length; i++) {
-          var cd = p.cands[i].def;
+          var cd = p.cands[i].def, cCost = E.costFor(cd);
           h += '<button class="cand' + (i === p.sel ? ' sel' : '') + '" data-act="cand" data-i="' + i + '" type="button">'
             + '<span class="cIco">' + ICON[cd.id] + '</span>'
             + '<span class="cTxt"><b>' + esc(D.typeName(cd.id)) + '</b><small>' + esc(sizeText(cd)) + '</small></span>'
-            + '<span class="cCost' + (S.coins < cd.cost ? ' no' : '') + '">$' + D.fmtCost(cd.cost) + '</span></button>';
+            + '<span class="cCost' + (S.coins < cCost ? ' no' : '') + '">' + (cCost === 0 ? '🎁 ' + esc(t('pop.free')) : '$' + D.fmtCost(cCost)) + '</span></button>';
         }
         h += '</div>';
       }
@@ -4862,8 +5614,10 @@ body.cover #stage { width: 100vw; height: 100dvh; max-width: none; box-shadow: n
         h += '<div class="popRow"><span>' + esc(t('pop.needs')) + '</span><b class="' + (wOk && pOk ? '' : 'bad') + '">💧 ' + def.water + ' · ⚡ ' + def.power + '</b></div>';
       }
       h += '<div class="popRow"><span>' + esc(t('pop.buildTime')) + '</span><b>⏱ ' + D.fmtDur(E.buildTimeOf(def)) + ' · ' + esc(sizeText(def)) + '</b></div>';
-      var afford = S.coins >= def.cost, capOk = E.capOkFor(def, sup.caps);
-      h += '<button class="popBtn green" data-act="build" type="button"' + ((!afford || !capOk) ? ' disabled' : '') + '>🔨 ' + esc(t('btn.build')) + ' · 🪙 ' + D.fmtCost(def.cost) + '</button>';
+      var bCost = E.costFor(def);
+      var afford = S.coins >= bCost, capOk = E.capOkFor(def, sup.caps);
+      if (bCost === 0 && def.cost > 0) h += '<div class="popHint green" style="margin:2px 0 0">🎁 ' + esc(t('toast.freeStudio')) + '</div>';
+      h += '<button class="popBtn green" data-act="build" type="button"' + ((!afford || !capOk) ? ' disabled' : '') + '>🔨 ' + esc(t('btn.build')) + ' · ' + (bCost === 0 ? '🎁 ' + esc(t('pop.free')) : '🪙 ' + D.fmtCost(bCost)) + '</button>';
       if (!afford) h += '<div class="popHint">' + esc(t('toast.notEnough')) + '</div>';
       else if (!capOk) h += '<div class="popHint">' + esc(t('pop.reqCap', { w: def.water, p: def.power })) + '</div>';
     } else if (p.kind === 'locked') {
@@ -4971,7 +5725,7 @@ body.cover #stage { width: 100vw; height: 100dvh; max-width: none; box-shadow: n
     if (p.kind === 'build') {
       var d = p.cands[p.sel].def;
       var sup = E.supply();
-      return [p.sel, S.coins >= d.cost, E.capOkFor(d, sup.caps)].join('|');
+      return [p.sel, S.coins >= E.costFor(d), E.capOkFor(d, sup.caps), E.costFor(d)].join('|');
     }
     if (p.kind === 'dig') { return String(S.coins >= D.digCost(S.dug)); }
     return '';
@@ -5072,6 +5826,7 @@ body.cover #stage { width: 100vw; height: 100dvh; max-width: none; box-shadow: n
     $('sheetTitle').textContent = t('sheet.' + kind);
     if (kind === 'build') body.innerHTML = sheetBuildHtml();
     else if (kind === 'overview') body.innerHTML = sheetOverviewHtml();
+    else if (kind === 'dex') body.innerHTML = sheetDexHtml();
     else if (kind === 'tech') body.innerHTML = sheetTechHtml();
     else if (kind === 'daily') body.innerHTML = sheetDailyHtml();
     body.scrollTop = 0;
@@ -5084,7 +5839,8 @@ body.cover #stage { width: 100vw; height: 100dvh; max-width: none; box-shadow: n
     var spot = unlocked ? E.firstFreeSpot(kind, def) : null;
     var sup = E.supply();
     var capOk = E.capOkFor(def, sup.caps);
-    var affordable = S.coins >= def.cost;
+    var rCost = E.costFor(def);
+    var affordable = S.coins >= rCost;
     var sub = [];
     sub.push(sizeText(def));
     if (def.income) sub.push('+' + D.fmtMoney(def.income * E.incomeMult()) + '/m');
@@ -5107,7 +5863,7 @@ body.cover #stage { width: 100vw; height: 100dvh; max-width: none; box-shadow: n
       + '<span class="bIco">' + ICON[def.id] + '</span>'
       + '<span class="bTxt"><b>' + esc(D.typeName(def.id)) + '</b><small>' + esc(sub.join(' · ')) + '</small>'
       + '<small class="' + (tag === t('build.place') ? 'g' : '') + '">' + esc(tag) + '</small></span>'
-      + '<span class="bRight"><span class="bCost' + (affordable ? '' : ' no') + '">🪙 ' + D.fmtCost(def.cost) + '</span>'
+      + '<span class="bRight"><span class="bCost' + (affordable ? '' : ' no') + '">' + (rCost === 0 ? '🎁 ' + esc(t('pop.free')) : '🪙 ' + D.fmtCost(rCost)) + '</span>'
       + (tag === t('build.place') ? '<span class="bTag">' + esc(t('build.place')) + '</span>' : '') + '</span></button>';
   }
   function sheetBuildHtml() {
@@ -5171,8 +5927,15 @@ body.cover #stage { width: 100vw; height: 100dvh; max-width: none; box-shadow: n
     h += stageCardHtml();
     h += '<div class="scTitle">' + esc(t('ov.alerts')) + '</div>';
     var unpowered = sup.rooms.filter(function (b) { return !sup.ok[b.id]; });
-    if (!unpowered.length) h += '<div class="okRow">💚 ' + esc(t('ov.allGood')) + '</div>';
-    else {
+    if (!unpowered.length) {
+      h += '<div class="okRow">💚 ' + esc(t('ov.allGood')) + '</div>';
+      if (S.graceLeft > 0) h += '<div class="hintBox">🎁 ' + esc(t('guide.graceTip')) + '</div>';
+    } else {
+      var fxp = E.supplyFixPreview();
+      if (fxp && fxp.need) {
+        h += '<button class="wideBtn orange" data-act="fixSupply" type="button">' + esc(t(fxp.kind === 'water' ? 'wf.buttonWater' : 'wf.button', { c: '🪙 ' + D.fmtCost(fxp.cost) })) + '</button>';
+        h += '<div class="updHint" style="margin:4px 2px 8px">⚡ ' + esc(t('wf.instant')) + ' · ' + esc(t('qb.fixHint')) + '</div>';
+      }
       unpowered.slice(0, 6).forEach(function (b) {
         var why = sup.why[b.id] === 'water' ? '💧' : '⚡';
         h += '<div class="alertRow">' + why + ' ' + ICON[b.type] + ' ' + esc(whereText(b.kind, b.floor)) + ' — ' + esc(D.typeName(b.type)) + ' · ' + why + '</div>';
@@ -5201,6 +5964,7 @@ body.cover #stage { width: 100vw; height: 100dvh; max-width: none; box-shadow: n
       + '<div class="ovCell"><small>' + esc(t('ov.catnip')) + '</small><b>+' + Math.round(S.catnip * D.CATNIP_BONUS * 100) + '%</b></div>'
       + '<div class="ovCell"><small>' + esc(t('ov.offline')) + '</small><b>' + Math.round(E.offlineRateEff() * 100) + '%</b></div>'
       + '<div class="ovCell"><small>' + esc(t('ov.rush')) + '</small><b>' + (S.rushLeft > 0 ? esc(t('ov.rushOn', { t: fmtClock(S.rushLeft) })) : S.rushCd > 0 ? esc(t('ov.rushCd', { t: fmtClock(S.rushCd) })) : esc(t('ov.rushReady'))) + '</b></div>'
+      + '<div class="ovCell"><small>' + esc(t('ov.vip')) + '</small><b>' + (E.RT.vip && E.RT.vip.active ? '👑 ' + fmtClock(E.RT.vip.t) : S.vip.buff > 0 ? '👑 3× ' + fmtClock(S.vip.buff) : S.vip.next <= 0 ? esc(t('vip.soon')) : fmtClock(S.vip.next)) + '</b></div>'
       + '</div>';
     // snapshot
     h += '<div class="scTitle">' + esc(t('ov.rooms')) + '</div>';
@@ -5228,7 +5992,8 @@ body.cover #stage { width: 100vw; height: 100dvh; max-width: none; box-shadow: n
   }
   function sheetTechHtml() {
     var S = E.S, h = '';
-    h += '<div class="hintBox">🧪 ' + esc(t('desk.f4')) + '</div>';
+    if (S.flags.freeTech) h += '<div class="hintBox" style="margin-top:0;margin-bottom:8px">' + esc(t('tech.freeHint')) + '</div>';
+    h += '<div class="hintBox">🧪 ' + esc(t('tech.hint')) + '</div>';
     D.TECHS.forEach(function (T) {
       var lv = S.tech[T.id], maxed = lv >= T.max;
       var cost = D.techCost(T.id, lv);
@@ -5241,6 +6006,31 @@ body.cover #stage { width: 100vw; height: 100dvh; max-width: none; box-shadow: n
         + (maxed
           ? '<span class="bTag g" style="align-self:center">' + esc(t('tech.max')) + '</span>'
           : '<button class="qBtn" data-act="techBuy" data-id="' + T.id + '" type="button"' + (afford ? '' : ' disabled') + '>🪙 ' + D.fmtCost(cost) + '</button>')
+        + '</div>';
+    });
+    h += renownHtml();
+    return h;
+  }
+  function renownHtml() {
+    var S = E.S, h = '';
+    h += '<div class="scTitle">🏅 ' + esc(t('rn.title')) + '</div>';
+    if (!E.renownUnlocked()) {
+      h += '<div class="hintBox rnLock">🔒 ' + esc(t('rn.locked')) + '</div>';
+      return h;
+    }
+    h += '<div class="rnTop"><b>' + esc(t('rn.pts', { n: S.renown.pts })) + '</b><span>' + esc(t('rn.rebirths', { n: S.rebirths })) + '</span></div>';
+    D.RENOWN.forEach(function (r) {
+      var lv = S.renown[r.id] || 0, maxed = lv >= r.max, cost = E.renownCost(r.id), afford = S.renown.pts >= cost;
+      var pips = '';
+      for (var i = 0; i < r.max; i++) pips += '<i class="' + (i < lv ? 'on' : '') + '"></i>';
+      h += '<div class="bCard" style="cursor:default">'
+        + '<span class="bIco">' + r.icon + '</span>'
+        + '<span class="bTxt"><b>' + esc(t('rn.' + r.id)) + ' · Lv' + lv + '</b>'
+        + '<small>' + esc(t('rn.' + r.id + 'D')) + '</small>'
+        + '<div class="rnPips">' + pips + '</div></span>'
+        + (maxed
+          ? '<span class="bTag g" style="align-self:center">' + esc(t('rn.max')) + '</span>'
+          : '<button class="qBtn" data-act="rnBuy" data-id="' + r.id + '" type="button"' + (afford ? '' : ' disabled') + '>🏅 ' + cost + '</button>')
         + '</div>';
     });
     return h;
@@ -5259,7 +6049,8 @@ body.cover #stage { width: 100vw; height: 100dvh; max-width: none; box-shadow: n
     }
     h += '</div>';
     if (info.canClaim) {
-      h += '<button class="wideBtn green" data-act="attClaim" type="button">📅 ' + esc(t('att.claim', { n: info.nextDay })) + '</button>';
+      h += '<div class="rowBtns"><button class="wideBtn orange" data-act="attClaim2x" type="button">🎬 ' + esc(t('att.claim2x')) + '</button>'
+        + '<button class="wideBtn green" data-act="attClaim" type="button">📅 ' + esc(t('att.claim1x', { n: info.nextDay })) + '</button></div>';
     } else {
       h += '<button class="wideBtn dark" type="button" disabled>' + esc(info.cycleDone ? t('att.cycleDone') : t('att.claimedToday')) + '</button>';
     }
@@ -5285,6 +6076,69 @@ body.cover #stage { width: 100vw; height: 100dvh; max-width: none; box-shadow: n
         + '</div>';
     });
     h += '<div class="hintBox">🎁 ' + esc(t('daily.bonusAll')) + ' (🪙 ' + D.fmtShort(E.questBonus()) + ' + 💎1)</div>';
+
+    /* v1.2.0: weekly manager missions */
+    E.ensureWeekly();
+    h += '<div class="scTitle" style="margin-top:16px">📅 ' + esc(t('wk.title')) + '</div>';
+    h += '<div style="font-size:10.5px;color:#a9b8d4;margin:-3px 2px 6px">' + esc(t('wk.reset')) + ' · ' + esc(t('wk.left', { t: fmtWeek(E.weekResetSec()) })) + '</div>';
+    var wrew = E.weeklyReward();
+    S.wk.list.forEach(function (q) {
+      var done = q.prog >= q.target;
+      var pct = Math.round(clamp(q.prog / q.target, 0, 1) * 100);
+      var icon = D.WEEKLY_ICON[q.id] || '⭐';
+      h += '<div class="wkCard' + (q.claimed ? ' done' : '') + '">'
+        + '<span class="qIco">' + icon + '</span>'
+        + '<span class="qTxt"><b>' + esc(t('wk.' + q.id, { n: q.target })) + '</b>'
+        + '<small>' + esc(t('wk.reward')) + ': 🪙 ' + D.fmtShort(wrew) + ' + 💎1 · ' + q.prog + '/' + q.target + '</small>'
+        + '<div class="qBar"><i style="width:' + pct + '%"></i></div></span>'
+        + (q.claimed
+          ? '<button class="qBtn claimed" type="button" disabled>' + esc(t('wk.claimed')) + '</button>'
+          : done
+            ? '<button class="qBtn" data-act="wkClaim" data-id="' + q.id + '" type="button">' + esc(t('wk.claim')) + '</button>'
+            : '<button class="qBtn" type="button" disabled>' + q.prog + '/' + q.target + '</button>')
+        + '</div>';
+    });
+    h += '<div class="hintBox">🎁 ' + esc(t('wk.all')) + ' (🪙 ' + D.fmtShort(E.weeklyBonus()) + ' + 💎2)</div>';
+    return h;
+  }
+
+  function fmtWeek(sec) {
+    sec = Math.max(0, Math.floor(sec));
+    var d = Math.floor(sec / 86400), hh = Math.floor((sec % 86400) / 3600), mm = Math.floor((sec % 3600) / 60);
+    return d > 0 ? (d + 'd ' + hh + 'h') : (hh > 0 ? (hh + 'h ' + mm + 'm') : (mm + 'm'));
+  }
+
+  function speciesImg(sp, silhouette) {
+    if (!UI.spriteCache) UI.spriteCache = {};
+    var k = (silhouette ? 's:' : 'p:') + sp.pal;
+    if (!UI.spriteCache[k] && R.catSprite) { try { UI.spriteCache[k] = R.catSprite(sp.pal, 4, silhouette); } catch (e) { UI.spriteCache[k] = ''; } }
+    return UI.spriteCache[k] || '';
+  }
+  function sheetDexHtml() {
+    var S = E.S, got = S.dex.got, n = S.dex.list.length, total = D.DEX_TOTAL, h = '';
+    h += '<div class="dexTop"><div class="dexTopRow"><b>🐈 ' + esc(t('sheet.dex')) + '</b><span>' + esc(t('dex.count', { n: n, t: total })) + '</span></div>';
+    h += '<div class="dexBar"><i style="width:' + Math.round(n / total * 100) + '%"></i></div>';
+    h += '<div class="dexMiles">';
+    D.DEX_MILESTONES.forEach(function (m) {
+      var isGot = n >= m.n;
+      h += '<span class="dexMile' + (isGot ? ' got' : '') + '">' + (isGot ? '✓ ' : '') + m.n + ' · 💎' + m.gems + '</span>';
+    });
+    h += '</div>';
+    var nextN = E.dexMilestoneNext();
+    h += '<div class="dexNext">' + esc(nextN ? t('dex.next', { n: nextN }) : t('dex.allDone')) + '</div></div>';
+    h += '<div class="hintBox">💡 ' + esc(t('dex.hint')) + '</div>';
+    if (!n) h += '<div class="hintBox" style="margin-top:6px">🐾 ' + esc(t('dex.none')) + '</div>';
+    h += '<div class="dexGrid">';
+    D.CAT_SPECIES.forEach(function (sp) {
+      var has = !!got[sp.id];
+      var img = speciesImg(sp, !has);
+      h += '<div class="dexCard rar-' + sp.rar + (has ? '' : ' locked') + '" data-sp="' + sp.id + '">'
+        + (img ? '<img alt="" src="' + img + '">' : '<div style="height:36px;line-height:36px;font-size:20px">' + (has ? '🐱' : '❔') + '</div>')
+        + '<b>' + esc(has ? D.speciesName(sp.id) : '???') + '</b>'
+        + '<small style="color:' + D.RARITY[sp.rar].col + '">' + esc(t('dex.rar.' + sp.rar)) + '</small>'
+        + '</div>';
+    });
+    h += '</div>';
     return h;
   }
 
@@ -5356,13 +6210,53 @@ body.cover #stage { width: 100vw; height: 100dvh; max-width: none; box-shadow: n
       UI.refreshSheet(); UI.hud();
       return;
     }
+    if (act === 'attClaim2x') {
+      if (!E.attInfo().canClaim) return;
+      UI.watchAd('att2x', function () {
+        var r5 = E.claimAttendance(false, 2);
+        if (r5.ok) { UI.refreshSheet(); UI.hud(); }
+      });
+      return;
+    }
+    if (act === 'wkClaim') {
+      var r6 = E.claimWeekly(btn.getAttribute('data-id'));
+      if (!r6.ok) return;
+      UI.refreshSheet(); UI.hud();
+      return;
+    }
+    if (act === 'rnBuy') {
+      var r7 = E.buyRenown(btn.getAttribute('data-id'));
+      if (!r7.ok) { A.play('error'); return; }
+      UI.refreshSheet(); UI.hud();
+      return;
+    }
+    if (act === 'fixSupply') { UI.fixSupply(); UI.hud(); return; }
   }
+
+  /* v1.2.0: one-tap supply fix (instant Power/Water room) */
+  UI.fixSupply = function () {
+    var r = E.oneTapSupplyFix();
+    if (!r.ok) {
+      A.play('error');
+      var pv = E.supplyFixPreview();
+      if (r.err === 'coins') UI.toast(t('wf.needCoins', { v: D.fmtCost(r.need || (pv && pv.cost) || 0), name: D.typeName(r.kind || (pv && pv.kind) || 'power') }), 'bad');
+      else if (r.err === 'max') UI.toast(t('wf.max'), 'bad');
+      return r;
+    }
+    A.play('upgradeDone');
+    R.invalidate();
+    if (UI.popup) UI.closePopup();
+    if (UI.sheet) UI.refreshSheet();
+    UI.hud();
+    return r;
+  };
 
   /* ============================ MODALS ============================ */
   UI.openModal = function (kind) {
     UI.modal = kind;
     $('modalTitle').textContent = t({ settings: 'modal.settings', renew: 'renew.title', offline: 'off.title' }[kind] || '');
     $('modalBody').innerHTML = kind === 'settings' ? settingsHtml() : kind === 'renew' ? renewHtml() : offlineHtml();
+    if (kind === 'offline' && E.S && !E.S.flags.seenOffline) { E.S.flags.seenOffline = true; E.save(); }
     $('modal').classList.remove('hidden');
   };
   UI.closeModal = function () {
@@ -5402,8 +6296,12 @@ body.cover #stage { width: 100vw; height: 100dvh; max-width: none; box-shadow: n
     h += '<div class="modalCenterIco">🐾</div>';
     h += '<div class="modalSub">' + esc(t('renew.body')) + '</div>';
     if (gain >= 1) {
+      var rg = E.renownGainFor(gain);
       h += '<div class="bigNum">+' + gain + ' 🐾</div>';
+      h += '<div class="modalSub" style="color:#ffe6a8;font-weight:900;font-size:13px">🏅 ' + esc(t('renew.renown', { n: rg })) + '</div>';
       h += '<div class="modalSub">' + esc(t('renew.now', { p: Math.round(S.catnip * D.CATNIP_BONUS * 100) })) + ' → <b style="color:#7df0a0">' + esc(t('renew.next', { p: Math.round((S.catnip + gain) * D.CATNIP_BONUS * 100) })) + '</b></div>';
+      if ((S.rebirths || 0) === 0) h += '<div class="hintBox">🏅 ' + esc(t('renew.renownFirst')) + '</div>';
+      else if (S.renown.income || S.renown.speed || S.renown.vip) h += '<div class="modalSub" style="font-size:11px;margin-top:4px">' + esc(t('renew.renownNow', { i: Math.round(S.renown.income * 25), s: Math.round(S.renown.speed * 10), v: S.renown.vip * 5 })) + '</div>';
       h += '<div class="rowBtns"><button class="wideBtn purple" data-act="renewDo" type="button">🌟 ' + esc(t('renew.btn')) + '</button></div>';
       h += '<button class="wideBtn dark" data-act="closeModal" type="button">' + esc(t('renew.cancel')) + '</button>';
     } else {
@@ -5417,11 +6315,12 @@ body.cover #stage { width: 100vw; height: 100dvh; max-width: none; box-shadow: n
   }
   function offlineHtml() {
     var off = E.RT.offline; if (!off) return '';
-    var h = '';
+    var S = E.S, h = '';
     h += '<div class="modalCenterIco">🌙</div>';
     h += '<div class="modalSub">' + esc(t('off.body', { t: D.fmtDur(off.sec) })) + '</div>';
     h += '<div class="bigNum">+' + D.fmtMoney(off.amount) + '</div>';
     h += '<div class="modalSub">' + esc(t('off.earned')) + (off.capped ? ' · ' + esc(t('toast.capped')) : '') + '</div>';
+    if (!S.flags.seenOffline) h += '<div class="hintBox">💡 ' + esc(t('off.firstHint')) + '</div>';
     h += '<div class="rowBtns"><button class="wideBtn green" data-act="offTake" type="button">' + esc(t('off.take')) + '</button>'
       + '<button class="wideBtn orange" data-act="offDouble" type="button">🎬 ' + esc(t('btn.claim2x')) + '</button></div>';
     return h;
@@ -5504,6 +6403,8 @@ body.cover #stage { width: 100vw; height: 100dvh; max-width: none; box-shadow: n
     var S = E.S;
     if (type === 'buildStart') {
       A.play('buildStart'); R.invalidate();
+      if (d.free) UI.toast(t('toast.freeStudio'), 'good');
+      if (d.b && d.b.type === 'studio' && !S.flags.freeStudio && UI.guide.step === 'free') { UI.guide.step = 'building'; UI.guide.bid = d.b.id; }
     } else if (type === 'upgradeStart') {
       A.play('buildStart'); R.invalidate();
     } else if (type === 'buildDone') {
@@ -5512,6 +6413,10 @@ body.cover #stage { width: 100vw; height: 100dvh; max-width: none; box-shadow: n
       var r = E.bRect(d.b); starBurst(r.x + r.w / 2, r.y + 20, 2);
       if (UI.popup && UI.popup.bid === d.b.id) { UI.popup = { kind: 'room', bid: d.b.id }; renderPopup(); }
       if (UI.sheet) UI.refreshSheet();
+      if (UI.guide.step === 'building' && UI.guide.bid === d.b.id) {
+        if (UI.popup && UI.popup.kind === 'room' && UI.popup.bid === d.b.id) UI.guideComplete();
+        else { UI.guide.step = 'built'; UI.toast(t('guide.done'), 'good'); }
+      }
     } else if (type === 'upgradeDone') {
       R.invalidate(); A.play('upgradeDone'); A.play('star');
       UI.toast(t('toast.upgraded', { name: D.typeName(d.b.type), lv: d.b.lv }), 'good');
@@ -5540,14 +6445,47 @@ body.cover #stage { width: 100vw; height: 100dvh; max-width: none; box-shadow: n
       A.play('error');
     } else if (type === 'attClaim') {
       A.play('coin');
-      UI.toast(t('toast.attDone', { d: d.day, v: D.fmtMoney(d.coins) + (d.gems ? ' +' + d.gems + '💎' : '') + (d.catnip ? ' +1🐾' : '') }), 'good');
+      var av = D.fmtMoney(d.coins) + (d.gems ? ' +' + d.gems + '💎' : '') + (d.catnip ? ' +1🐾' : '');
+      UI.toast(t(d.mult === 2 ? 'toast.attDone2x' : 'toast.attDone', { d: d.day, v: av }), 'good');
     } else if (type === 'questClaim') {
       A.play('coin');
       UI.toast(t('toast.questDone', { v: D.fmtMoney(d.coins) }), 'good');
       if (d.all) UI.toast(t('toast.questAll', { v: D.fmtMoney(d.bonus) }), 'good');
+    } else if (type === 'weeklyClaim') {
+      A.play('coin');
+      UI.toast(t('wk.done', { v: D.fmtMoney(d.coins) + ' +' + d.gem + '💎' }), 'good');
+      if (d.all) UI.toast(t('wk.allDone', { v: D.fmtMoney(d.bonus) + ' +' + d.bgem + '💎' }), 'good');
     } else if (type === 'renew') {
       A.play('renew'); R.invalidate();
       UI.toast(t('toast.renewed', { n: d.gain }), 'good');
+      if (d.renown) UI.toast(t('rn.got', { n: d.renown }), 'good');
+      if (UI.guide.step !== 'off' && !S.flags.freeStudio) UI.guideHide();
+    } else if (type === 'dexNew') {
+      A.play('star');
+      UI.toast(t('dex.new', { name: d.name }), 'good');
+      if (UI.sheet === 'dex') UI.refreshSheet();
+    } else if (type === 'dexMilestone') {
+      A.play('renew');
+      UI.toast(t('dex.milestone', { n: d.n, v: D.fmtMoney(d.coins) + ' +' + d.gems + '💎' }), 'good');
+    } else if (type === 'vipVisit') {
+      A.play('rush');
+      UI.toast(t('vip.arrive'), 'good');
+    } else if (type === 'vipLeave') {
+      UI.toast(t('vip.leave'), '');
+    } else if (type === 'vipTap') {
+      A.play('coin');
+      UI.toast(t('vip.tapToast', { t: Math.round(d.dur) + 's' }), 'good');
+    } else if (type === 'vipEnd') {
+      UI.toast(t('vip.end'), '');
+    } else if (type === 'graceEnd') {
+      UI.toast(t('guide.graceEnd'), '');
+      if (UI.sheet) UI.refreshSheet();
+    } else if (type === 'supplyFix') {
+      UI.toast(t(d.dug ? 'wf.doneDig' : 'wf.done', { d: d.floor, n: d.floor, name: D.typeName(d.kind) }), 'good');
+      if (UI.sheet) UI.refreshSheet();
+    } else if (type === 'renown') {
+      A.play('upgradeDone');
+      UI.toast(t('rn.bought', { name: t('rn.' + d.id), lv: d.lv }), 'good');
     } else if (type === 'offlineReady') {
       if (!UI.modal) UI.openModal('offline');
     } else if (type === 'tech') {
@@ -5564,6 +6502,76 @@ body.cover #stage { width: 100vw; height: 100dvh; max-width: none; box-shadow: n
       (d.unlock || []).forEach(function (tid) { UI.toast(t('toast.stageUnlock', { name: D.typeName(tid) }), 'good'); });
       if (UI.sheet) UI.refreshSheet();
     }
+  };
+
+  /* ============================ v1.2.0 FIRST-RUN GUIDE ============================ */
+  UI.guide = { step: 'off', bid: null };
+  UI.guideHide = function () {
+    var el = $('spot'); if (el) el.classList.add('hidden');
+    var btn = $('spotBtn'); if (btn) btn.classList.add('hidden');
+    var ring = $('spotRing'); if (ring) ring.style.display = 'none';
+    if (UI.guide.step !== 'done') UI.guide.step = 'off';
+  };
+  UI.guideComplete = function () {
+    E.S.flags.guided = true;
+    UI.guide.step = 'off';
+    UI.guideHide();
+    E.save();
+  };
+  UI.guideStart = function () {
+    var S = E.S;
+    if (!S.flags.freeStudio || S.flags.guided) { UI.guideHide(); return; }
+    UI.guide.step = 'free'; UI.guide.bid = null;
+    var el = $('spot'); if (el) el.classList.remove('hidden');
+    UI.guideRender();
+  };
+  function guideBox(rc, btn, ring, title, sub, locked) {
+    ring.style.display = 'block';
+    ring.style.left = (rc.x - 3) + 'px'; ring.style.top = (rc.y - 3) + 'px';
+    ring.style.width = (rc.w + 6) + 'px'; ring.style.height = (rc.h + 6) + 'px';
+    btn.classList.remove('hidden');
+    btn.classList.toggle('locked', !!locked);
+    $('spotTitle').textContent = title;
+    $('spotSub').textContent = sub;
+    var stage = $('stage'), sw = stage.clientWidth, sh = stage.clientHeight;
+    var bw = btn.offsetWidth || 150, bh = btn.offsetHeight || 46;
+    btn.style.left = clamp(rc.x + rc.w / 2 - bw / 2, 6, Math.max(6, sw - bw - 6)) + 'px';
+    var top = rc.y - bh - 10;
+    if (top < 96) top = rc.y + rc.h + 12;
+    btn.style.top = clamp(top, 92, Math.max(92, sh - 190)) + 'px';
+  }
+  UI.guideRender = function () {
+    if (UI.guide.step === 'off' || UI.coverMode) return;
+    var ring = $('spotRing'), btn = $('spotBtn');
+    if (!ring || !btn) return;
+    if (UI.guide.step === 'free') {
+      if (!E.S.flags.freeStudio) { UI.guideHide(); return; }
+      var spot = E.firstFreeSpot('above', D.DEF.studio);
+      if (!spot) { UI.guideHide(); return; }
+      var wr = { x: G.IN_X + spot.col * G.COL_W, y: E.floorTopY('above', spot.floor), w: D.DEF.studio.w * G.COL_W, h: G.ROOM_H };
+      guideBox(R.rectCss(wr), btn, ring, '🎁 ' + t('guide.spot'), t('guide.spotSub'), false);
+    } else if (UI.guide.step === 'building') {
+      var b = E.findB(UI.guide.bid);
+      if (!b || b.state === 'ready') { UI.guide.step = 'built'; if (!b) { UI.guideHide(); return; } }
+      else { guideBox(R.rectCss(E.bRect(b)), btn, ring, '⏳ ' + D.typeName(b.type) + ' · ' + fmtClock(b.rem), t('guide.buildingSub'), true); return; }
+    }
+    if (UI.guide.step === 'built') {
+      var b2 = E.findB(UI.guide.bid);
+      if (!b2 || b2.state !== 'ready') { UI.guideHide(); return; }
+      guideBox(R.rectCss(E.bRect(b2)), btn, ring, '⬆️ ' + D.typeName(b2.type), t('guide.roomSub'), true);
+    }
+  };
+  UI.guideTap = function () {
+    if (UI.guide.step !== 'free') return;
+    if (!E.S.flags.freeStudio) { UI.guideHide(); return; }
+    var spot = E.firstFreeSpot('above', D.DEF.studio);
+    if (!spot) return;
+    var r = E.build('above', 'studio', spot.col, spot.floor);
+    if (!r.ok) { A.play('error'); UI.toast(r.err === 'cap' ? t('toast.needCap') : t('toast.notEnough'), 'bad'); return; }
+    A.play('buildStart');
+    UI.guide.step = 'building'; UI.guide.bid = r.b.id;
+    R.camOn(E.floorTopY('above', r.b.floor) + G.ROOM_H / 2, 0.46);
+    UI.openProgressPopup(r.b);
   };
 
   /* ============================ CANVAS INPUT ============================ */
@@ -5634,8 +6642,16 @@ body.cover #stage { width: 100vw; height: 100dvh; max-width: none; box-shadow: n
     $('sheetBody').addEventListener('click', onSheetClick);
     $('tabBuild').addEventListener('click', function () { A.unlock(); UI.openSheet('build'); });
     $('tabOverview').addEventListener('click', function () { A.unlock(); UI.openSheet('overview'); });
+    $('tabDex').addEventListener('click', function () { A.unlock(); UI.openSheet('dex'); });
     $('tabTech').addEventListener('click', function () { A.unlock(); UI.openSheet('tech'); });
     $('tabDaily').addEventListener('click', function () { A.unlock(); UI.openSheet('daily'); });
+    $('vipChip').addEventListener('click', function () {
+      A.unlock();
+      var r = E.tapVip();
+      if (!r.ok) A.play('click');
+    });
+    $('btnFixSupply').addEventListener('click', function () { A.unlock(); UI.fixSupply(); });
+    $('spotBtn').addEventListener('click', function () { A.unlock(); UI.guideTap(); });
     $('btnRush').addEventListener('click', function () {
       A.unlock(); A.play('click');
       var r = E.startRush();
@@ -5692,6 +6708,7 @@ body.cover #stage { width: 100vw; height: 100dvh; max-width: none; box-shadow: n
       lastSync = 0;
       UI.hud();
       UI.syncPopup();
+      UI.guideRender();
     }
     requestAnimationFrame(frame);
   }
@@ -5722,7 +6739,15 @@ body.cover #stage { width: 100vw; height: 100dvh; max-width: none; box-shadow: n
     window.addEventListener('beforeunload', function () { E.save(); });
     document.addEventListener('pointerdown', function () { A.unlock(); }, { once: true });
     UI.hud();
-    // offline modal
+    /* v1.2.0 first-run hook: 3 guest cats stroll in right away + free-studio spotlight */
+    if (!E.S.flags.welcome) {
+      E.S.flags.welcome = true;
+      E.spawnGuests(3);
+      UI.toast(t('guide.cats'), 'good');
+      E.save();
+    }
+    if (E.S.flags.freeStudio && !E.S.flags.guided) UI.guideStart(); else UI.guideHide();
+    /* offline modal */
     if (E.RT && E.RT.offline) UI.openModal('offline');
     setTimeout(UI.autoUpdateCheck, 900);
     requestAnimationFrame(frame);
@@ -5788,7 +6813,36 @@ body.cover #stage { width: 100vw; height: 100dvh; max-width: none; box-shadow: n
     claimStage: function (id) { return E.claimStage(id); },
     stageState: function () { return E.stageState(); },
     upgradeCandidate: function () { return E.upgradeCandidate(); },
-    addFx: function (fx) { E.addFx(fx); }
+    addFx: function (fx) { E.addFx(fx); },
+    /* v1.2.0 hooks */
+    endGrace: function () { E.dev.endGrace(); },
+    setGrace: function (n) { E.dev.setGrace(n); },
+    setVipNext: function (n) { E.dev.setVipNext(n); },
+    vipInfo: function () { return E.vipInfo(); },
+    tapVip: function () { return E.tapVip(); },
+    dexState: function () { return { count: E.dexCount(), total: D.DEX_TOTAL, list: E.S.dex.list.slice(), next: E.dexMilestoneNext(), rw: E.S.dex.rw.slice() }; },
+    grantSpecies: function (id) { return E.registerSpecies(id); },
+    buyRenown: function (id) { return E.buyRenown(id); },
+    addRenown: function (n) { E.dev.addRenown(n); },
+    renownState: function () { return { unlocked: E.renownUnlocked(), pts: E.S.renown.pts, income: E.S.renown.income, speed: E.S.renown.speed, vip: E.S.renown.vip, rebirths: E.S.rebirths }; },
+    weeklyState: function () { return { key: E.S.wk.key, left: E.weekResetSec(), list: E.S.wk.list.map(function (q) { return { id: q.id, prog: q.prog, target: q.target, claimed: q.claimed }; }) }; },
+    claimWeekly: function (id) { return E.claimWeekly(id); },
+    supplyFixPreview: function () { return E.supplyFixPreview(); },
+    supplyFix: function () { return E.oneTapSupplyFix(); },
+    spawnGuests: function (n) { E.spawnGuests(n); },
+    guideState: function () {
+      var el = document.getElementById('spot');
+      var btn = document.getElementById('spotBtn');
+      return {
+        step: UI.guide.step, visible: !!el && !el.classList.contains('hidden'),
+        btnVisible: !!btn && !btn.classList.contains('hidden'), btnLocked: !!btn && btn.classList.contains('locked'),
+        freeStudio: !!E.S.flags.freeStudio, guided: !!E.S.flags.guided, graceLeft: E.S.graceLeft, welcome: !!E.S.flags.welcome,
+        title: btn ? document.getElementById('spotTitle').textContent : ''
+      };
+    },
+    guideTap: function () { UI.guideTap(); },
+    fixSupply: function () { return UI.fixSupply(); },
+    sheetHtml: function () { return document.getElementById('sheetBody').innerHTML; }
   };
 
   window.MTT = { D: D, E: E, R: R, UI: UI, PG: PG, A: A, dev: UI.dev };
